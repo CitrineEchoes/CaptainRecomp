@@ -8,10 +8,20 @@
 #   and rt/link.rsp = that link's flags and libraries (runtime/gamebuild.c links with `zig lld-link
 #   @rt/link.rsp -LIBPATH:rt`).
 # Checked at the end: the probes compiled and linked with the slim copy and an empty cache build nothing from source.
+# On Linux (tools/wincross/build.sh): ZIG_DIR=<zig for Windows, tools/fetch_zig.sh's folder> and ZIG_HOST=<the same zig
+# release for Linux, its Windows libc kept>. What gets built - the runtime libraries, the header list - is the Windows
+# target's, the same from either zig; the Linux one builds it with -target x86_64-windows-gnu (zig.exe can't run
+# under Wine: its cache stops at "manifest_create Unexpected"). The slim zig.exe itself is not run there: the check
+# at 3. is skipped (a Windows machine's first game code build is that check).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-Z=build/zig O=build/zig-slim W=build/zig-slim-work OA=$PWD/build/zig-slim
+Z=${ZIG_DIR:-build/zig} O=build/zig-slim W=build/zig-slim-work OA=$PWD/build/zig-slim
 [ -x $Z/zig.exe ] || { echo "tools/fetch_zig.sh first (the compiler)"; exit 1; }
+ZB=$Z ZBIN=$PWD/$Z/zig.exe TGT=()  # (the zig that builds, and its target flags)
+if [ -n "${ZIG_HOST:-}" ]; then
+    ZB=$ZIG_HOST ZBIN=$PWD/$ZIG_HOST/zig TGT=(-target x86_64-windows-gnu)
+    cygpath() { echo "$2"; }
+fi
 rm -rf $O $W
 mkdir -p $W/cache $O/lib/std $O/rt
 export ZIG_GLOBAL_CACHE_DIR="$(cygpath -w "$PWD/$W/cache")" ZIG_LOCAL_CACHE_DIR="$(cygpath -w "$PWD/$W/cache")"
@@ -41,15 +51,17 @@ for f in "${gensrc[@]}"; do
 done
 syshdrs=$(grep -hoE '#[[:space:]]*include[[:space:]]*<[^>]+>' "${gensrc[@]}" |
     sed 's/^#[[:space:]]*include[[:space:]]*<//; s/>$//' | sort -u | tr '\n' ' ' || true)
-[ -n "$syshdrs" ] || { echo "tools/zig_slim.sh: no #include <...> in ${gensrc[*]}"; exit 1; }
+# (none since the code mods left the generator: its files include only cpu.h and simd.h; stdint.h, which cpu.h
+# includes, stands in so the probe stays one)
+[ -n "$syshdrs" ] || syshdrs=stdint.h
 printf '#include "cpu.h"\n#include "simd.h"\n' > $W/probe.c
 { for h in $syshdrs; do printf '#include <%s>\n' "$h"; done; } > $W/hdrs.c
 echo "tools/zig_slim.sh: the generator's system headers: $syshdrs"
-$Z/zig.exe cc "${flags[@]}" -Iruntime -c $W/probe.c -o $W/probe.o -MD -MF $W/probe.d
-$Z/zig.exe cc "${flags[@]}" -c $W/hdrs.c -o $W/hdrs.o -MD -MF $W/hdrs.d
-$Z/zig.exe cc "${flags[@]}" -Iruntime '-DGAMELIB_ID="0"' -c tools/gamelib_entry.c -o $W/entry.o -MD -MF $W/entry.d
+"$ZBIN" cc "${TGT[@]}" "${flags[@]}" -Iruntime -c $W/probe.c -o $W/probe.o -MD -MF $W/probe.d
+"$ZBIN" cc "${TGT[@]}" "${flags[@]}" -c $W/hdrs.c -o $W/hdrs.o -MD -MF $W/hdrs.d
+"$ZBIN" cc "${TGT[@]}" "${flags[@]}" -Iruntime '-DGAMELIB_ID="0"' -c tools/gamelib_entry.c -o $W/entry.o -MD -MF $W/entry.d
 n=0
-for h in $(cat $W/probe.d $W/hdrs.d $W/entry.d | tr ' ' '\n' | tr -d '\r' | sed -n 's|^build/zig/lib/|lib/|p' | sort -u); do
+for h in $(cat $W/probe.d $W/hdrs.d $W/entry.d | tr ' ' '\n' | tr -d '\r' | sed -n "s|^\(.*/\)\?$ZB/lib/|lib/|p" | sort -u); do
     mkdir -p "$O/$(dirname "$h")"
     cp "$Z/$h" "$O/$h"
     n=$((n + 1))
@@ -64,9 +76,8 @@ cp $Z/lib/std/std.zig $O/lib/std/
 # code's x86-64-v3 it crashed on CPUs without AVX2 / FMA (#87).
 printf 'LIBRARY CaptainToadRecomp.exe\nEXPORTS\nprobe_host\n' > $W/host.def
 printf 'void probe_host(void);\n__declspec(dllexport) void probe(void) { probe_host(); }\n' > $W/dll.c
-ZA=$PWD/$Z/zig.exe
-(cd $W && "$ZA" dlltool -d host.def -l host.a -m i386:x86-64 && "$ZA" cc "${rtflags[@]}" -c dll.c -o dll.o &&
-    "$ZA" cc "${rtflags[@]}" -shared -o probe.dll dll.o host.a -v 2> link.log) || { echo "tools/zig_slim.sh: probe link failed ($W/link.log)"; exit 1; }
+(cd $W && "$ZBIN" dlltool -d host.def -l host.a -m i386:x86-64 && "$ZBIN" cc "${TGT[@]}" "${rtflags[@]}" -c dll.c -o dll.o &&
+    "$ZBIN" cc "${TGT[@]}" "${rtflags[@]}" -shared -o probe.dll dll.o host.a -v 2> link.log) || { echo "tools/zig_slim.sh: probe link failed ($W/link.log)"; exit 1; }
 line=$(grep '^lld-link ' $W/link.log | tail -1 | tr -d '\r')
 [ -n "$line" ] || { echo "tools/zig_slim.sh: no lld-link line in $W/link.log"; exit 1; }
 : > $O/rt/link.rsp
@@ -88,6 +99,9 @@ echo "-NOIMPLIB" >> $O/rt/link.rsp
 
 # 3. check: the probes again with the slim copy and an empty cache (the generator's system headers too: a header a
 # generated file includes but the slim zig lacks must fail here, in CI, not on a player's machine)
+if [ -n "${ZIG_HOST:-}" ]; then
+    echo "tools/zig_slim.sh: (Linux) the slim zig.exe's own build of the probes is not checked here"
+else
 rm -rf $W/cache2
 export ZIG_GLOBAL_CACHE_DIR="$(cygpath -w "$PWD/$W/cache2")" ZIG_LOCAL_CACHE_DIR="$(cygpath -w "$PWD/$W/cache2")"
 $O/zig.exe cc "${flags[@]}" -Iruntime -c $W/probe.c -o $W/probe2.o
@@ -97,6 +111,7 @@ $O/zig.exe cc "${flags[@]}" -Iruntime '-DGAMELIB_ID="0"' -c tools/gamelib_entry.
     -OUT:probe2.dll dll.o host.a) || { echo "tools/zig_slim.sh: the slim zig's link failed"; exit 1; }
 built=$(find $W/cache2 -name '*.lib' | wc -l)
 [ "$built" = 0 ] || { echo "tools/zig_slim.sh: the slim zig still built $built libraries"; exit 1; }
+fi
 # 4. check: no instruction beyond the baseline x86-64 in what every player's game code is linked with, whatever CPU
 # it was compiled for (no AVX / AVX-512 / FMA: VEX and EVEX mnemonics start with v; no BMI, LZCNT, POPCNT). TZCNT
 # is allowed: it is REP BSF, which an older CPU runs as BSF, and the compiler emits it for the baseline only where the

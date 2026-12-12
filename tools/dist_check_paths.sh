@@ -4,7 +4,7 @@
 # (C:\CaptainToadRecomp) may name that folder; a user folder would name a person. Empty names are never searched for.
 set -u
 D="$1"
-N="${USERNAME:-}"
+N="${USERNAME:-}"  # (the Linux cross build: tools/wincross/build.sh passes its user's name)
 if [ -z "$N" ]; then  # (MSYS2's make started from Git Bash passes no USERNAME: Windows' whoami says "machine\name")
     N="$(/c/Windows/System32/whoami.exe 2>/dev/null | tr -d '\r')"
     N="${N##*\\}"

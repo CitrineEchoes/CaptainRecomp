@@ -20,6 +20,15 @@ From an MSYS2 UCRT64 shell, or Git Bash with MSYS2 first on PATH:
 `make runtime-objs` compiles the runtime only (quick check). `CONSOLE=1 make` links the exe with a console window
 (otherwise its output goes to `build/CaptainToadRecomp.log` when no console or redirect is attached).
 
+## The release zip from Linux (cross build)
+`tools/wincross/build.sh` makes the same `build/dist/CaptainRecomp-<version>-windows.zip` as `make dist` on Windows,
+on a Linux PC with podman, in the AppImage's build container (run `tools/linux/appimage.sh x86_64` once first):
+clang's MinGW target with a sysroot of the CI's MSYS2 UCRT64 packages (`tools/wincross/sysroot.py`, pinned in
+`tools/wincross/packages.lock`; `--update` takes newer ones), the LGPL FFmpeg cross-compiled, zig for Windows with its
+runtime built ahead of time by the same zig for Linux, and the Python Software Foundation's Python 3.12 for Windows for
+the generator. Not checked there (the CI's Windows machine does): `make test-win-native`, the upscaler DLLs'
+signatures (their pinned hashes are), and the slim zig.exe's own probe build. Test the zip on a Windows PC.
+
 ## Notes
 - Guest window 0x70_0000_0000..0x73_2000_0000 is reserved with VirtualAlloc and committed per region (kernel
   regions, modules, HLE heap); stray first touches are committed by a vectored exception handler.

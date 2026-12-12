@@ -3,6 +3,8 @@
 # its clang / lld: Apache-2.0 with LLVM exception), as `zig cc`. Fetches the pinned release for this OS / CPU (or
 # ZIG_TARGET=<arch>-<os>, e.g. x86_64-windows) into build/zig/, checks its hash and keeps only what compiling C for
 # that same machine needs. Shipped as Contents/Resources/zig (macOS), zig/ next to the exe (Windows, Linux).
+# ZIG_DIR: where it goes (default build/zig; the Windows cross build on Linux: its own, so the AppImage's stays).
+# ZIG_LIBC_OS: the libc kept, if not the target's (the cross build's Linux zig keeps Windows': tools/zig_slim.sh).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . tools/fetch.sh
@@ -23,21 +25,24 @@ esac
 [ -n "$SHA" ] || { echo "tools/fetch_zig.sh: pin the sha256 of $NAME.$EXT first"; exit 1; }
 
 DL=build/zig-dl
+ZD=${ZIG_DIR:-build/zig}
 mkdir -p "$DL"
 fetch_file "https://ziglang.org/download/$VER/$NAME.$EXT" "$DL/$NAME.$EXT" "$SHA"
-rm -rf "$DL/$NAME" build/zig
-if [ "$EXT" = zip ]; then unzip -q "$DL/$NAME.$EXT" -d "$DL"; else tar -xJf "$DL/$NAME.$EXT" -C "$DL"; fi
-mv "$DL/$NAME" build/zig
+rm -rf "$DL/$NAME" "$ZD"
+if [ "$EXT" = zip ]; then
+    if command -v unzip >/dev/null; then unzip -q "$DL/$NAME.$EXT" -d "$DL"; else python3 -m zipfile -e "$DL/$NAME.$EXT" "$DL"; chmod +x "$DL/$NAME/zig.exe"; fi
+else tar -xJf "$DL/$NAME.$EXT" -C "$DL"; fi
+mkdir -p "$(dirname "$ZD")" && mv "$DL/$NAME" "$ZD"
 
 # size: only what compiling C for this same OS needs (the game code is built for the machine it runs on): its libc
 # headers and libc sources; no C++ runtimes (libcxx, libcxxabi) or sanitizers
-L=build/zig/lib
-case "${TARGET#*-}" in
+L=$ZD/lib
+case "${ZIG_LIBC_OS:-${TARGET#*-}}" in
     macos)   inc='darwin'; src='darwin' ;;
     linux)   inc='linux|glibc'; src='glibc' ;;
     windows) inc='windows|mingw'; src='mingw' ;;
 esac
 for d in "$L"/libc/include/*; do basename "$d" | grep -qE "$inc" || rm -rf "$d"; done
 for d in "$L"/libc/*; do n=$(basename "$d"); [ "$n" = include ] || echo "$n" | grep -qE "^($src)$" || rm -rf "$d"; done
-rm -rf "$L/libcxx" "$L/libcxxabi" "$L/libtsan" "$L/docs" build/zig/doc  # (lib/std stays: zig cc builds compiler_rt with it)
-echo "build/zig: zig $VER for $TARGET, $(du -sh build/zig | cut -f1)"
+rm -rf "$L/libcxx" "$L/libcxxabi" "$L/libtsan" "$L/docs" "$ZD/doc"  # (lib/std stays: zig cc builds compiler_rt with it)
+echo "$ZD: zig $VER for $TARGET, $(du -sh "$ZD" | cut -f1)"

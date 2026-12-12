@@ -67,6 +67,8 @@ jobs:
         run: tools/fetch_zig.sh
       - name: Upscaler runtimes (tools/fetch_upscalers.sh)
         run: tools/fetch_upscalers.sh
+      - name: RenHDrum, the controllers' HD rumble (tools/fetch_renhdrum.sh)
+        run: bash tools/fetch_renhdrum.sh
       # The Windows-specific runtime parts, natively on this real Windows machine (no GPU, no game files): the guest
       # window's aliases and reboot reset, sockets woken by a reboot, files deletable after a close and a reboot, and
       # Wine detection being off (make test-win-native). Before the package: a broken one fails the run in minutes.

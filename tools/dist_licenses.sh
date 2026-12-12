@@ -4,11 +4,16 @@
 # after make deps-windows and make gen-helper (it reads their build trees).
 set -euo pipefail
 D="$1/licenses"
-# (the MSYS2 tree the build uses, wherever it is installed: its clang's ../share/licenses)
-U=$(cd "$(dirname "$(command -v clang)")/../share/licenses" && pwd)
-SP=build/gen-venv/Lib/site-packages
+# (the MSYS2 tree the build uses, wherever it is installed: its clang's ../share/licenses; the Linux cross build's:
+# WINCROSS_SYSROOT, with the Windows Python and its packages in PYEMBED_HOME / PYEMBED_SITE - tools/wincross/build.sh)
+if [ -n "${WINCROSS_SYSROOT:-}" ]; then
+    U=$WINCROSS_SYSROOT/share/licenses SP=$PYEMBED_SITE PYHOME=$PYEMBED_HOME
+else
+    U=$(cd "$(dirname "$(command -v clang)")/../share/licenses" && pwd)
+    SP=build/gen-venv/Lib/site-packages
+    PYHOME=$(cygpath -u "$(build/gen-venv/Scripts/python.exe -c 'import sys; print(sys.base_prefix)')")
+fi
 FF=build/deps-win/src/ffmpeg
-PYHOME=$(build/gen-venv/Scripts/python.exe -c 'import sys; print(sys.base_prefix)')
 mkdir -p "$D"
 cp third_party/imgui/LICENSE.txt "$D/Dear-ImGui-MIT.txt"
 cp third_party/smaa/LICENSE.txt "$D/SMAA-MIT.txt"
@@ -32,10 +37,10 @@ lic GPL-3.0.txt 'libgcc' 'COPYING3'
 cp $FF/COPYING.LGPLv2.1 "$D/FFmpeg-LGPL-2.1.txt"
 cp $FF/COPYING.GPLv2 "$D/GPL-2.0.txt"
 lic libiconv-LGPL-2.1.txt 'libiconv' 'COPYING.LIB'
-cp "$(cygpath -u "$PYHOME")/LICENSE.txt" "$D/Python-PSF.txt"
+cp "$PYHOME/LICENSE.txt" "$D/Python-PSF.txt"
 cp $SP/capstone-*.dist-info/LICENSE.TXT "$D/Capstone-BSD.txt"
 cp $SP/lz4-*.dist-info/licenses/LICENSE "$D/python-lz4-BSD.txt"
-cp build/zig/LICENSE "$D/Zig-MIT.txt"
+cp "${ZIG_DIR:-build/zig}/LICENSE" "$D/Zig-MIT.txt"
 cp build/upscalers/NVIDIA-RTX-SDK-LICENSE.txt "$D/NVIDIA-RTX-SDK-LICENSE.txt"
 cp third_party/fsr3_sdk/LICENSE-SDK.md "$D/AMD-FSR-SDK-LICENSE.md"
 cp third_party/xess/LICENSE-RUNTIME.txt "$D/Intel-XeSS-LICENSE.txt"
@@ -63,6 +68,8 @@ Program (CaptainToadRecomp.exe and the DLLs next to it)
 - SMAA (MIT) - SMAA-MIT.txt; AMD FidelityFX Super Resolution 1 (MIT) - AMD-FSR1-MIT.txt
 - Parts of the audio renderer and of the shader translator follow an MIT-licensed project - Ryujinx-MIT.txt
 - The Roboto font, Roboto-Medium.ttf (Apache 2.0, Google) - Apache-2.0.txt
+- renhdrum.dll - RenHDrum 0.8.0 (the controllers' HD rumble; MIT or Apache 2.0, Three-Dola), unmodified, from
+  https://github.com/trzz1214/RenHDrum - renhdrum/ (LICENSE-MIT, LICENSE-APACHE, NOTICE)
 
 Upscaler runtimes (unmodified, as the vendors ship them and signed by them; each loaded only when chosen in the menu)
 - nvngx_dlss.dll - NVIDIA DLSS 310.9.1, from https://github.com/NVIDIA/DLSS - NVIDIA-RTX-SDK-LICENSE.txt.

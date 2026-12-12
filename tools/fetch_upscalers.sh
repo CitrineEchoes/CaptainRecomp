@@ -18,7 +18,10 @@ DLSS=https://github.com/NVIDIA/DLSS/raw/v310.9.1
 AMD=https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/7539ae8b6568ad29ed78a753404351daf3b5cca7/Kits/FidelityFX/signedbin
 XESS=https://raw.githubusercontent.com/intel/xess/de0fb9c1c510661c571164e1418ceca8101dab69
 
-signer() {  # file -> the subject of its valid Authenticode signature, or nothing
+signer() {  # file [expected signer] -> the subject of its valid Authenticode signature, or nothing
+    # (Linux - tools/wincross/build.sh - has no Windows signature check: there the pinned sha256 alone, the hashes of
+    # the files this check passed on Windows)
+    if ! command -v powershell.exe >/dev/null 2>&1; then echo "${2:-}"; return; fi
     powershell.exe -NoProfile -Command "\$s = Get-AuthenticodeSignature -LiteralPath '$(cygpath -w "$1")'; if (\$s.Status -eq 'Valid') { \$s.SignerCertificate.Subject }" | tr -d '\r'
 }
 
@@ -26,7 +29,7 @@ get() {  # url sha256 file signer-pattern (empty: a text file, no signature)
     local f="$O/$3"
     fetch_file "$1" "$f" "$2" || exit 1
     if [ -n "$4" ]; then
-        local s; s=$(signer "$f")
+        local s; s=$(signer "$f" "$4")
         [[ "$s" == *"$4"* ]] || { echo "$3: not signed by $4 (signature: ${s:-none})"; exit 1; }
     fi
 }
@@ -49,12 +52,14 @@ if [ $need = 1 ]; then
     Z="$O/streamline-sdk.zip"
     fetch_file https://github.com/NVIDIAGameWorks/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip \
         "$Z" 32041e51db0cab709a271b72a352281b690c2abbd669a827809401a5dd23956b
-    for f in $SL_DLLS; do unzip -o -j -q "$Z" "bin/x64/$f" -d "$O"; done
-    unzip -o -j -q "$Z" "bin/x64/nvngx_dlss.license.txt" "bin/x64/reflex.license.txt" -d "$O"
+    for f in $SL_DLLS nvngx_dlss.license.txt reflex.license.txt; do  # (Python where there's no unzip: the build container)
+        if command -v unzip >/dev/null; then unzip -o -j -q "$Z" "bin/x64/$f" -d "$O"
+        else python3 -c 'import sys, zipfile; open(sys.argv[3], "wb").write(zipfile.ZipFile(sys.argv[1]).read(sys.argv[2]))' "$Z" "bin/x64/$f" "$O/$f"; fi
+    done
     rm -f "$Z"
 fi
 for f in $SL_DLLS; do
-    s=$(signer "$O/$f")
+    s=$(signer "$O/$f" "NVIDIA Corporation")
     [[ "$s" == *"NVIDIA Corporation"* ]] || { echo "$f: not signed by NVIDIA (signature: ${s:-none})"; exit 1; }
 done
 echo "upscalers: $(ls "$O" | tr '\n' ' ')"

@@ -3309,7 +3309,7 @@ static void hdr_cal_draw(float scale) {
         float ro = bs * 0.33f, ri = ro * 0.42f;
         ImVec2 pt[10];
         for (int i = 0; i < 10; i++) {
-            float a = (float)M_PI * (-0.5f + i * 0.2f), r = i & 1 ? ri : ro;
+            float a = 3.14159265f * (-0.5f + i * 0.2f), r = i & 1 ? ri : ro;
             pt[i] = ImVec2(sc.x + cosf(a) * r, sc.y + sinf(a) * r);
         }
         ImDrawListFlags fl = dl->Flags;

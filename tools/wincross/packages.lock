@@ -1,0 +1,23 @@
+# tools/wincross/sysroot.py: MSYS2 UCRT64 packages of the Windows cross build (name file sha256)
+mingw-w64-ucrt-x86_64-crt mingw-w64-ucrt-x86_64-crt-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst 70e07cad0db01e5f2d8a84a8c30df1704a7e9e470af3eb887d08cdb6648ef8a5
+mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-gcc-16.2.0-7-any.pkg.tar.zst c7c5ac5a7413e9a3b5afa367288568058dcecce8fdd690059c5bbfa07def01b9
+mingw-w64-ucrt-x86_64-gcc-libs mingw-w64-ucrt-x86_64-gcc-libs-16.2.0-7-any.pkg.tar.zst 6bbbd0cf94d8dbfae242d87f540d6a69623208cb1c63183cace0e9e1bb702786
+mingw-w64-ucrt-x86_64-glslang mingw-w64-ucrt-x86_64-glslang-16.7.0-1-any.pkg.tar.zst 28af68d03eb1464fd0c0b0cacc04526c23c20333c17d4ea27aa8b884dc07e891
+mingw-w64-ucrt-x86_64-headers mingw-w64-ucrt-x86_64-headers-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst b4e4ac07e2985c7e9e8c2a2f012ab01bc868f2e7bf8e981d9fe24fffd2283468
+mingw-w64-ucrt-x86_64-libatomic mingw-w64-ucrt-x86_64-libatomic-16.2.0-7-any.pkg.tar.zst 2bd475941a4ca998979c5a8c9cc46867803461e5090a8b89d181d68520dc953f
+mingw-w64-ucrt-x86_64-libgcc mingw-w64-ucrt-x86_64-libgcc-16.2.0-7-any.pkg.tar.zst bc0ae31c582e0847964b4c8c4b55bb2404a9b7ddce7ebf0b176b6693b76e0c62
+mingw-w64-ucrt-x86_64-libgomp mingw-w64-ucrt-x86_64-libgomp-16.2.0-7-any.pkg.tar.zst ca3c10421830f19247c701bec9a2ac8f3d6514685c8c9d1733fd5c89fa2da3ef
+mingw-w64-ucrt-x86_64-libiconv mingw-w64-ucrt-x86_64-libiconv-1.19.1-1-any.pkg.tar.zst 8a45dc317a285a036bddd79e01505d67b79e44ff49fc3f6e7177a5ea98d098cf
+mingw-w64-ucrt-x86_64-libquadmath mingw-w64-ucrt-x86_64-libquadmath-16.2.0-7-any.pkg.tar.zst 3ad7b841a0579da5462a6f82c773a2fe9ef4b7cfb5ba98474ad9a32365b5a508
+mingw-w64-ucrt-x86_64-libstdc++ mingw-w64-ucrt-x86_64-libstdc++-16.2.0-7-any.pkg.tar.zst 4dd4b216b0e92ffa160127dd50620372609e98cb219ff1c5dcb9b3fbfe153253
+mingw-w64-ucrt-x86_64-libwinpthread mingw-w64-ucrt-x86_64-libwinpthread-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst 521ff237e112e56378d0a29457e88dabdccc1d8d1718d26cd813ab22e25ea875
+mingw-w64-ucrt-x86_64-llvm-libs mingw-w64-ucrt-x86_64-llvm-libs-23.1.7-1-any.pkg.tar.zst 0ab6cab05285a0f45def5f555a2e7566d19730a2503515c0eaa999d729c46ada
+mingw-w64-ucrt-x86_64-sdl3 mingw-w64-ucrt-x86_64-sdl3-3.4.22-1-any.pkg.tar.zst 88f52d2cee6fd5aaa91a3389ba974e0fe089005d5f8bd36867997ca59f1cfa81
+mingw-w64-ucrt-x86_64-shaderc mingw-w64-ucrt-x86_64-shaderc-2026.5-1-any.pkg.tar.zst 44a4d187c4bc5040ab69e0750af53acf620ea783b71d67bf7d720d590bbc1979
+mingw-w64-ucrt-x86_64-spirv-headers mingw-w64-ucrt-x86_64-spirv-headers-2~1.4.363.0-1-any.pkg.tar.zst c15f7df169ccd4bf57fc9053d34e762818fa96e3da229c92501d7eedf4aa71dd
+mingw-w64-ucrt-x86_64-spirv-tools mingw-w64-ucrt-x86_64-spirv-tools-3~1.4.363.0-1-any.pkg.tar.zst d31d67fe918aeee21d1e930fd96360856a60146d23094e4ae8baf071a4049aaa
+mingw-w64-ucrt-x86_64-vulkan-headers mingw-w64-ucrt-x86_64-vulkan-headers-1~1.4.363.0-1-any.pkg.tar.zst be602b2657cace531316e78b1eda4087e8f7f84ebb877f08fba198a2db06406a
+mingw-w64-ucrt-x86_64-vulkan-loader mingw-w64-ucrt-x86_64-vulkan-loader-1~1.4.363.0-1-any.pkg.tar.zst 065076fe13d39ab97eea4740596426d5ae741b5044e48e1c9495d04835c92dbe
+mingw-w64-ucrt-x86_64-vulkan-memory-allocator mingw-w64-ucrt-x86_64-vulkan-memory-allocator-3.5.0-1-any.pkg.tar.zst bc6dd2250bf198a9ab5a0a77767f0a6401cb9ef8dd8a2d640fb23f70d052c026
+mingw-w64-ucrt-x86_64-winpthreads mingw-w64-ucrt-x86_64-winpthreads-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst 69f8c86b48ef19de90537423be321ce315bb0342213532b448330a48d1408f79
+mingw-w64-ucrt-x86_64-zstd mingw-w64-ucrt-x86_64-zstd-1.6.0-1-any.pkg.tar.zst d3595d9ea9f2f8dc40c497c7386a4a666479833d9b46cc3a4ea8b70cf524e0e5

@@ -144,6 +144,9 @@ all: $(EXE) $(if $(strip $(GEN_SRC)),$(GAMELIB))  # (strip: with no game code ye
 # see CLANG above; .github/workflows/build.yml compiles a C file with exactly this, before anything else is built)
 print-cc:
 	@echo $(CC)
+# (tools/wincross/build.sh: the game code's flags, for tools/zig_slim.sh)
+print-genflags:
+	@echo $(strip $(filter-out -Iruntime,$(GENFLAGS)))
 
 $(B)/obj/%.o: $(GEN)/%.c runtime/cpu.h
 	@mkdir -p $(dir $@)
@@ -415,12 +418,15 @@ dlls: $(EXE)
 # game files: the setup page (runtime/ui/setup.mm) builds them from the player's own. The exe is built in $(WIN_B)
 # against the LGPL FFmpeg from `make deps-windows` (MSYS2's is a GPLv3 build); vulkan-1.dll is the system's.
 # Also the vendors' upscaler runtimes (tools/fetch_upscalers.sh: DLSS, FSR 3.1 / 4, XeSS) and the pipeline seed.
-# Order: make deps-windows; make gen-helper; tools/fetch_zig.sh; tools/fetch_upscalers.sh; make dist
+# Order: make deps-windows; make gen-helper; tools/fetch_zig.sh; tools/fetch_upscalers.sh; tools/fetch_renhdrum.sh; make dist
 # (all from a clean checkout: .github/workflows/build.yml does exactly this).
+# On Linux: tools/wincross/build.sh, the same package with clang's MinGW target (WINCROSS=1 and the variables it sets).
 VERSION  := $(shell grep 'APP_VERSION' runtime/version.h | cut -d'"' -f2)
 RC_VERSION := $(shell grep 'ProductVersion' runtime/platform/windows.rc | cut -d'"' -f4)
 DIST     := build/dist/CaptainRecomp
 WIN_B    := build/win-release
+ZIG_DIR  ?= build/zig
+STRIP    ?= strip
 ifeq ($(PLATFORM),windows)
 PY312    ?= py -3.12
 GEN_VPY  := build/gen-venv/Scripts/python.exe
@@ -472,8 +478,9 @@ dist:
 	@[ "$(VERSION)" = "$(RC_VERSION)" ] || { echo "runtime/version.h ($(VERSION)) and windows.rc ($(RC_VERSION)) differ"; exit 1; }
 	@[ -f build/deps-win/lib/libavcodec.dll.a ] || { echo "make deps-windows first (LGPL FFmpeg)"; exit 1; }
 	@[ -d build/helper/ctoadgen ] || { echo "make gen-helper first (the game code generator)"; exit 1; }
-	@[ -x build/zig/zig.exe ] || { echo "tools/fetch_zig.sh first (the compiler)"; exit 1; }
+	@[ -x $(ZIG_DIR)/zig.exe ] || { echo "tools/fetch_zig.sh first (the compiler)"; exit 1; }
 	@[ -f build/upscalers/libxess.dll ] || { echo "tools/fetch_upscalers.sh first (DLSS, FSR, XeSS runtimes)"; exit 1; }
+	@[ -f build/renhdrum/renhdrum.dll ] || { echo "tools/fetch_renhdrum.sh first (RenHDrum: the controllers' HD rumble)"; exit 1; }
 	$(MAKE) B=$(WIN_B) DEPS=$(CURDIR)/build/deps-win $(WIN_B)/CaptainToadRecomp.exe
 	! nm $(WIN_B)/CaptainToadRecomp.exe | grep ' f_70' >/dev/null  # (no game code inside)
 	$(GEN_VPY) tools/check_cpu_baseline.py $(WIN_B)/CaptainToadRecomp.exe --dispatched "$$($(CC) -print-file-name=libzstd.a)"  # (runs on AVX without AVX2: docs/CPU-BASELINE.md)
@@ -481,8 +488,9 @@ dist:
 	$(MAKE) B=$(WIN_B) $(WIN_B)/CaptainToadConfiguration.exe
 	cp $(WIN_B)/CaptainToadRecomp.exe $(WIN_B)/CaptainToadRecomp.dll.a "$(DIST)/"
 	cp $(WIN_B)/CaptainToadConfiguration.exe "$(DIST)/Captain Toad Configuration.exe"
-	strip --strip-debug "$(DIST)/CaptainToadRecomp.exe"  # (its debug info names the build folder; exports stay)
-	tools/zig_slim.sh $(strip $(filter-out -Iruntime,$(GENFLAGS)))  # (zig with its runtime built ahead of time)
+	$(STRIP) --strip-debug "$(DIST)/CaptainToadRecomp.exe"  # (its debug info names the build folder; exports stay)
+	$(if $(WINCROSS),@[ -f build/zig-slim/rt/link.rsp ] || { echo "tools/wincross/build.sh makes build/zig-slim (Wine)"; exit 1; },\
+	    tools/zig_slim.sh $(strip $(filter-out -Iruntime,$(GENFLAGS))))  # (zig with its runtime built ahead of time)
 	cp -R build/helper/ctoadgen "$(DIST)/"
 	cp -R build/zig-slim "$(DIST)/zig"
 	cp runtime/cpu.h runtime/simd.h runtime/simd_fp.h runtime/gamelib.h tools/gamelib_entry.c runtime/hle/hle_symbols.txt \
@@ -492,15 +500,18 @@ dist:
 	mkdir -p "$(DIST)/prompts" && cp runtime/ui/prompts/* "$(DIST)/prompts/"  # (the menu's button prompts, Kenney CC0: menu.mm)
 	mkdir -p "$(DIST)/fsr2" && cp third_party/fsr2/shaders/* third_party/fsr2/LICENSE.txt "$(DIST)/fsr2/"  # (FSR 2: runtime/nvn/vulkan/fsr2.c)
 	cp build/upscalers/*.dll "$(DIST)/"  # (loaded only when chosen in the menu)
-	tools/dist_licenses.sh "$(DIST)"  # (every shipped component's licence and source: licenses/README.txt)
-	PATH="$(CURDIR)/build/deps-win/bin:$$PATH" ldd $(WIN_B)/CaptainToadRecomp.exe | awk '(/ucrt64/ || /deps-win/) && !/vulkan-1/ {print $$3}' | \
+	cp build/renhdrum/renhdrum.dll "$(DIST)/"  # (RenHDrum: a DualSense's HD rumble, Xbox rumble - runtime/hle/renhdrum.c; as the AppImage)
+	mkdir -p "$(DIST)/licenses/renhdrum" && cp third_party/renhdrum/LICENSE-MIT third_party/renhdrum/LICENSE-APACHE third_party/renhdrum/NOTICE "$(DIST)/licenses/renhdrum/"
+	ZIG_DIR=$(ZIG_DIR) tools/dist_licenses.sh "$(DIST)"  # (every shipped component's licence and source: licenses/README.txt)
+	$(if $(WINCROSS),tools/wincross/dlls.sh $(WIN_B)/CaptainToadRecomp.exe build/deps-win/bin $(WINCROSS_SYSROOT)/bin,\
+	    PATH="$(CURDIR)/build/deps-win/bin:$$PATH" ldd $(WIN_B)/CaptainToadRecomp.exe | awk '(/ucrt64/ || /deps-win/) && !/vulkan-1/ {print $$3}') | \
 	    sort -u | xargs -I{} cp -u {} "$(DIST)/"
 	! ls "$(DIST)" | grep -iE 'x264|x265|xvid|postproc'  # (no GPL codec libraries in the release)
 	tools/dist_check_paths.sh "$(DIST)"  # (no path of this machine inside: debug info, caches, logs)
-	cd build/dist && /c/Windows/System32/tar.exe -a -cf "CaptainRecomp-$(VERSION)-windows.zip" "CaptainRecomp"
+	cd build/dist && $(if $(WINCROSS),python3 -m zipfile -c,/c/Windows/System32/tar.exe -a -cf) "CaptainRecomp-$(VERSION)-windows.zip" "CaptainRecomp"
 	@echo "build/dist/CaptainRecomp-$(VERSION)-windows.zip"
 
-.PHONY: all gen gen-objs runtime-objs dlls configure-exe deps-windows gen-helper dist deps app dmg appimage print-cc
+.PHONY: all gen gen-objs runtime-objs dlls configure-exe deps-windows gen-helper dist deps app dmg appimage print-cc print-genflags
 
 build/test_shaders: tools/test_shaders.m runtime/nvn/maxwell/translate.c runtime/nvn/maxwell/shader.h
 	$(CLANG) -O1 -fobjc-arc -framework Metal -framework Foundation -o $@ tools/test_shaders.m runtime/nvn/maxwell/translate.c

@@ -6,6 +6,8 @@ python312._pth fixes the module path (no environment variables, no user site). r
 ctoadgen/python.exe -B ctoadgen/tools/gen.py <args>, with Control Flow Guard off (unicorn).
 
 usage: python tools/pyembed.py <out dir>   (run with build/gen-venv's python: its base Python and site-packages)
+On Linux (tools/wincross/build.sh): PYEMBED_HOME=<the Windows Python's folder> PYEMBED_SITE=<its packages' folder>
+PYEMBED_VERSION=3.12 - the same files, with any Python running this.
 """
 import ast
 import os
@@ -46,9 +48,11 @@ def local_modules(script):
 
 def main():
     out = sys.argv[1]
-    home = sys.base_prefix
-    site = sysconfig.get_paths()['purelib']
-    tag = 'python%d%d' % sys.version_info[:2]
+    home = os.environ.get('PYEMBED_HOME') or sys.base_prefix
+    site = os.environ.get('PYEMBED_SITE') or sysconfig.get_paths()['purelib']
+    ver = tuple(int(x) for x in os.environ['PYEMBED_VERSION'].split('.')) if os.environ.get('PYEMBED_VERSION') else \
+        sys.version_info[:2]
+    tag = 'python%d%d' % ver[:2]
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(os.path.join(out, 'tools'))
     for f in ['python.exe', 'python3.dll', tag + '.dll', 'vcruntime140.dll', 'vcruntime140_1.dll', 'LICENSE.txt']:
@@ -77,7 +81,7 @@ def main():
         shutil.copy2(s, os.path.join(out, 'tools'))
     with open(os.path.join(out, tag + '._pth'), 'w', newline='\n') as f:
         f.write(tag + '.zip\n.\nsite-packages\ntools\n')
-    print('%s: Python %s (%s), %d standard modules, %s, %s' % (out, sys.version.split()[0], home, n, ', '.join(PACKAGES),
+    print('%s: Python %s (%s), %d standard modules, %s, %s' % (out, '.'.join(map(str, ver)), home, n, ', '.join(PACKAGES),
           ', '.join(os.path.basename(s) for s in scripts)))
 
 

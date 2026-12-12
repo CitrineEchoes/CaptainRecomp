@@ -17,7 +17,7 @@ JOBS=$(nproc)
 fetch() {  # url sha256 file
     fetch_file "$1" "$S/$3" "$2"
 }
-unpack() { rm -rf "$S/$2" && mkdir -p "$S/$2" && tar -xf "$S/$1" -C "$S/$2" --strip-components 1; }
+unpack() { rm -rf "$S/$2" && mkdir -p "$S/$2" && tar -xf "$S/$1" -C "$S/$2" --strip-components 1 --no-same-owner; }
 
 fetch https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz \
       8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e ffmpeg-9.0.2.tar.xz
@@ -27,7 +27,14 @@ if [ ! -f "$P/lib/libavcodec.dll.a" ]; then
     # --cc / --cxx take a command line (FFmpeg's configure runs $cc as words), so the driver mode is said here too:
     # MSYS2's clang.exe can come up as clang++.exe - one hard-linked file - and clang then runs in C++ mode ("invalid
     # argument '-std=c11' not allowed with 'C++'"). Same reason as the Makefile's CLANG.
+    # WINCROSS="<clang flags>" and WINCROSS_SYSROOT (tools/wincross/build.sh, on Linux): the same build with clang's
+    # MinGW target and the MSYS2 UCRT64 sysroot, LLVM's binutils (llvm-windres takes the headers' folder, not --sysroot).
+    cross=()
+    [ -n "${WINCROSS:-}" ] && cross=(--enable-cross-compile --cc="clang $WINCROSS" --cxx="clang++ $WINCROSS" --nm=llvm-nm
+        --ar=llvm-ar --ranlib=llvm-ranlib --strip=llvm-strip --windres="llvm-windres --target=x86_64-w64-mingw32 -I${WINCROSS_SYSROOT:?}/include" --ld="clang $WINCROSS -fuse-ld=lld"
+        --pkg-config=false)
     (cd "$S/ffmpeg" && ./configure --prefix="$P" --cc='clang --driver-mode=gcc' --cxx='clang++ --driver-mode=g++' --arch=x86_64 --target-os=mingw32 \
+        "${cross[@]}" \
         --enable-shared --disable-static \
         --disable-autodetect --disable-programs --disable-doc --disable-network --disable-avdevice --disable-avfilter \
         --disable-swresample --disable-everything \

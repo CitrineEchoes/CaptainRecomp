@@ -326,11 +326,11 @@ static void fx_clone(Cpu *c, SpkFx *e) {
     memcpy(c->x, save, sizeof save);
     if (!size || size > (64u << 20) || !gp(lo)) return;
     if (e->wb_size != size) {
-        free(e->wb);
-        e->wb = aligned_alloc(64, (size + 63) & ~(uint64_t)63);
+        SDL_aligned_free(e->wb);  // (SDL's: the C library's aligned_alloc is not in Windows' C runtime)
+        e->wb = SDL_aligned_alloc(64, (size + 63) & ~(uint64_t)63);
         e->wb_size = e->wb ? size : 0;
     }
-    if (!e->clone) e->clone = aligned_alloc(64, FX_OBJ);
+    if (!e->clone) e->clone = SDL_aligned_alloc(64, FX_OBJ);
     if (!e->wb || !e->clone) return;
     memset(e->wb, 0, size);
     memcpy(e->clone, (const void *)(uintptr_t)e->obj, FX_OBJ);
@@ -390,7 +390,7 @@ int ct_speaker_fx(float *const *in, float *const *out, int ch, uint32_t n) {
     static int32_t buf[6 * 1024];
     static Cpu cpu __attribute__((aligned(16)));
     static uint8_t *stack;
-    if (!stack && !(stack = aligned_alloc(16, 256 << 10))) return 0;
+    if (!stack && !(stack = SDL_aligned_alloc(16, 256 << 10))) return 0;
     uint64_t now = SDL_GetTicksNS();
     SDL_LockMutex(fx_lock);
     SpkFx *live[MAX_FX];

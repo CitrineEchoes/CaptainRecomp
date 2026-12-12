@@ -21,6 +21,7 @@
 // (the library's volume); Vibration off sends nothing. SDL's rumble is stopped on the controller while the library
 // drives it. CTOAD_RENHDRUM=0 turns it off; CTOAD_LOG_RUMBLE=1 logs what it does.
 // Captain Toad's touch pointer on the R2 trigger: triggers_frame.
+// An Xbox controller (owner 2026-12-11, 1.1.0): the library's Xbox translation instead of SDL's plain rumble - xbox_*.
 #include <SDL3/SDL.h>
 #include <math.h>
 #include <stdatomic.h>
@@ -51,6 +52,11 @@ static struct {
     void (*preset_strength)(RenHdcTriggerPreset *h, int32_t percent);
     int32_t (*preset_tick)(RenHdcTriggerPreset *h, uint32_t now_ms, uint8_t *out11);
     int32_t (*trigger_block)(int32_t is_right, const uint8_t *effect11_or_null, uint8_t *out47);
+    RenHdcXboxRumble *(*xb_create_motors)(bool is_bluetooth, int32_t motors);  // (0.8.0)
+    void (*xb_destroy)(RenHdcXboxRumble *x);
+    int32_t (*xb_push)(RenHdcXboxRumble *x, int64_t now_us, bool is_right, float al, float fl, float ah, float fh);
+    int32_t (*xb_tick)(RenHdcXboxRumble *x, int64_t now_us, uint16_t *out_motors4);
+    int32_t (*xb_resend)(RenHdcXboxRumble *x);
 } rh;
 static int loaded = -1;  // (-1 not tried yet, 0 missing, 1 loaded)
 
@@ -100,6 +106,11 @@ static bool load(void) {
     SYM(preset_strength, "renhdrum_trigger_preset_set_strength");
     SYM(preset_tick, "renhdrum_trigger_preset_tick");
     SYM(trigger_block, "renhdrum_hd_haptics_trigger_block");
+    SYM(xb_create_motors, "renhdrum_xbox_rumble_create_motors");
+    SYM(xb_destroy, "renhdrum_xbox_rumble_destroy");
+    SYM(xb_push, "renhdrum_xbox_rumble_push_half_sample");
+    SYM(xb_tick, "renhdrum_xbox_rumble_tick");
+    SYM(xb_resend, "renhdrum_xbox_rumble_resend");
 #undef SYM
     uint32_t v = rh.version ? rh.version() : 0;
     if (!rh.create || !rh.destroy || !rh.half_target || !rh.speaker || !rh.fill || !rh.bt_report || !RENHDRUM_ABI_COMPATIBLE(v)) {
@@ -381,6 +392,112 @@ static void start(SDL_Gamepad *p) {
     atomic_store(&driven_id, id);
 }
 
+// ---- An Xbox controller (owner 2026-12-11, 1.1.0) ----
+// Player 1's Xbox One / Series or Xbox 360 controller (SDL types XBOXONE, XBOX360): the library's Xbox translation
+// (renhdrum_xbox_rumble_*, RenHDrum's docs/integration/xbox.md) instead of SDL's plain rumble - each side's two bands,
+// amplitude and frequency, become the two grip motors. Always the library's two-motor mode (0.8.0): the share it gives
+// the trigger motors goes to the grip on that side. The trigger motors are left out (owner 2026-12-11: on Linux, wired,
+// the xpad driver doesn't expose them; the trigger kicks and RT answering the touch pointer were tried and dropped).
+// A thread of its own ticks the library every 5 ms (it says when to send: 10 ms apart wired, 20 over Bluetooth) and
+// sends with SDL_RumbleGamepad (2 s). Strength: Controls > Vibration strength scales what the library returns.
+// CTOAD_RENHDRUM_XBOX=0: SDL's rumble as before. CTOAD_LOG_RUMBLE=1 logs the motors sent.
+static SDL_Mutex *xb_lock;              // (xb: created / destroyed on the event thread, fed by the game's, ticked by xb_thread)
+static RenHdcXboxRumble *xb;
+static _Atomic uint32_t xb_id;          // the controller it drives (0: none): input_vibration skips SDL's rumble
+static SDL_Thread *xb_thread;
+static _Atomic bool xb_stop_flag;
+static int xb_on = -1;
+
+static uint16_t xb_scale(uint32_t v, int s) { v = v * (uint32_t)s / 100u; return v > 65535 ? 65535 : (uint16_t)v; }
+
+static int SDLCALL xb_main(void *arg) {
+    (void)arg;
+    uint16_t m[4] = {0}, sent[2] = {0};
+    while (!atomic_load(&xb_stop_flag)) {
+        SDL_DelayPrecise(5000000ull);
+        uint64_t ns = SDL_GetTicksNS();
+        const uint32_t id = atomic_load(&xb_id);
+        bool due = false;
+        SDL_LockMutex(xb_lock);
+        if (xb) due = rh.xb_tick(xb, (int64_t)(ns / 1000), m) == 1;
+        SDL_UnlockMutex(xb_lock);
+        if (!due) continue;
+        const int s = g_settings.rumble ? strength() : 0;
+        uint16_t out[2] = {xb_scale(m[0], s), xb_scale(m[1], s)};
+        if (out[0] == sent[0] && out[1] == sent[1] && !(out[0] | out[1])) continue;
+        SDL_LockJoysticks();
+        SDL_Gamepad *p = id ? SDL_GetGamepadFromID(id) : NULL;
+        bool ok = p && SDL_RumbleGamepad(p, out[0], out[1], (out[0] | out[1]) ? 2000 : 0);
+        SDL_UnlockJoysticks();
+        if (!ok) {  // (some paths refuse it until a first press: the next tick sends it again)
+            SDL_LockMutex(xb_lock);
+            if (xb) rh.xb_resend(xb);
+            SDL_UnlockMutex(xb_lock);
+            continue;
+        }
+        if (log_on > 0 && (out[0] != sent[0] || out[1] != sent[1]))
+            LOG("[rumble] RenHDrum Xbox: grips %.2f %.2f\n", out[0] / 65535.0, out[1] / 65535.0);
+        sent[0] = out[0], sent[1] = out[1];
+    }
+    return 0;
+}
+
+static void xbox_stop(void) {
+    uint32_t id = atomic_exchange(&xb_id, 0);
+    if (xb_thread) { atomic_store(&xb_stop_flag, true); SDL_WaitThread(xb_thread, NULL); xb_thread = NULL; }
+    if (id) {
+        SDL_LockJoysticks();
+        SDL_Gamepad *p = SDL_GetGamepadFromID(id);
+        if (p) SDL_RumbleGamepad(p, 0, 0, 0);
+        SDL_UnlockJoysticks();
+        LOG("[rumble] RenHDrum: off for that Xbox controller\n");
+    }
+    SDL_LockMutex(xb_lock);
+    if (xb) rh.xb_destroy(xb), xb = NULL;
+    SDL_UnlockMutex(xb_lock);
+}
+
+static void xbox_start(SDL_Gamepad *p, bool one) {
+    bool bt = SDL_GetGamepadConnectionState(p) == SDL_JOYSTICK_CONNECTION_WIRELESS;
+    if (!xb_lock) xb_lock = SDL_CreateMutex();
+    SDL_LockMutex(xb_lock);
+    xb = rh.xb_create_motors(bt, 2);
+    SDL_UnlockMutex(xb_lock);
+    if (!xb) return;
+    SDL_RumbleGamepad(p, 0, 0, 0);
+    atomic_store(&xb_stop_flag, false);
+    atomic_store(&xb_id, SDL_GetGamepadID(p));
+    xb_thread = SDL_CreateThread(xb_main, "renhdrum xbox", NULL);
+    LOG("[rumble] RenHDrum: the %s's grip motors (%s)\n", one ? "Xbox One / Series controller" : "Xbox 360 controller",
+        bt ? "Bluetooth" : "wired");
+}
+
+// The event thread, every frame: player 1's controller, if it is an Xbox one
+static void xbox_frame(uint32_t id, SDL_Gamepad *p) {
+    if (xb_on < 0) {
+        const char *e = getenv("CTOAD_RENHDRUM_XBOX");
+        xb_on = !(e && !atoi(e)) && rh.xb_create_motors && rh.xb_destroy && rh.xb_push && rh.xb_tick && rh.xb_resend;
+    }
+    if (!xb_on) return;
+    SDL_GamepadType t = p ? SDL_GetGamepadType(p) : SDL_GAMEPAD_TYPE_UNKNOWN;
+    bool xbox = t == SDL_GAMEPAD_TYPE_XBOXONE || t == SDL_GAMEPAD_TYPE_XBOX360;
+    static uint32_t tried;  // (a controller it didn't take: not again until another is player 1)
+    uint32_t have = atomic_load(&xb_id);
+    if (have && (have != id || !xbox)) xbox_stop(), have = 0, tried = 0;
+    if (!have && xbox && tried != id) tried = id, xbox_start(p, t == SDL_GAMEPAD_TYPE_XBOXONE);
+    if (!xbox) tried = 0;
+}
+
+// (renhdrum_vibration) one side's value for the Xbox controller: true when the library plays it
+static bool xbox_vibration(uint32_t id, int side, const float a[4]) {
+    if (!id || atomic_load(&xb_id) != id) return false;
+    SDL_LockMutex(xb_lock);
+    if (xb) rh.xb_push(xb, (int64_t)(SDL_GetTicksNS() / 1000), side == 1, a[0], a[1], a[2], a[3]);
+    SDL_UnlockMutex(xb_lock);
+    if (log_on > 0) LOG("[rumble] RenHDrum Xbox side %d: %.2f @ %.0f Hz, %.2f @ %.0f Hz\n", side, a[0], a[1], a[2], a[3]);
+    return true;
+}
+
 // The event thread, every frame (input.c input_frame): the library follows player 1's controller - a DualSense -, the
 // vibration setting's strength, and a USB controller's late audio device
 void renhdrum_frame(void) {
@@ -397,6 +514,7 @@ void renhdrum_frame(void) {
         start(p);
     }
     if (!ds) tried = 0;
+    xbox_frame(id, p);
     triggers_frame(0, atomic_load(&driven_id) ? p : NULL);
     {   // (player 2's R2, if its controller is a DualSense too; its vibration is SDL's)
         extern uint32_t input_p2_id(void);
@@ -439,13 +557,14 @@ void renhdrum_frame(void) {
 // The game's vibration value for one side of player 1's controller (input.c input_vibration): true when the library
 // plays it (SDL's rumble then stays off)
 bool renhdrum_vibration(uint32_t id, int side, const float v[4]) {
-    if (!id || atomic_load(&driven_id) != id) return false;
+    if (!id || (atomic_load(&driven_id) != id && atomic_load(&xb_id) != id)) return false;
     float a[4];
     for (int b = 0; b < 2; b++) {
         float amp = v[2 * b], f = v[2 * b + 1];
         a[2 * b] = isfinite(amp) && g_settings.rumble ? fminf(fmaxf(amp, 0), 1) : 0;
         a[2 * b + 1] = isfinite(f) && f > 0 ? f : b ? 320 : 160;  // (the bands' neutral frequencies)
     }
+    if (xbox_vibration(id, side, a)) return true;
     if (a[0] > 0 || a[2] > 0) atomic_store(&last_active_ns, plat_now_ns());
     SDL_LockMutex(lock);
     if (dsp) rh.half_target(dsp, side == 1, a[0], a[1], a[2], a[3]);
@@ -479,5 +598,6 @@ bool renhdrum_speaker_push(uint32_t voice, const float *pcm, size_t frames, int 
 void renhdrum_shutdown(void) {
     if (loaded != 1) return;
     stop();
+    xbox_stop();
     triggers_release(1, trig[1].id ? SDL_GetGamepadFromID(trig[1].id) : NULL);
 }

@@ -8796,6 +8796,10 @@ void vc_flush(void) {
 // the amdgpu kernel driver ~4.3 ms (it re-checks the heap's 3.1 GB of user pages; handheld PC) - with vertices read in
 // place nearly every submission did, CPU time that the handheld's shared 15 W took from its GPU. Without write tracking
 // there (no vertex cache) a copy per draw is the cheaper of the two.
+// Intel (1.1.0, owner 2026-12-11): in place with the host import too. Its driver has no host-visible, coherent and
+// cached memory type, so no placed heap (Arc, Arrow Lake: cached or coherent, never both), and the per-draw copies were
+// ~400 MB/s and 137 of 340 ms of the CPU's every 2 s at 1080p 60 FPS. Read in place: 13 MB/s, 210 ms, the submissions
+// still ~1 ms (not amdgpu's cost), the same picture. Not with the windowed import (the vertex cache needs the heap).
 static bool guest_direct(uint64_t addr, uint64_t size, VkBuffer *buf, VkDeviceSize *off) {
     static int forced = -2;
     if (forced == -2) {
@@ -8803,7 +8807,7 @@ static bool guest_direct(uint64_t addr, uint64_t size, VkBuffer *buf, VkDeviceSi
         forced = e ? atoi(e) != 0 : -1;
     }
 #ifdef __linux__
-    bool copy = forced >= 0 ? forced : !gmem_placed;
+    bool copy = forced >= 0 ? forced : !gmem_placed && !(g_vk.props.vendorID == 0x8086 && gwin_state != 1);
 #else
     bool copy = forced >= 0 ? forced : false;
 #endif

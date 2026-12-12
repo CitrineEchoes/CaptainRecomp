@@ -174,6 +174,7 @@ static bool in_pass;
 // (direct depth reads: resolve_feedback) this pass wrote depth / stencil (draws, clears); it sampled its depth buffer
 static bool pass_depth_written, pass_depth_sampled, pass_depth_written_next;
 static uint64_t stat_depth_direct;  // (stats) depth reads in place
+static uint64_t stat_color_direct;  // (stats) copies left out: nothing would read them (resolve_feedback)
 static uint64_t stat_feedback_disjoint;  // (stats) attachments sampled at other levels / layers: no copy
 
 uint64_t vk_completed_seq(void) {
@@ -2252,12 +2253,12 @@ const char *renderer_stats(void) {
                      prof_hold_wait_ns / 1e6);
             prof_hold_avoided = prof_hold_wait_ns = 0;
             n = strlen(stats_text);
-            snprintf(stats_text + n, sizeof stats_text - n, " | stepped %llu (writes to results %llu) | compute queue %llu (not: no table %llu, textures %llu, graphics write %llu) | depth read in place %llu, other level %llu",
+            snprintf(stats_text + n, sizeof stats_text - n, " | stepped %llu (writes to results %llu) | compute queue %llu (not: no table %llu, textures %llu, graphics write %llu) | depth read in place %llu, other level %llu, unread copies left out %llu",
                      (unsigned long long)prof_gw_steps, (unsigned long long)prof_gw_hit_writes,
                      (unsigned long long)prof_cq_dispatches, (unsigned long long)prof_cq_not[0], (unsigned long long)prof_cq_not[1],
                      (unsigned long long)prof_cq_not[2], (unsigned long long)stat_depth_direct,
-                     (unsigned long long)stat_feedback_disjoint);
-            stat_feedback_disjoint = 0;
+                     (unsigned long long)stat_feedback_disjoint, (unsigned long long)stat_color_direct);
+            stat_feedback_disjoint = stat_color_direct = 0;
             prof_gw_steps = prof_gw_hit_writes = prof_cq_dispatches = 0;
             memset(prof_cq_not, 0, sizeof prof_cq_not);
             stat_depth_direct = 0;
@@ -7187,8 +7188,13 @@ static NvnTexture *snap_tex[8];
 static bool snap_ok[8];
 static const char *snap_why[8];
 static const char *snap_reason = "?";
+// (resolve_feedback: the reads that would have had a copy nobody binds - their run, as snap_ok is the copies')
+static NvnTexture *unread_tex[8], *unread_now[4];  // (unread_now: this draw's)
+static bool unread_ok[8], unread_stale[8];
+static int nunread_now;
 static void snapshots_invalidate(NvnTexture *t) {
     for (int i = 0; i < 8; i++) if ((!t || snap_tex[i] == t) && snap_ok[i]) { snap_ok[i] = false; snap_why[i] = snap_reason; }
+    for (int i = 0; i < 8; i++) if (!t || unread_tex[i] == t) unread_ok[i] = false;
 }
 // A draw that samples a colour target and writes it too (read-modify-write in one pass) leaves its snapshot in use
 // until the game's next barrier or render target change: on the Switch a draw sees earlier draws' writes to a texture
@@ -7201,10 +7207,13 @@ static void snapshots_invalidate(NvnTexture *t) {
 static bool snap_stale[8];
 static void snapshots_mark_stale(NvnTexture *t) {
     for (int i = 0; i < 8; i++) if (snap_tex[i] == t && snap_ok[i]) snap_stale[i] = true;
+    for (int i = 0; i < 8; i++) if (unread_tex[i] == t && unread_ok[i]) unread_stale[i] = true;
 }
 static void snapshots_settle(const char *why) {
     for (int i = 0; i < 8; i++)
         if (snap_stale[i]) { snap_stale[i] = false; if (snap_ok[i]) { snap_ok[i] = false; snap_why[i] = why; } }
+    for (int i = 0; i < 8; i++)
+        if (unread_stale[i]) unread_stale[i] = unread_ok[i] = false;
 }
 
 typedef struct { NvnTexture *key; TexBackend copy; } Snap;
@@ -7551,6 +7560,7 @@ static const NvnTexEntry *shader_texture_entry(int stage, ShaderTexture *st_) {
 
 static void resolve_feedback(Prog *pr) {
     nfeedback = 0;
+    nunread_now = 0;
     static int off = -1;
     if (off < 0) off = getenv("CTOAD_NO_FEEDBACK") != NULL;
     if (off || g_dbg_exp == 1) return;
@@ -7696,6 +7706,32 @@ static void resolve_feedback(Prog *pr) {
                 int tt = infos[sg]->tex[i].type;
                 if (arrival_mip_views() && tt != TEXTYPE_2D && tt != TEXTYPE_2D_ARRAY) continue;
             }
+            // Copies nothing reads (1.1.0, owner 2026-12-11): a snapshot is bound only for a texture read as 2D (or a
+            // 2D array: the texture binding). A colour target of the draw's own pass read otherwise - the level's
+            // surface effects reading a G-buffer target they write, ~35 a frame, "read as" 1D - kept the target
+            // itself, so its full-size copy was GPU work for nothing: on an integrated GPU (Intel Arc, Arrow Lake) half
+            // of its frame time at 1080p. What the draw gets is unchanged: the pass ends and a barrier makes the
+            // earlier draws' writes visible, as before the copy. CTOAD_FEEDBACK_COPY=1: the copy, as before.
+            {
+                static int copy = -1;
+                if (copy < 0) { const char *e = getenv("CTOAD_FEEDBACK_COPY"); copy = e && atoi(e) != 0; }
+                int tt = infos[sg]->tex[i].type;
+                if (!copy && tt != TEXTYPE_2D && tt != TEXTYPE_2D_ARRAY) {
+                    // (and as the copy did: a run of such reads with no write between them in one pass - the copy
+                    // reused, no pass end; snapshots_invalidate ends the run)
+                    int ui = -1;
+                    for (int k = 0; k < 8; k++) if (unread_tex[k] == t) ui = k;
+                    if (nunread_now < 4) unread_now[nunread_now++] = t;  // (its writes: a run, as a copy's - draw_)
+                    if (ui >= 0 && (unread_ok[ui] || self_write)) continue;
+                    if (in_pass) { vk_end_pass(); st.rt_dirty = true; }
+                    vk_full_barrier(vk_cmd());
+                    stat_color_direct++;
+                    if (ui < 0) { static int rr2; ui = rr2++ & 7; unread_tex[ui] = t; }
+                    unread_ok[ui] = true;
+                    unread_stale[ui] = false;
+                    continue;
+                }
+            }
             stat_feedback_copies++;
             {   // CTOAD_LOG_FEEDBACK=<n>: the first n copies - the target and the sampled view (levels / layers)
                 static long nlog = -1;
@@ -7707,8 +7743,8 @@ static void resolve_feedback(Prog *pr) {
                     for (int k = 0; k < st.rt.ncolor; k++) if (st.rt.color[k] == t) ci = k;
                     const NvnTextureView *rv = ci >= 0 ? &st.rt.cview[ci] : &st.rt.dview;
                     bool hrv = ci >= 0 ? st.rt.has_cview[ci] : st.rt.has_dview;
-                    LOG("[feedback] %ux%u levels %u layers %u type %d fmt %d | target %s level %u layer %u (mask %u) | sampled view %s mask %u level %u+%u layer %u+%u\n",
-                        src->width, src->height, src->levels, src->layers, (int)src->base_type, (int)src->format,
+                    LOG("[feedback] %ux%u levels %u layers %u type %d (read as %d) fmt %d | target %s level %u layer %u (mask %u) | sampled view %s mask %u level %u+%u layer %u+%u\n",
+                        src->width, src->height, src->levels, src->layers, (int)src->base_type, infos[sg]->tex[i].type, (int)src->format,
                         ci >= 0 ? "color" : "depth", hrv && (rv->setmask & 1) ? rv->base_level : 0, hrv && (rv->setmask & 2) ? rv->min_layer : 0,
                         hrv ? rv->setmask : 0, en && en->has_view ? "yes" : "no", en && en->has_view ? en->view.setmask : 0,
                         en && en->has_view ? en->view.base_level : 0, en && en->has_view ? en->view.num_levels : 0,
@@ -9947,6 +9983,7 @@ static void draw_(CmdRec *r, bool indexed) {
         if (st.rt.color[i] && ((st.channel_mask >> (i * 4)) & 0xF)) {
             bool sampled = false;  // (this draw read it through a snapshot: snapshots_mark_stale)
             for (int k = 0; k < nfeedback && !per_draw && g_dbg_exp != 4; k++) sampled |= feedback_tex[k] == st.rt.color[i];
+            for (int k = 0; k < nunread_now && !per_draw && g_dbg_exp != 4; k++) sampled |= unread_now[k] == st.rt.color[i];
             if (sampled) snapshots_mark_stale(st.rt.color[i]);
             else snapshots_invalidate(st.rt.color[i]);
         }

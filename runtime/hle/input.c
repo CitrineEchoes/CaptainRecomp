@@ -380,9 +380,13 @@ static void pointer_note_device(bool is_pad) {
 // The system pointer shown over the game (runtime/ui/menu.mm): in its menus, where the pointer isn't held, and only
 // while the mouse is the device in use - moved, clicked or scrolled in the last 3 s. (#109: the game doesn't ask for
 // the camera in a cutscene either, which counts as a menu; the pointer showed over cutscenes.)
+// Captain Toad: not while a level is played - the game's own cursor is under the mouse there and the pointer showed
+// over it (owner 2026-12-11); in its menus (no cursor of the game's) it shows, also with "Mouse in menus" off.
 #define POINTER_IDLE_NS 3000000000ull
 bool input_pointer_visible(void) {
-    bool v = !atomic_load(&mouse_held) && !atomic_load(&pointer_pad_last) && (in_game_menu() || ct_touch_mode()) &&
+    bool playing = plat_now_ns() - atomic_load(&g_playing_ns) <= MENU_MOUSE_CAMERA_NS;
+    bool v = !atomic_load(&mouse_held) && !atomic_load(&pointer_pad_last) &&
+             (in_game_menu() || (ct_touch_mode() && !playing)) &&
              plat_now_ns() - atomic_load(&pointer_used_ns) < POINTER_IDLE_NS;
     static int lm = -1, was = -1;
     if (lm < 0) lm = getenv("CTOAD_LOG_MOUSE") != NULL;

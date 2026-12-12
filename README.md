@@ -27,7 +27,8 @@
 - An installer and a settings menu in English, Spanish, French, German, Italian, Dutch, Portuguese (Brazil), Japanese,
   Korean and Chinese
 
-Not in this version: the two-player modes, VR, the eShop, amiibo and mods.
+Not in this version: the two-player modes, VR, the eShop, amiibo and mods. What comes next is in the
+[roadmap](ROADMAP.md).
 
 ## Install
 

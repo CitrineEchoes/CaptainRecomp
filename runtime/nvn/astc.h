@@ -1,0 +1,22 @@
+// ASTC LDR decoder (2D blocks) to RGBA8, for GPUs without native ASTC (desktop NVIDIA / AMD).
+// Bit-exact with ARM astcenc's 8-bit (decode_unorm8) decode, -dl (srgb = false) / -ds (srgb = true).
+#pragma once
+#include <stdbool.h>
+#include <stdint.h>
+
+// blocks: row-major 16-byte blocks covering ceil(width/bw) x ceil(height/bh).
+// rgba_out: width*height*4 bytes, tightly packed rows. Values are the 8-bit UNORM results (no sRGB
+// -> linear conversion; srgb only selects the sRGB endpoint expansion, which changes rounding).
+// Error / illegal blocks and HDR content decode to magenta (FF 00 FF FF).
+void astc_decode_ldr(const uint8_t *blocks, uint32_t width, uint32_t height, uint32_t bw, uint32_t bh,
+                     bool srgb, uint8_t *rgba_out);
+
+// One block -> bw*bh*4 bytes (rows of bw texels). Returns false for an error block (output magenta).
+extern _Atomic uint32_t astc_bad_blocks;  // blocks decoded to magenta so far (error blocks, HDR content)
+bool astc_decode_block(const uint8_t block[16], uint32_t bw, uint32_t bh, bool srgb, uint8_t *rgba_out);
+
+// The decoder's tables, for the GPU decoder (runtime/nvn/vulkan/astc_gpu.c), one per word in this order: bits /
+// trits / quints per quantization level (21 each), weight unquantization (142) and its offsets (12), colour
+// unquantization (936) and its offsets (16).
+#define ASTC_TABLE_WORDS (3 * 21 + 142 + 12 + 936 + 16)
+void astc_tables(uint32_t *out);

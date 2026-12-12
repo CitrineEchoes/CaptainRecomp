@@ -1,0 +1,53 @@
+# your own game files and what's made from them (building from source puts them here)
+input/
+extracted/
+generated/
+generated-*/
+# RomFS mods (runtime/services/fs.c: mods/romfs/ replaces the game's files) - your own, never versioned
+/mods/
+# Nintendo fonts (users import their own; only the README ships)
+/fonts/*
+!/fonts/README.md
+# build output, caches, saves and settings
+build/
+/cache/
+save/
+/*.bat
+/powermoon.ini
+/settings.ini
+/larecomp.ini
+
+# tools and Python environments (machine-specific)
+tools/venv/
+venv/
+__pycache__/
+.DS_Store
+
+# --- game files and dumps: never commit ---
+exefs/
+romfs/
+*.nso
+*.nca
+*.nsp
+*.xci
+*.nsz
+*.xcz
+*.npdm
+# lokale Konfiguration, Logs, Crash-Dumps
+logs/
+*.log
+crash-*.txt
+*.dmp
+# reference checkouts, never versioned
+/ref/
+
+# locally built tools, never versioned
+/toolchain/
+# local assistant settings
+/.claude/settings.local.json
+tools/release.local.sh
+
+# AI agents files: local only
+/CLAUDE.md
+/AGENTS.md
+/docs/AI-HANDOFF.md

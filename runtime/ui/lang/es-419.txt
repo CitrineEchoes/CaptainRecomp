@@ -1,0 +1,569 @@
+# Latin American Spanish (Español latinoamericano) for the in-game menu and the installer - runtime/ui/i18n.mm.
+# One per line: English ||| translation (keep the English exactly as the menu shows it).
+Close ||| Cerrar
+Show report file ||| Mostrar el archivo del informe
+Recompiling the game code... ||| Recompilando el código del juego...
+Left stick press ||| Pulsar stick izquierdo
+Right stick press ||| Pulsar stick derecho
+Right paddle 1 ||| Paleta derecha 1
+Left paddle 1 ||| Paleta izquierda 1
+Right paddle 2 ||| Paleta derecha 2
+Left paddle 2 ||| Paleta izquierda 2
+Touchpad ||| Panel táctil
+Menu ||| Menú
+Cross ||| Cruz
+Circle ||| Círculo
+Options ||| Options
+(none) ||| (ninguno)
+Shake ||| Agitar
+Screenshot ||| Captura de pantalla
+connected ||| conectado
+None ||| Ninguno
+Space ||| Espacio
+Off ||| Desactivado
+Quality ||| Calidad
+Balanced ||| Equilibrado
+Performance ||| Rendimiento
+Sharpness ||| Nitidez
+Captain Toad Configuration ||| Configuración de Captain Toad
+Auto ||| Automático
+Press a button (or a key)... ||| Pulsa un botón (o una tecla)...
+Press a key or mouse button... ||| Pulsa una tecla o un botón del ratón...
+%s is now %s. ||| %s ahora es %s.
+Cancelled: %s unchanged. ||| Cancelado: %s no cambia.
+Nothing pressed: %s unchanged. ||| No se pulsó nada: %s no cambia.
+Action ||| Acción
+Controller ||| Control
+Keyboard ||| Teclado
+Press a button or key (Delete clears)... ||| Pulsa un botón o una tecla (Supr la quita)...
+Controller: %s  (%s button names) ||| Control: %s  (nombres de botones de %s)
+No controller connected  (%s button names shown) ||| Ningún control conectado  (se muestran los nombres de botones de %s)
+Not assigned ||| Sin asignar
+Select a binding, then press the new button, key, mouse button or wheel. Esc (or 5 seconds) cancels. A button that's already in use is taken from the other input, which is left unassigned. ||| Elige una asignación y pulsa el nuevo botón, tecla, botón del ratón o la rueda. Esc (o 5 segundos) cancela. Si el botón ya se usa, se le quita a la otra entrada, que queda sin asignar.
+Controller bindings reset to the defaults. ||| Botones del control restablecidos.
+Keyboard bindings reset to the defaults. ||| Teclas restablecidas.
+%s is now %s; %s is now unassigned. ||| %s ahora es %s; %s queda sin asignar.
+Left stick ||| Stick izquierdo
+Right stick ||| Stick derecho
+Reset controller to defaults ||| Restablecer el control
+Reset keyboard to defaults ||| Restablecer el teclado
+Bindings apply to the game only. Menus keep a fixed layout (A / Cross or Enter selects, B / Circle or Esc goes back), and the in-game menu always opens with F1 or Esc, or the controller's Create + Options (View + Menu, - and +) pressed together - so this page can't be locked out. The game's button icons follow the controller bindings. ||| Las asignaciones solo valen dentro del juego. Los menús tienen botones fijos (A / Cruz o Intro elige, B / Círculo o Esc vuelve), y el menú siempre se abre con F1 o Esc, o pulsando a la vez Create + Options (View + Menu, - y +) en el control, así que esta página siempre está a mano. Los iconos de botones del juego siguen las asignaciones del control.
+Press a key ||| Pulsa una tecla
+Press a button ||| Pulsa un botón
+Keyboard / Mouse ||| Teclado / Ratón
+Buttons ||| Botones
+Shoulders and triggers ||| Botones superiores y gatillos
+Plus and Minus ||| Más y Menos
+D-pad ||| Cruceta
+The Switch's  ||| Switch: 
+The controller's stick moves it; set a key for each direction here. Select the binding and press A (or click it), then press the new key or mouse button. Esc, or 5 seconds without a press, cancels. A key already in use is taken from the other input, which is left unassigned. ||| Lo mueve el stick del control; asigna aquí una tecla a cada dirección. Elige la asignación y pulsa A (o haz clic), y después la nueva tecla o botón del ratón. Esc, o 5 segundos sin pulsar nada, cancela. Si la tecla ya se usa, se le quita a la otra entrada, que queda sin asignar.
+Left / right choose the controller or the keyboard; A (or a click) changes it: then press the new button, key or mouse button. Esc, or 5 seconds without a press, cancels. A button already in use is taken from the other input, which is left unassigned. ||| Izquierda / derecha eligen el control o el teclado; A (o un clic) lo cambia: pulsa entonces el nuevo botón, tecla o botón del ratón. Esc, o 5 segundos sin pulsar nada, cancela. Si el botón ya se usa, se le quita a la otra entrada, que queda sin asignar.
+Defaults ||| Valores predeterminados
+Every controller button back to its default. ||| Devuelve todos los botones del control a su valor predeterminado.
+Every key and mouse button back to its default. ||| Devuelve todas las teclas y botones del ratón a su valor predeterminado.
+Move the camera ||| Mover la cámara
+Turn the camera ||| Gira la cámara
+Center the camera ||| Centrar la cámara
+Line the view up behind Toad ||| Coloca la vista detrás de Toad
+Walk ||| Andar
+Move Toad ||| Mueve a Toad
+Run ||| Correr
+Move faster ||| Muévete más rápido
+Aim the cursor ||| Apuntar con el cursor
+Tilt the controller to move the pointer ||| Inclina el control para mover el puntero
+Center the cursor ||| Centrar el cursor
+Bring the pointer back ||| Trae de vuelta el puntero
+Use the cursor ||| Usar el cursor
+Turn things on the screen on or off with the cursor ||| Activa o desactiva cosas de la pantalla con el cursor
+Zoom in / out ||| Acercar / alejar
+Change the camera's zoom ||| Cambia el zoom de la cámara
+Pluck / Throw ||| Arrancar / Lanzar
+Pick up or throw things ||| Recoge o lanza cosas
+Headlamp on / off ||| Linterna sí / no
+Turn the headlamp on or off ||| Enciende o apaga la linterna
+Look around ||| Mirar alrededor
+Move the camera freely ||| Mueve la cámara libremente
+Hold it and move the right stick ||| Mantenlo y mueve el stick derecho
+Slide a finger on the touchpad ||| Desliza un dedo por el panel táctil
+Move the mouse ||| Mueve el ratón
+Hold the right button and move the mouse ||| Mantén el botón derecho y mueve el ratón
+Keyboard and Mouse ||| Teclado y ratón
+Arrow keys ||| Flechas
+Mouse ||| Ratón
+Right button + mouse ||| Botón derecho + ratón
+Gyro ||| Giroscopio
+Touchpad press ||| Pulsar el panel táctil
+Current display ||| Pantalla actual
+Display ||| Pantalla
+Back ||| Atrás
+Start ||| Start
+Recommended: ||| Recomendado:
+Memory ||| Memoria
+Graphics memory ||| Memoria gráfica
+System memory ||| Memoria del sistema
+Near the limit: the game may stutter or stop. Lower Internal resolution, Shadow quality, the upscaler or frame generation, or set Memory use to Low. ||| Cerca del límite: el juego puede ir a tirones o cerrarse. Baja la resolución interna, la calidad de las sombras, el escalador o la generación de fotogramas, o pon el uso de memoria en Bajo.
+Graphics memory for the picture: ||| Memoria gráfica para la imagen:
+now ||| ahora
+Graphics memory for the shadow maps: ||| Memoria gráfica para los mapas de sombras:
+at this resolution ||| a esta resolución
+Monitor ||| Monitor
+Moves the game to the selected display. Works in windowed, borderless and exclusive fullscreen. Current display leaves window placement to you. Display numbers follow the connected display list; select again if that list changes. An unavailable display falls back to the primary display. ||| Mueve el juego a la pantalla elegida. Funciona en ventana, sin bordes y en pantalla completa exclusiva. Con Pantalla actual tú decides dónde está la ventana. Los números siguen la lista de pantallas conectadas; vuelve a elegir si la lista cambia. Si la pantalla no está disponible, se usa la principal.
+Which graphics card draws the game. Until you pick one, a dedicated card is used over integrated graphics. Choose another for a laptop that starts on the wrong one, or to compare. In use: %s.%s ||| La tarjeta gráfica que dibuja el juego. Hasta que elijas una, se usa una dedicada antes que la integrada. Elige otra si un portátil arranca con la que no es, o para comparar. En uso: %s.%s
+\n\nApplies when the game starts again. ||| \n\nSe aplica cuando el juego vuelve a iniciarse.
+Graphics card ||| Tarjeta gráfica
+Windowed ||| Ventana
+Borderless ||| Sin bordes
+Exclusive fullscreen ||| Pantalla completa exclusiva
+Display mode ||| Modo de pantalla
+Borderless uses the desktop's resolution. Exclusive fullscreen requests a monitor display mode. F11 and Alt+Enter toggle between the window and your last fullscreen mode. ||| Sin bordes usa la resolución del escritorio. Pantalla completa exclusiva pide un modo de video al monitor. F11 y Alt+Intro cambian entre la ventana y el último modo de pantalla completa.
+Desktop ||| Escritorio
+Display resolution ||| Resolución de pantalla
+The window's size, or in exclusive fullscreen the monitor's mode - the sizes your monitor offers. The first choice: in a window, the window's current size (it keeps the size you give it); in exclusive fullscreen, the desktop's resolution. Borderless always uses the desktop resolution. ||| El tamaño de la ventana o, en pantalla completa exclusiva, el modo del monitor: los tamaños que ofrece el tuyo. La primera opción: en ventana, su tamaño actual (conserva el que le des); en pantalla completa exclusiva, la resolución del escritorio. Sin bordes siempre usa la resolución del escritorio.
+The monitor's ||| Del monitor
+Refresh rate ||| Frecuencia de refresco
+The monitor's refresh rate in exclusive fullscreen (windowed and borderless use the desktop's: change it in your system's display settings). Until you pick one: the highest rate your monitor offers that is a multiple of the frame rate (120 Hz on a 144 Hz monitor at 60 FPS), so every frame is shown for the same time - the smoothest picture. Other rates (144 Hz at 60 FPS) show frames for uneven times: judder. ||| La frecuencia del monitor en pantalla completa exclusiva (en ventana y sin bordes se usa la del escritorio: cámbiala en los ajustes de pantalla del sistema). Hasta que elijas una: la más alta del monitor que sea múltiplo de los FPS (120 Hz en un monitor de 144 Hz a 60 FPS), para que cada fotograma dure lo mismo y la imagen sea lo más fluida posible. Con otras (144 Hz a 60 FPS) los fotogramas duran tiempos distintos y se notan saltos.
+Match display ||| Igual que la pantalla
+Aspect ratio ||| Relación de aspecto
+The picture's shape. 16:9: the Switch's. Match display: your screen's own, without black bars. 16:10 shows more above and below; 21:9 and 32:9 show more at the sides. Where your screen's shape is another, black bars fill the rest. Changes at once. ||| La forma de la imagen. 16:9: la de Switch. Igual que la pantalla: la de tu pantalla, sin franjas negras. 16:10 enseña más por arriba y por abajo; 21:9 y 32:9, más por los lados. Si tu pantalla tiene otra forma, el resto se llena con franjas negras. Cambia al momento.
+Frame rate ||| Fotogramas por segundo
+How many images a second the game draws. Above 60, each one is drawn by the game with the camera and the characters where they are in between; the game itself keeps its own speed. Your screen's refresh rate has to be as high for you to see them all. Match display: the rate that suits your screen. ||| Cuántas imágenes por segundo dibuja el juego. Por encima de 60, el juego dibuja cada una con la cámara y los personajes en su posición intermedia; el juego en sí mantiene su velocidad. Para verlas todas, la frecuencia de refresco de tu pantalla tiene que ser igual de alta. Igual que la pantalla: la que mejor le va a la tuya.
+Fast (Mailbox) ||| Rápida (Mailbox)
+Adaptive (Relaxed) ||| Adaptativa (Relaxed)
+VSync ||| VSync
+On: classic vsync - each frame waits for the screen's next refresh, no tearing (a late frame waits a whole refresh; with G-Sync / FreeSync the screen follows the game instead). Fast (Mailbox): no tearing and no waiting - the screen shows the newest finished frame at each refresh. Adaptive (Relaxed): as On, but a late frame goes out at once (tearing only then). Off (the default): frames go out the moment they're done - the lowest input delay, with tearing. Where the GPU or driver lacks one, the closest it has is used. ||| Activado: vsync clásica; cada fotograma espera al siguiente refresco, sin cortes en la imagen (uno que llega tarde espera un refresco entero; con G-Sync / FreeSync es la pantalla la que sigue al juego). Rápida (Mailbox): sin cortes y sin esperas; la pantalla enseña en cada refresco el último fotograma terminado. Adaptativa (Relaxed): como Activado, pero un fotograma tardío sale al momento (solo entonces hay cortes). Desactivado (predeterminado): los fotogramas salen en cuanto están listos; la respuesta más rápida, con cortes. Si la gráfica o su controlador no tiene alguno, se usa el más parecido.
+Resolution ||| Resolución
+Rendering at %.0f x %.0f. ||| Se dibuja a %.0f x %.0f.
+How sharp the 3D image is - each choice shows the size it renders at in this window and picture shape. Shown as your screen's resolution: that resolution (at least the Switch's 1600 x 900). 100% (the default): exactly your screen's pixels. 75% / 50% / 25%: a share of the display, for slower machines; the fixed sizes render at exactly that, above the screen's for a sharper picture (supersampling). ||| La nitidez de la imagen 3D; cada opción indica el tamaño al que se dibuja con esta ventana y forma de imagen. 100% (predeterminado): justo los píxeles de tu pantalla (como mínimo los 1600 x 900 de Switch). 75% / 50% / 25%: una parte de la pantalla, para equipos más lentos; los tamaños fijos se dibujan exactamente a ese tamaño, y por encima del de la pantalla dan una imagen más nítida (supermuestreo).
+Internal resolution ||| Resolución interna
+Bilinear ||| Bilineal
+Anti-aliasing ||| Suavizado de bordes
+Smooths jagged edges of the game image before it is scaled to the window. SMAA: finds the edges and blends only along them, so textures stay sharp (the better look). FXAA: one quick pass that softens every high-contrast edge - the lightest on the GPU, a little softer. Most useful at a lower internal resolution. (MSAA isn't offered: the game lights its scene in several full-screen passes after the geometry, where MSAA has nothing to work on - a higher internal resolution, 2x and up, is the supersampling that works.) ||| Suaviza los bordes dentados de la imagen antes de escalarla a la ventana. SMAA: busca los bordes y mezcla solo en ellos, así las texturas siguen nítidas (es el que mejor se ve). FXAA: una pasada rápida que ablanda todos los bordes con contraste; el más ligero para la gráfica y algo más borroso. Es más útil con una resolución interna baja. (No hay MSAA: el juego ilumina la escena en varias pasadas a pantalla completa después de la geometría, donde MSAA no puede hacer nada; lo que funciona es una resolución interna de 2x o más.)
+Upscaling ||| Escalado
+Upscale method ||| Método de escalado
+How the picture is upscaled to the window. Off: the game renders plainly at the internal resolution and is scaled with plain bilinear filtering. AMD FSR 1: edge-aware upscaling and sharpening of each frame. Mitchell-Netravali: a smooth bicubic filter, softer and without added sharpening. For either, set Internal resolution below your screen's (75% for example); at your screen's resolution there is nothing to scale. Changes during play. ||| Cómo se amplía la imagen hasta la ventana. Desactivado: el juego se dibuja a la resolución interna y se amplía con un filtro bilineal sencillo. AMD FSR 1: amplía respetando los bordes y da nitidez a cada fotograma. Mitchell-Netravali: un filtro bicúbico suave, más blando y sin nitidez añadida. Para cualquiera de los dos, pon la resolución interna por debajo de la de tu pantalla (75%, por ejemplo); a la resolución de la pantalla no hay nada que ampliar. Cambia mientras juegas.
+FSR 1 RCAS sharpening. 0% bypasses the pass. ||| Nitidez RCAS de FSR 1. Con 0% no se aplica.
+Image ||| Imagen
+Game ||| Juego
+Keeps ground, roads and walls seen at a shallow angle sharp into the distance. Only surface textures are raised; shadows and screen effects keep the game's setting. Game: the level the game asks for, as on the Switch. ||| Mantiene nítidos a lo lejos el suelo, los caminos y las paredes vistos de lado. Solo mejora las texturas de las superficies; las sombras y los efectos de pantalla siguen como en el juego. Juego: el nivel que pide el juego, como en Switch.
+Anisotropic filtering ||| Filtrado anisotrópico
+High ||| Alto
+Ultra ||| Ultra
+Surface textures use a sharper level of detail: crisper ground, walls and clothing at a distance and at high resolutions. High: half a level sharper, Ultra: a full level. Fine patterns can shimmer a little more without anti-aliasing. Switch: as on the Switch. ||| Las texturas usan un nivel de detalle más fino: suelo, paredes y ropa más nítidos a lo lejos y a resoluciones altas. Alto: medio nivel más nítido; Ultra: un nivel entero. Los dibujos finos pueden parpadear un poco más sin suavizado de bordes. Switch: como en Switch.
+Texture detail ||| Detalle de las texturas
+High (2x) ||| Alta (2x)
+Ultra (4x) ||| Ultra (4x)
+Shadow quality ||| Calidad de las sombras
+Draws the game's shadow maps at 2x or 4x their size: sharper, steadier shadow edges without the stair steps. Costs some GPU time and video memory (Ultra: about 300 MB more). Switch: as on the Switch. Applies from the next area loaded. ||| Dibuja los mapas de sombras a 2 o 4 veces su tamaño: bordes más nítidos y estables, sin escalones. Cuesta algo de tiempo de gráfica y memoria de video (Ultra: unos 300 MB más). Switch: como en Switch. Se aplica a partir de la próxima zona que se cargue.
+Smooth color gradients ||| Degradados de color suaves
+Fixes color banding: in night skies, fog, water and dark rooms the game's colors change in visible steps (bands or rings) instead of a smooth fade - on the Switch too. On: the game's picture is kept in more precise colors until it reaches the screen, with a fine, invisible grain there that hides the steps. Costs almost nothing. Off: the picture exactly as on the Switch. ||| Corrige las bandas de color: en cielos nocturnos, niebla, agua y sitios oscuros, los colores del juego cambian a saltos visibles (bandas o anillos) en vez de poco a poco, también en Switch. Activado: la imagen se guarda con colores más precisos hasta llegar a la pantalla, donde un grano fino e invisible esconde los saltos. Apenas cuesta rendimiento. Desactivado: la imagen exactamente como en Switch.
+Frame rate counter ||| Contador de FPS
+Show FPS ||| Mostrar FPS
+Shows the frame rate in the top right corner. ||| Muestra los fotogramas por segundo en la esquina superior derecha.
+Performance overlay ||| Panel de rendimiento
+Shows the frame rate and frame times with a graph, GPU / CPU / memory use, temperatures and power where your PC reports them, and the upscaler and resolution. Hidden while this menu is open. Choose its parts below. ||| Muestra los FPS y los tiempos de fotograma con una gráfica, el uso de la tarjeta gráfica, el procesador y la memoria, las temperaturas y el consumo si tu PC los indica, y el escalador y la resolución. Se oculta mientras este menú está abierto. Elige sus partes abajo.
+Top right ||| Arriba a la derecha
+Top left ||| Arriba a la izquierda
+Bottom right ||| Abajo a la derecha
+Bottom left ||| Abajo a la izquierda
+Small ||| Pequeño
+Medium ||| Mediano
+Large ||| Grande
+Overlay position ||| Posición del panel
+The corner of the picture the performance overlay sits in. ||| La esquina de la imagen donde está el panel de rendimiento.
+Overlay size ||| Tamaño del panel
+The size of the performance overlay's text. ||| El tamaño del texto del panel de rendimiento.
+Overlay background ||| Fondo del panel
+How solid the overlay's background is. 0% shows only the text. ||| Lo opaco que es el fondo del panel. Con 0% solo se ve el texto.
+Show GPU ||| Mostrar la gráfica
+GPU use, temperature, power draw, video memory and clock speed. Temperature, power and clock need an NVIDIA card, or Linux with an AMD or Intel one. ||| Uso, temperatura, consumo, memoria de video y velocidad de la tarjeta gráfica. La temperatura, el consumo y la velocidad necesitan una tarjeta NVIDIA, o Linux con una AMD o Intel.
+Show CPU ||| Mostrar el procesador
+CPU use, the game's own share of it, and on Linux the CPU's temperature. ||| El uso del procesador, la parte que le toca al juego y, en Linux, su temperatura.
+Show memory ||| Mostrar la memoria
+The PC's memory in use, and the game's own. ||| La memoria del PC en uso, y la del juego.
+Show frame time graph ||| Mostrar la gráfica de tiempos
+A line of the last frames' times: flat when the game runs evenly, a spike at each hitch. ||| Una línea con los tiempos de los últimos fotogramas: plana cuando el juego va estable, con un pico en cada tirón.
+Show hardware names ||| Mostrar nombres del equipo
+The names of the graphics card and the processor. ||| Los nombres de la tarjeta gráfica y del procesador.
+Show upscaler and resolution ||| Mostrar escalador y resolución
+The upscaler and anti-aliasing in use, and the game's internal resolution next to its size on screen. ||| El escalador y el suavizado de bordes en uso, y la resolución interna del juego junto a su tamaño en pantalla.
+Optimizations ||| Optimizaciones
+On + Boost ||| Activado + Boost
+Low latency (NVIDIA Reflex) ||| Baja latencia (NVIDIA Reflex)
+Less delay between your input and the picture: the game starts each frame as late as it can instead of queuing frames ahead. Boost also keeps the GPU clocks up. Always on with DLSS frame generation. Applies the next time the game starts. ||| Menos retardo entre lo que pulsas y la imagen: el juego empieza cada fotograma lo más tarde posible en vez de poner varios en cola. Boost, además, mantiene alta la velocidad de la gráfica. Siempre activado con la generación de fotogramas de DLSS. Se aplica la próxima vez que se inicie el juego.
+NVIDIA graphics cards only: not available with this one. ||| Solo para tarjetas NVIDIA: no disponible con esta.
+Shaders ||| Shaders
+No ||| No
+At next start ||| Al próximo inicio
+Compile shaders ||| Compilar shaders
+At next start: the game's shader archives and the pipeline states recorded during play are compiled the next time the game starts (a window shows the progress; a few minutes). Use after a driver update or after visiting new areas. No: nothing extra at start. ||| Al próximo inicio: los shaders del juego y los estados guardados mientras juegas se compilan la próxima vez que se inicie (una ventana muestra el progreso; unos minutos). Úsalo tras actualizar el controlador de la gráfica o visitar zonas nuevas. No: nada extra al iniciar.
+Asynchronous shader building ||| Compilación asíncrona de shaders
+On: when something is drawn before its shader is ready, the game keeps running and the object appears a moment later (or the picture is held for a frame) - no stutter. Off: nothing is ever missing, but the game pauses while the shader builds (a short hitch). ||| Activado: si algo se dibuja antes de que su shader esté listo, el juego sigue y el objeto aparece un momento después (o la imagen se mantiene un fotograma); sin tirones. Desactivado: nunca falta nada, pero el juego se detiene mientras se compila el shader (un tirón corto).
+Sound ||| Sonido
+Volume ||| Volumen
+The game's volume. 100% is the game's own level; above it, louder. ||| El volumen del juego. 100% es el nivel propio del juego; por encima, más alto.
+Stereo ||| Estéreo
+5.1 surround ||| Envolvente 5.1
+Audio output ||| Salida de audio
+What the game mixes for. 5.1 surround: the game's own 5.1 mix (front, centre, subwoofer, rear) - needs a 5.1 or 7.1 speaker setup in your system's sound settings. Stereo: two channels. Until you pick one: 5.1 when your sound device is set up with 6 or more channels. Applies the next time the game starts. ||| Para qué mezcla el sonido el juego. Envolvente 5.1: la mezcla 5.1 del propio juego (delante, centro, subwoofer, detrás); necesita altavoces 5.1 o 7.1 en los ajustes de sonido del sistema. Estéreo: dos canales. Hasta que elijas: 5.1 si tu dispositivo tiene 6 canales o más. Se aplica la próxima vez que se inicie el juego.
+Mute in background ||| Silenciar en segundo plano
+No sound while the game's window isn't in front (another window is active). The sound comes back as soon as you switch back. ||| Sin sonido mientras la ventana del juego no está delante (hay otra activa). El sonido vuelve en cuanto regresas.
+Updates ||| Actualizaciones
+This version ||| Esta versión
+The version of CaptainRecomp you're running. ||| La versión de CaptainRecomp que estás usando.
+Looks for a newer release on the project's GitHub page. ||| Busca una versión más nueva en la página del proyecto en GitHub.
+Not set up ||| Sin configurar
+This build has no update source. ||| Esta versión no tiene de dónde actualizarse.
+Check now ||| Buscar ahora
+Checking... ||| Buscando...
+Up to date ||| Al día
+%s available ||| %s disponible
+Downloading %.0f%% ||| Descargando %.0f%%
+%s installed ||| %s instalada
+Didn't work ||| No funcionó
+Check for updates ||| Buscar actualizaciones
+Downloads %s from GitHub and puts it over this install's program files. Your game files, saves and settings stay. After the restart the game code is rebuilt for the new version if it needs to be (a few minutes, once). ||| Descarga %s de GitHub y la pone sobre los archivos del programa de esta instalación. Los archivos del juego, las partidas y los ajustes se quedan. Al reiniciar, el código del juego se vuelve a preparar para la versión nueva si hace falta (unos minutos, una sola vez).
+Download and install ||| Descargar e instalar
+Restart now ||| Reiniciar ahora
+Starts the new version. Progress since your last save is lost. ||| Inicia la versión nueva. Se pierde lo avanzado desde la última vez que se guardó.
+What's new ||| Novedades
+Opens the release's page on GitHub in your browser. ||| Abre en tu navegador la página de esta versión en GitHub.
+Project page ||| Página del proyecto
+Opens the project's GitHub page in your browser. ||| Abre en tu navegador la página del proyecto en GitHub.
+Check at start ||| Buscar al iniciar
+Looks for a new release each time the game starts (in the background; only GitHub is contacted, and nothing about you or your game is sent). ||| Busca una versión nueva cada vez que se inicia el juego (en segundo plano; solo se contacta con GitHub y no se envía nada sobre ti ni sobre tu juego).
+Quit ||| Salir
+Quit to Desktop ||| Salir al escritorio
+Progress since your last save will be lost. ||| Se perderá lo avanzado desde la última vez que se guardó.
+Restore defaults? ||| ¿Restablecer los ajustes?
+Every setting goes back to the default: the game looks and runs as on the Switch, fullscreen at your display's resolution. ||| Todos los ajustes vuelven a su valor predeterminado: el juego se ve y funciona como en Switch, a pantalla completa con la resolución de tu pantalla.
+Kept: your controls, languages, graphics card and volume. Your current settings are saved as a backup file next to settings.ini. ||| Se conservan: los controles, los idiomas, la tarjeta gráfica y el volumen. Tus ajustes actuales se guardan en una copia junto a settings.ini.
+Cancel ||| Cancelar
+Restore defaults ||| Restablecer ajustes
+The backup couldn't be written: nothing was changed. ||| No se pudo guardar la copia: no se ha cambiado nada.
+Defaults restored. Your old settings: %s ||| Ajustes restablecidos. Tus ajustes anteriores: %s
+Defaults restored. ||| Ajustes restablecidos.
+Menu language ||| Idioma del menú
+This menu's own language, and the configuration screen's. Until you pick one: the game's language when the menu has a translation for it, else English. Changes at once. The game's own text language is System language, below. ||| El idioma de este menú y el de la pantalla de configuración. Hasta que elijas uno: el del juego si el menú está traducido a ese idioma; si no, inglés. Cambia al momento. El idioma de los textos del juego es Idioma del sistema, más abajo.
+System language ||| Idioma del sistema
+Language ||| Idioma
+The game's text language. Until you pick one it follows your system's language. The game reads it only as it starts: Restart now (below) applies it. ||| El idioma de los textos del juego. Hasta que elijas uno, sigue el de tu sistema. El juego solo lo lee al iniciarse: Reiniciar ahora (abajo) lo aplica.
+Press again to confirm ||| Pulsa otra vez para confirmar
+Starts the game again at once, in the language chosen above - the window stays open. Progress since the game last saved is lost. Press twice: the first press asks. ||| Vuelve a iniciar el juego al momento, en el idioma elegido arriba; la ventana sigue abierta. Se pierde lo avanzado desde que el juego guardó por última vez. Pulsa dos veces: la primera pregunta.
+Controls ||| Controles
+Camera ||| Cámara
+Invert camera left / right ||| Invertir cámara izquierda / derecha
+Moving the right stick left turns the camera right instead. ||| Al mover el stick derecho a la izquierda, la cámara gira a la derecha.
+Invert camera up / down ||| Invertir cámara arriba / abajo
+Moving the right stick up turns the camera down instead. ||| Al mover el stick derecho hacia arriba, la cámara gira hacia abajo.
+Invert first person up / down ||| Invertir primera persona arriba / abajo
+The same for up and down while you look through Toad's eyes. ||| Lo mismo, arriba y abajo, mientras miras por los ojos de Toad.
+Keyboard and mouse ||| Teclado y ratón
+Button prompts ||| Iconos de botones
+The game's button icons. Auto switches them as you play: the keys you bound after you use the keyboard or mouse, the controller's own buttons after you use a controller. Keyboard and mouse, Switch, Xbox and PlayStation always show those. ||| Los iconos de botones del juego. Automático los cambia mientras juegas: las teclas que tengas asignadas cuando usas el teclado o el ratón, y los botones de tu control cuando usas un control. Teclado y ratón, Switch, Xbox y PlayStation muestran siempre esos.
+Motion controls ||| Controles por movimiento
+The controller's gyro and accelerometer for the game's motion moves: tilt or shake it where the game asks. Needs a controller with motion sensors (PlayStation, Switch Pro). ||| El giroscopio y el acelerómetro del control para los movimientos del juego: inclínalo o agítalo donde el juego lo pida. Necesita un control con sensores de movimiento (PlayStation, Switch Pro).
+Move the cursor with ||| Mover el cursor con
+What moves the game's cursor. Gyro: tilt the controller. Right stick: hold L2 / ZL and move the right stick - L2 / ZL no longer centres the camera then: press the left stick (L3) to line the camera up behind Toad. Touchpad (PlayStation controllers): slide a finger on it, like a laptop's. A controller without the one chosen uses the right stick. Pressing or tapping the touchpad touches, except with the right stick (R2 / ZR touches). ||| Con qué se mueve el cursor del juego. Giroscopio: inclina el control. Stick derecho: mantén L2 / ZL y mueve el stick derecho; L2 / ZL deja entonces de centrar la cámara: pulsa el stick izquierdo (L3) para colocarla detrás de Toad. Panel táctil (controles de PlayStation): desliza un dedo, como en un portátil. Un control sin lo elegido usa el stick derecho. Pulsar o tocar el panel táctil toca las cosas, salvo con el stick derecho (toca R2 / ZR).
+Invert gyro X ||| Invertir giroscopio X
+If a motion move goes the wrong way on your controller: X turns tilting forward / back the other way round. ||| Si un movimiento va al revés con tu control: X invierte la inclinación hacia delante / atrás.
+Invert gyro Y ||| Invertir giroscopio Y
+If a motion move goes the wrong way on your controller: Y turns turning left / right the other way round. ||| Si un movimiento va al revés con tu control: Y invierte el giro a la izquierda / derecha.
+Gyro sensitivity ||| Sensibilidad del giroscopio
+How far turning the controller turns what the game aims with motion. 100% is the controller's own movement. ||| Cuánto gira lo que el juego apunta por movimiento al girar el control. 100% es el movimiento real del control.
+Gyro calibration ||| Calibrar el giroscopio
+Calibrating... ||| Calibrando...
+Done ||| Listo
+Calibrate ||| Calibrar
+No controller with a gyro is connected. ||| No hay ningún control con giroscopio conectado.
+Calibrating: keep the controller still... ||| Calibrando: no muevas el control...
+Done: the offset is saved and used from now on. ||| Listo: el ajuste está guardado y se usa desde ahora.
+Lay the controller flat and still, then press it: its gyro's offset at rest is measured (2 seconds) and saved. Use it if the game sees motion while the controller lies still. ||| Deja el control plano y quieto, y pulsa aquí: se mide la desviación del giroscopio en reposo (2 segundos) y se guarda. Úsalo si el juego nota movimiento con el control quieto.
+Motion from a DSU server ||| Movimiento desde un servidor DSU
+Receiving motion from the DSU server. ||| Recibiendo movimiento del servidor DSU.
+Waiting for a DSU server on this PC (127.0.0.1, port 26760; settings.ini dsu_host, dsu_port, dsu_slot change it). ||| Esperando un servidor DSU en este PC (127.0.0.1, puerto 26760; se cambia con dsu_host, dsu_port y dsu_slot en settings.ini).
+Gyro and accelerometer from a DSU (cemuhook) server - DS4Windows, BetterJoy, Handheld Companion - instead of the controller: for controllers whose motion the game can't read itself, such as with Steam Input on. When the server stops sending, the controller's own sensors are used again. ||| Giroscopio y acelerómetro de un servidor DSU (cemuhook), como DS4Windows, BetterJoy o Handheld Companion, en vez de los del control: para controles cuyo movimiento el juego no puede leer, por ejemplo con Steam Input activado. Si el servidor deja de enviar, se vuelven a usar los sensores del control.
+Vibration ||| Vibración
+The controller's rumble, as the game sends it (the Switch's HD rumble on the controller's motors). Off: no rumble at all. DualSense and Switch Pro controllers use their own motors through it. ||| La vibración del control, tal como la envía el juego (la vibración HD de Switch en los motores del control). Desactivado: sin vibración. Los controles DualSense y Switch Pro usan sus propios motores.
+Vibration strength ||| Intensidad de la vibración
+How strong the controller's rumble is. ||| La fuerza con la que vibra el control.
+Switch 2 controllers (Bluetooth) ||| Controles de Switch 2 (Bluetooth)
+The Switch 2 Pro Controller and Joy-Con 2 over Bluetooth, with their gyro and the game's HD rumble - no other program needed. Applies at the next start. Then hold the small Sync button on the controller until its lights sweep; after that any button reconnects it. Don't pair it in Windows' Bluetooth settings: the game connects it. ||| El control Pro de Switch 2 y los Joy-Con 2 por Bluetooth, con su giroscopio y la vibración HD del juego; no hace falta otro programa. Se aplica al próximo inicio. Después, mantén el botón pequeño de sincronización del control hasta que las luces se muevan; desde entonces cualquier botón lo vuelve a conectar. No lo emparejes en los ajustes de Bluetooth de Windows: lo conecta el juego.
+Adaptive triggers ||| Gatillos adaptativos
+DualSense controllers: R2 vibrates and resists with what the cursor touches - enemies, coins, switches. For each player with a DualSense who moves the cursor with the gyro or the right stick: not with the touchpad, the mouse or another controller. Needs Vibration on. Off: R2 stays loose. ||| Controles DualSense: R2 vibra y opone resistencia según lo que toca el cursor: enemigos, monedas, interruptores. Para quien mueva el cursor de un DualSense con el giroscopio o el stick derecho: no con el panel táctil, el ratón ni otro control. Necesita la vibración activada. Desactivado: R2 queda suelto.
+Sticks ||| Sticks
+Left stick deadzone ||| Zona muerta del stick izquierdo
+How far the left stick moves before it counts. Raise it if Toad moves on his own. The default is 5%. ||| Cuánto se mueve el stick izquierdo antes de contar. Súbela si Toad se mueve solo. El valor predeterminado es 5%.
+Right stick deadzone ||| Zona muerta del stick derecho
+How far the right stick moves before it counts. Raise it if the camera or the map pointer moves on its own (the map's pointer drifting away from what you select is a sign of it). The default is 5%. ||| Cuánto se mueve el stick derecho antes de contar. Súbela si la cámara o el puntero del mapa se mueven solos. El valor predeterminado es 5%.
+Now: left %3.0f%%, right %3.0f%% of a full tilt ||| Ahora: izquierdo %3.0f%%, derecho %3.0f%% de la inclinación completa
+Left stick range ||| Recorrido del stick izquierdo
+How much of a full tilt the left stick's end gives. Above 100% a full tilt comes before the stick's end (a worn or small stick that doesn't reach it); below 100% the stick's end gives less. ||| Qué parte de la inclinación completa da el tope del stick izquierdo. Por encima de 100%, la inclinación completa llega antes del tope (para un stick gastado o pequeño que no la alcanza); por debajo de 100%, el tope da menos.
+Right stick range ||| Recorrido del stick derecho
+How much of a full tilt the right stick's end gives. Above 100% a full tilt comes before the stick's end; below 100% the stick's end gives less. ||| Qué parte de la inclinación completa da el tope del stick derecho. Por encima de 100%, la inclinación completa llega antes del tope; por debajo de 100%, el tope da menos.
+Mouse horizontal speed ||| Velocidad horizontal del ratón
+How far the camera turns left and right for a mouse movement. The camera turns as far as the mouse moves, at once - no easing as with a stick. ||| Cuánto gira la cámara a los lados al mover el ratón. La cámara gira lo mismo que el ratón y al momento, sin la suavidad de un stick.
+Mouse vertical speed ||| Velocidad vertical del ratón
+How far the camera turns up and down for a mouse movement. ||| Cuánto gira la cámara arriba y abajo al mover el ratón.
+Mouse smoothing ||| Suavizado del ratón
+Evens out the camera's steps when the mouse moves: each update blends in the ones before. The camera still turns as far in total, slightly later. 0%: raw, as the mouse moves. ||| Iguala los pasos de la cámara al mover el ratón: cada uno se mezcla con los anteriores. La cámara gira lo mismo en total, un poco más tarde. 0%: directo, tal como se mueve el ratón.
+Invert mouse left / right ||| Invertir ratón izquierda / derecha
+Moving the mouse left turns the camera right instead. ||| Al mover el ratón a la izquierda, la cámara gira a la derecha.
+Invert mouse up / down ||| Invertir ratón arriba / abajo
+Moving the mouse up turns the camera down instead. ||| Al mover el ratón hacia arriba, la cámara gira hacia abajo.
+Mouse in menus ||| Ratón en los menús
+In the game's own menus: right click or the mouse's Back button goes back (B), the wheel moves up and down. Mouse buttons you bound to something else keep that binding. Not while you play. Left click always touches the screen where the pointer is, with this on or off. ||| En los menús del propio juego: el clic derecho o el botón Atrás del ratón vuelve (B) y la rueda sube y baja. Los botones del ratón que hayas asignado a otra cosa conservan su función. No mientras juegas. El clic izquierdo siempre toca la pantalla donde está el puntero, con esto activado o no.
+Restore control defaults ||| Restablecer los controles
+Vibration, motion (gyro), sticks and deadzones, the mouse and the controller type go back to their defaults - as on the Switch where the Switch has the setting. Your button bindings stay (the buttons above the table reset those). Press twice: the first press asks. ||| La vibración, el movimiento (giroscopio), los sticks y sus zonas muertas, el ratón y el tipo de control vuelven a su valor predeterminado: como en Switch, donde Switch tiene ese ajuste. Los botones que asignaste se quedan. Pulsa dos veces: la primera pregunta.
+Enter your name ||| Escribe tu nombre
+Enter  confirm      Esc  cancel      (%d / %d) ||| Intro  aceptar      Esc  cancelar      (%d / %d)
+OK ||| Aceptar
+Audio ||| Audio
+Graphics ||| Gráficos
+Accessibility ||| Accesibilidad
+Layout ||| Esquema
+Enter ||| Intro
+Left ||| Izquierda
+Right ||| Derecha
+Up ||| Arriba
+Down ||| Abajo
+Select ||| Elegir
+Play ||| Jugar
+Left / Right ||| Izquierda / Derecha
+Up / Down ||| Arriba / Abajo
+Move ||| Mover
+Category ||| Categoría
+Change ||| Cambiar
+Native AA ||| AA nativo
+Upscaler: %s | Anti-aliasing: %s ||| Escalador: %s | Suavizado de bordes: %s
+Update %s available ||| Actualización %s disponible
+F1 > Updates to install it ||| F1 > Actualizaciones para instalarla
+Which screen the game shows on. ||| En qué pantalla se ve el juego.
+Your main screen. ||| Tu pantalla principal.
+A window, borderless full screen, or exclusive full screen. ||| Una ventana, pantalla completa sin bordes o pantalla completa exclusiva.
+Borderless (the default). ||| Sin bordes (predeterminado).
+The size of the window, or of the screen mode in exclusive full screen. ||| El tamaño de la ventana, o del modo de pantalla en pantalla completa exclusiva.
+Desktop (the default). ||| Escritorio (predeterminado).
+How many times a second the screen updates (exclusive full screen only). ||| Cuántas veces por segundo se refresca la pantalla (solo en pantalla completa exclusiva).
+The one shown first (the default): the highest a multiple of the frame rate. ||| La primera de la lista (predeterminada): la más alta que sea múltiplo de los FPS.
+Lines the frames up with the screen's refreshes, so the picture never tears (splits in two). ||| Acompasa los fotogramas con los refrescos de la pantalla para que la imagen nunca se corte en dos.
+Off for the lowest input delay (the default). Fast if you see tearing. On with a G-Sync / FreeSync screen. ||| Desactivado para la respuesta más rápida (predeterminado). Rápida si ves cortes. Activado con una pantalla G-Sync / FreeSync.
+The picture's shape. 16:9 is the Switch's. ||| La forma de la imagen. 16:9 es la de Switch.
+16:9 for the Switch's picture; Match display to fill your screen. ||| 16:9 para la imagen de Switch; Igual que la pantalla para llenar la tuya.
+How many pixels the game draws: more is sharper but more work for the graphics card. ||| Cuántos píxeles dibuja el juego: más es más nítido, pero más trabajo para la gráfica.
+100% (the default): your screen's resolution. 75% on a slow graphics card. ||| 100% (predeterminado): la resolución de tu pantalla. 75% con una gráfica lenta.
+How a lower resolution is stretched to the window. ||| Cómo se estira una resolución menor hasta la ventana.
+Smooths jagged edges. ||| Suaviza los bordes dentados.
+Off (the default). FXAA or SMAA for smoother edges. ||| Desactivado (predeterminado). FXAA o SMAA para bordes más suaves.
+Draws fewer pixels and rebuilds a sharp picture from them, for more FPS. ||| Dibuja menos píxeles y reconstruye con ellos una imagen nítida, para tener más FPS.
+Off on a fast PC (the default). When you need more FPS: AMD FSR 1 for a sharper picture, Mitchell-Netravali for a softer one. ||| Desactivado en un PC rápido (predeterminado). Si necesitas más FPS: AMD FSR 1 para una imagen más nítida, Mitchell-Netravali para una más suave.
+Shortens the delay between pressing a button and seeing it (NVIDIA cards). ||| Acorta el tiempo entre pulsar un botón y verlo (tarjetas NVIDIA).
+Off (the default). On if you want the lowest input delay. ||| Desactivado (predeterminado). Activado si quieres la respuesta más rápida.
+How much FSR 1 sharpens the picture. ||| Cuánta nitidez añade FSR 1 a la imagen.
+90% (the default). ||| 90% (predeterminado).
+Off (the default). ||| Desactivado (predeterminado).
+Keeps ground and walls sharp when seen at a shallow angle in the distance. ||| Mantiene nítidos a lo lejos el suelo y las paredes vistos de lado.
+Game (the default, as on the Switch). 16x for sharper ground at almost no cost. ||| Juego (predeterminado, como en Switch). 16x para un suelo más nítido casi sin coste.
+Sharper surface textures in the distance. ||| Texturas más nítidas a lo lejos.
+Switch (the default, as on the Switch). ||| Switch (predeterminado, como en Switch).
+Sharper, steadier shadow edges. ||| Bordes de las sombras más nítidos y estables.
+Switch (the default). High or Ultra on a fast graphics card. ||| Switch (predeterminado). Alta o Ultra con una gráfica rápida.
+Removes the visible color bands in skies, fog and dark areas. ||| Quita las bandas de color visibles en cielos, niebla y zonas oscuras.
+On (the default). ||| Activado (predeterminado).
+How many frames a second the game draws. The Switch draws 60. ||| Cuántos fotogramas por segundo dibuja el juego. Switch dibuja 60.
+60 FPS (the default, as on the Switch). Your screen's rate if your PC holds it steadily. ||| 60 FPS (predeterminado, como en Switch). La frecuencia de tu pantalla si tu PC la mantiene estable.
+A small frame rate counter in the corner. ||| Un pequeño contador de FPS en la esquina.
+Frame rate, frame times, and how busy the graphics card, CPU and memory are. ||| Los FPS, los tiempos de fotograma y lo ocupados que están la gráfica, el procesador y la memoria.
+Off (the default). On to find out why a scene is slow. ||| Desactivado (predeterminado). Actívalo para saber por qué una escena va lenta.
+Where the performance overlay sits. ||| Dónde está el panel de rendimiento.
+Bottom left (the default), or as you like. ||| Abajo a la izquierda (predeterminado), o como prefieras.
+How big the performance overlay's text is. ||| Lo grande que es el texto del panel de rendimiento.
+As you like. ||| Como prefieras.
+How solid the performance overlay's background is. ||| Lo opaco que es el fondo del panel de rendimiento.
+A part of the performance overlay. ||| Una parte del panel de rendimiento.
+Prepares all of the game's shaders again at the next start (a few minutes). ||| Vuelve a preparar todos los shaders del juego al próximo inicio (unos minutos).
+Only after a graphics driver update, or if stutter comes back. ||| Solo tras actualizar el controlador de la gráfica, o si vuelven los tirones.
+Keeps the game running while a new effect's shader is being prepared, instead of pausing. ||| El juego sigue mientras se prepara el shader de un efecto nuevo, en vez de detenerse.
+On (the default): no stutter. ||| Activado (predeterminado): sin tirones.
+The game's volume. ||| El volumen del juego.
+100% (the default). ||| 100% (predeterminado).
+Stereo or 5.1 surround sound. ||| Sonido estéreo o envolvente 5.1.
+What your sound device has (the default). ||| Lo que tenga tu dispositivo de sonido (predeterminado).
+No sound while another window is in front. ||| Sin sonido mientras otra ventana está delante.
+As you like (off by default). ||| Como prefieras (desactivado de forma predeterminada).
+Looks for a new version each time the game starts. ||| Busca una versión nueva cada vez que se inicia el juego.
+Your system's language (the default). ||| El idioma de tu sistema (predeterminado).
+On if your controller has motion sensors (the default). ||| Activado si tu control tiene sensores de movimiento (predeterminado).
+Off, unless motion moves feel reversed. ||| Desactivado, salvo que los movimientos vayan al revés.
+Off (the default). On to play with a Switch 2 Pro Controller or Joy-Con 2. ||| Desactivado (predeterminado). Activado para jugar con un control Pro de Switch 2 o unos Joy-Con 2.
+5% (the default). Higher if Toad moves on his own. ||| 5% (predeterminado). Más si Toad se mueve solo.
+5% (the default). Higher if the camera or the map pointer drifts on its own. ||| 5% (predeterminado). Más si la cámara o el puntero del mapa se mueven solos.
+100% (the default), then to taste. ||| 100% (predeterminado), y después a tu gusto.
+Auto (the default): they switch as you play. ||| Automático (predeterminado): cambian mientras juegas.
+(Recommended) ||| (Recomendado)
+Not available on this PC (greyed out): ||| No disponible en este PC (en gris):
+(Default: %s) ||| (Predeterminado: %s)
+Enter text ||| Escribe el texto
+Delete ||| Supr
+A  type      B  delete      Start / +  OK      (%d / %d) ||| A  escribir      B  borrar      Start / +  Aceptar      (%d / %d)
+Compiling pipelines  %d / %d ||| Compilando pipelines  %d / %d
+Compiling shaders  %d / %d ||| Compilando shaders  %d / %d
+That isn't a folder ||| Eso no es una carpeta
+Choose the folder that has exefs and romfs inside. NSP and XCI files can't be used. ||| Elige la carpeta que tiene dentro exefs y romfs. No se pueden usar archivos NSP ni XCI.
+That folder has an NSP or XCI file ||| Esa carpeta tiene un archivo NSP o XCI
+Those can't be used. Choose a folder that has exefs and romfs inside. ||| Esos no se pueden usar. Elige una carpeta que tenga dentro exefs y romfs.
+That folder can't be read ||| No se puede leer esa carpeta
+Choose a folder you have access to. ||| Elige una carpeta a la que tengas acceso.
+The romfs folder is missing ||| Falta la carpeta romfs
+Choose a folder that has both exefs and romfs inside. ||| Elige una carpeta que tenga dentro exefs y romfs.
+The exefs folder is missing ||| Falta la carpeta exefs
+The game isn't in that folder ||| El juego no está en esa carpeta
+Choose the folder that has exefs and romfs inside. ||| Elige la carpeta que tiene dentro exefs y romfs.
+That is CaptainRecomp's own folder ||| Esa es la carpeta del propio CaptainRecomp
+Choose the folder with your own copy of the game. ||| Elige la carpeta con tu copia del juego.
+This isn't version 1.4.2 of Captain Toad ||| Esto no es la versión 1.4.2 de Captain Toad
+Choose a folder with version 1.4.2 of the game. ||| Elige una carpeta con la versión 1.4.2 del juego.
+This copy is version %s ||| Esta copia es la versión %s
+CaptainRecomp needs version 1.4.2 of the game. ||| CaptainRecomp necesita la versión 1.4.2 del juego.
+This copy is incomplete ||| Esta copia está incompleta
+The sdk file is missing from exefs. Choose a folder with the complete game. ||| Falta el archivo sdk en exefs. Elige una carpeta con el juego completo.
+Looking for the game files... ||| Buscando los archivos del juego...
+Installing needs about %.0f GB free on this drive. Free some space or choose another install folder. ||| La instalación necesita unos %.0f GB libres en este disco. Libera espacio o elige otra carpeta de instalación.
+Not enough free space ||| No hay espacio suficiente
+Copying the game code... ||| Copiando el código del juego...
+Setup didn't finish ||| La instalación no terminó
+Copying the game code failed. ||| Falló la copia del código del juego.
+Copying the videos failed. ||| Falló la copia de los vídeos.
+Writing the game data... ||| Escribiendo los datos del juego...
+Writing the game data failed:  ||| Falló la escritura de los datos del juego: 
+The game code builder is missing ||| Falta el programa que prepara el código del juego
+Download CaptainRecomp again and keep everything in its folder together (the zig and ctoadgen folders). ||| Descarga CaptainRecomp otra vez y deja junto todo lo que hay en su carpeta (las carpetas zig y ctoadgen).
+(the zig folder) doesn't run ||| (la carpeta zig) no funciona
+The game code builder can't run ||| El programa que prepara el código del juego no funciona
+Its compiler (zig\\zig.exe) is probably damaged. Download the release again, extract all of it, and check that your antivirus didn't change the zig folder. ||| Seguramente su compilador (zig\\zig.exe) está dañado. Descarga otra vez la versión, extráela entera y comprueba que tu antivirus no haya cambiado la carpeta zig.
+The game code couldn't be converted ||| No se pudo convertir el código del juego
+Make sure there's about 2 GB free and try again. ||| Comprueba que haya unos 2 GB libres y vuelve a intentarlo.
+Game files incomplete ||| Archivos del juego incompletos
+Choose your game again. ||| Vuelve a elegir tu juego.
+Compiling shaders... ||| Compilando los shaders...
+not here ||| no está aquí
+No game files yet: choose your extracted game (the folder with exefs and romfs). ||| Aún no hay archivos del juego: elige tu juego extraído (la carpeta con exefs y romfs).
+Ready to play ||| Listo para jugar
+Setup didn't start ||| La instalación no empezó
+Try again. ||| Vuelve a intentarlo.
+Version ||| Versión
+Your game ||| Tu juego
+Invalid game ||| Juego no válido
+Confirm ||| Confirmar
+Install ||| Instalar
+Install error ||| Error de instalación
+The game's shaders are turned into ones your GPU runs, once, before playing. Without it they are made the first time each one is needed, which shows as short stutters for a while. It takes a few minutes and is only needed again after an update that changes them, or when you ask for it in the menu. ||| Los shaders del juego se convierten en otros que tu gráfica puede usar, una sola vez, antes de jugar. Si no, se crean la primera vez que hace falta cada uno, y eso se nota como pequeños tirones durante un rato. Tarda unos minutos y solo se repite tras una actualización que los cambie, o si lo pides en el menú.
+Compile the shaders now? ||| ¿Compilar ahora los shaders?
+Compile now ||| Compilar ahora
+Later ||| Más tarde
+Starts without compiling. The shaders are made while you play, which shows as short stutters, and you are asked again at the next start. ||| Empieza sin compilar. Los shaders se crean mientras juegas, lo que se nota como pequeños tirones, y se te volverá a preguntar al próximo inicio.
+Step 1 of 3: translating the game's shaders ||| Paso 1 de 3: traduciendo los shaders del juego
+Step 2 of 3: compiling them for your GPU ||| Paso 2 de 3: compilándolos para tu gráfica
+Step 3 of 3: compiling the recorded pipelines ||| Paso 3 de 3: compilando los pipelines guardados
+finding the game's shaders... ||| buscando los shaders del juego...
+%d:%02d so far, about %d:%02d left in this step ||| %d:%02d hasta ahora, quedan unos %d:%02d en este paso
+%d:%02d so far ||| %d:%02d hasta ahora
+Compiling the shaders ||| Compilando los shaders
+Stop and play ||| Parar y jugar
+What is compiled so far is kept; the rest is made while you play. ||| Lo compilado hasta ahora se conserva; el resto se crea mientras juegas.
+The game closed unexpectedly last time ||| El juego se cerró de forma inesperada la última vez
+Continue to the game ||| Continuar al juego
+Copied: paste it into the bug report (Ctrl+V). ||| Copiado: pégalo en el informe del error (Ctrl+V).
+Copying... ||| Copiando...
+Could not copy it. Attach the file instead. ||| No se pudo copiar. Adjunta el archivo.
+To report it: paste its text into the bug report. ||| Para informar del error: pega su texto en el informe.
+Copy the crash report ||| Copiar el informe del error
+Copy ||| Copiar
+Show the report file ||| Mostrar el archivo del informe
+Open ||| Abrir
+Save and close ||| Guardar y cerrar
+Choose another folder ||| Elegir otra carpeta
+Captain Toad: Treasure Tracker, %s %s. ||| Captain Toad: Treasure Tracker, %s %s.
+No usable game in %s ||| No hay un juego válido en %s
+What we found ||| Lo que encontramos
+What is needed ||| Lo que hace falta
+Your own copy of the game, version 1.4.2, in a folder with exefs and romfs. ||| Tu propia copia del juego, versión 1.4.2, en una carpeta con exefs y romfs.
+Your files ||| Tus archivos
+Nothing was changed. You can choose another folder at any time. ||| No se ha cambiado nada. Puedes elegir otra carpeta cuando quieras.
+Checking your game... ||| Comprobando tu juego...
+Drop your game's folder here ||| Suelta aquí la carpeta de tu juego
+This takes a moment ||| Tarda un momento
+or select to browse for it ||| o pulsa para buscarla
+What happens ||| Qué va a pasar
+The game is checked, copied and prepared for your PC. Only once, and it takes several minutes. ||| El juego se comprueba, se copia y se prepara para tu PC. Solo una vez, y tarda varios minutos.
+They are only read on this PC. Nothing is changed or uploaded. ||| Solo se leen en este PC. No se cambia ni se sube nada.
+Needs %.0f GB. Your saves are kept here too. ||| Necesita %.0f GB. Tus partidas también se guardan aquí.
+Needs %.0f GB and only %.0f GB are free. Choose a folder on another drive. ||| Necesita %.0f GB y solo hay %.0f GB libres. Elige una carpeta en otro disco.
+Needs %.0f GB, %.0f GB are free. Your saves are kept here too. ||| Necesita %.0f GB y hay %.0f GB libres. Tus partidas también se guardan aquí.
+Installs to ||| Se instala en
+It takes several minutes and is done only once. ||| Tarda varios minutos y solo se hace una vez.
+You can keep using your PC. ||| Puedes seguir usando tu PC.
+Getting the game ready for this version. A few minutes, only once. ||| Preparando el juego para esta versión. Unos minutos, solo una vez.
+About %d min left. You can keep using your PC. ||| Quedan unos %d min. Puedes seguir usando tu PC.
+Game data ||| Datos del juego
+Game code ||| Código del juego
+Copying the levels, music and textures ||| Copiando los niveles, la música y las texturas
+Converting it for your PC ||| Convirtiéndolo para tu PC
+Preparing them for your graphics card, so the game doesn't stutter ||| Preparándolos para tu gráfica, para que el juego no vaya a tirones
+Waiting ||| En espera
+Try again ||| Volver a intentarlo
+How far it got ||| Hasta dónde llegó
+If it happens again ||| Si vuelve a pasar
+Report the problem with CaptainToadRecomp.log, from the install folder. ||| Informa del problema con CaptainToadRecomp.log, en la carpeta de instalación.
+Your copy of the game was not changed. ||| Tu copia del juego no se ha cambiado.
+not started ||| sin empezar
+In the game, Esc opens the menu. On a controller, press its two middle buttons together. ||| Dentro del juego, Esc abre el menú. Con un control, pulsa a la vez sus dos botones centrales.
+Open the game's folder ||| Abrir la carpeta del juego
+If you close this window, the installation stops. ||| Si cierras esta ventana, la instalación se detiene.
+That folder can't be used. Choose one you own, in Documents or on another drive. ||| No se puede usar esa carpeta. Elige una tuya, en Documentos o en otro disco.
+Window size ||| Tamaño de la ventana
+On ||| Activado
+Plus ||| Más
+Minus ||| Menos
+D-pad Up ||| Cruceta: arriba
+D-pad Down ||| Cruceta: abajo
+D-pad Left ||| Cruceta: izquierda
+D-pad Right ||| Cruceta: derecha
+Left stick Up ||| Stick izquierdo: arriba
+Left stick Down ||| Stick izquierdo: abajo
+Left stick Left ||| Stick izquierdo: izquierda
+Left stick Right ||| Stick izquierdo: derecha
+Right stick Up ||| Stick derecho: arriba
+Right stick Down ||| Stick derecho: abajo
+Right stick Left ||| Stick derecho: izquierda
+Right stick Right ||| Stick derecho: derecha
+done ||| terminado
+failed ||| falló
+DLC: Special Episode ||| DLC: Episodio especial
+DLC Special Episode ||| DLC Episodio especial
+Special Episode ||| Episodio especial
+Optional: if you have it, choose its folder ||| Opcional: si lo tienes, elige su carpeta
+Select to change it ||| Pulsa para cambiarlo
+Select to remove it ||| Pulsa para quitarlo
+That folder isn't the DLC ||| Esa carpeta no es la del DLC
+Choose another one or go on without it ||| Elige otra o sigue sin él
+Continue ||| Continuar
+Choose your game first ||| Primero elige tu juego
+Which folders ||| Qué carpetas son
+The ones with your own copy: the game, version 1.4.2, with exefs and romfs, and the DLC if you have it. ||| Las de tu propia copia: el juego 1.4.2, con exefs y romfs, y la del DLC si lo tienes.
+Copying the DLC... ||| Copiando el DLC...
+The DLC couldn't be copied ||| No se pudo copiar el DLC
+Add ||| Agregar
+Preparing %.0f%% ||| Preparando %.0f%%
+Ready after a restart ||| Listo al reiniciar
+Added ||| Agregado
+Adds the DLC Special Episode from your own copy: choose its folder.\n\nThe game isn't installed or converted again. Your saves and settings stay as they are. ||| Agrega el DLC Episodio especial desde tu propia copia: elige su carpeta.\n\nEl juego no se vuelve a instalar ni a convertir. Tus partidas y ajustes se quedan como están.
+The DLC's levels are being copied.\n\nYou can keep playing meanwhile. ||| Se están copiando los niveles del DLC.\n\nPuedes seguir jugando mientras tanto.
+That folder isn't the DLC Special Episode.\n\nNothing was changed. You can choose another one. ||| Esa carpeta no es la del DLC Episodio especial.\n\nNo se ha cambiado nada. Puedes elegir otra.
+The DLC couldn't be copied. Make sure there's about 1 GB free and try again. ||| No se pudo copiar el DLC. Comprueba que haya 1 GB libre e inténtalo de nuevo.
+The DLC Special Episode is copied. It will be in the title menu the next time you open the game. ||| El DLC Episodio especial está copiado. Aparecerá en el menú del título la próxima vez que abras el juego.
+The DLC Special Episode is added. You'll find it in the title menu. ||| El DLC Episodio especial está agregado. Está en el menú del título.
+Closes the game and opens it again, with the DLC.\n\nProgress since your last save will be lost. ||| Cierra el juego y lo vuelve a abrir, ya con el DLC.\n\nSe perderá lo avanzado desde la última vez que se guardó.
+Controller speaker ||| Bocina del control
+Some of the game's sounds - the level book, the touch panels, items, power-ups, damage - come from the DualSense's speaker instead of the PC's. Player 1's controller only. ||| Algunos sonidos del juego (el libro de niveles, los paneles táctiles, los objetos, los potenciadores, el daño) salen por la bocina del DualSense en vez de por las de la PC. Solo el control del jugador 1.
+Speaker volume ||| Volumen de la bocina
+How loud the DualSense's speaker plays those sounds. ||| El volumen con el que la bocina del DualSense reproduce esos sonidos.

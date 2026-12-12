@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=CaptainRecomp
+Comment=Captain Toad: Treasure Tracker, recompiled for PC (bring your own game)
+Exec=CaptainToadRecomp
+Icon=captaintoadrecomp
+Categories=Game;
+Terminal=false
+Actions=Configure;
+
+[Desktop Action Configure]
+Name=Captain Toad Configuration
+Exec=CaptainToadRecomp --configure

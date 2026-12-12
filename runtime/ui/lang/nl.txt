@@ -1,0 +1,569 @@
+# Dutch (Nederlands) for the in-game menu and the installer - runtime/ui/i18n.mm.
+# One per line: English ||| translation (keep the English exactly as the menu shows it).
+Close ||| Sluiten
+Show report file ||| Rapportbestand tonen
+Recompiling the game code... ||| De spelcode wordt opnieuw gecompileerd...
+Left stick press ||| Linkerstick indrukken
+Right stick press ||| Rechterstick indrukken
+Right paddle 1 ||| Rechterpaddle 1
+Left paddle 1 ||| Linkerpaddle 1
+Right paddle 2 ||| Rechterpaddle 2
+Left paddle 2 ||| Linkerpaddle 2
+Touchpad ||| Touchpad
+Menu ||| Menu
+Cross ||| Kruisje
+Circle ||| Rondje
+Options ||| Options
+(none) ||| (geen)
+Shake ||| Schudden
+Screenshot ||| Schermafbeelding
+connected ||| verbonden
+None ||| Geen
+Space ||| Spatie
+Off ||| Uit
+Quality ||| Kwaliteit
+Balanced ||| Gebalanceerd
+Performance ||| Prestaties
+Sharpness ||| Scherpte
+Captain Toad Configuration ||| Captain Toad-configuratie
+Auto ||| Automatisch
+Press a button (or a key)... ||| Druk op een knop (of een toets)...
+Press a key or mouse button... ||| Druk op een toets of muisknop...
+%s is now %s. ||| %s is nu %s.
+Cancelled: %s unchanged. ||| Geannuleerd: %s blijft hetzelfde.
+Nothing pressed: %s unchanged. ||| Niets ingedrukt: %s blijft hetzelfde.
+Action ||| Actie
+Controller ||| Controller
+Keyboard ||| Toetsenbord
+Press a button or key (Delete clears)... ||| Druk op een knop of toets (Delete wist)...
+Controller: %s  (%s button names) ||| Controller: %s  (knopnamen van %s)
+No controller connected  (%s button names shown) ||| Geen controller verbonden  (knopnamen van %s)
+Not assigned ||| Niet toegewezen
+Select a binding, then press the new button, key, mouse button or wheel. Esc (or 5 seconds) cancels. A button that's already in use is taken from the other input, which is left unassigned. ||| Kies een toewijzing en druk op de nieuwe knop, toets, muisknop of draai aan het wieltje. Esc (of 5 seconden) annuleert. Een knop die al in gebruik is, wordt van de andere invoer afgehaald, die dan niet is toegewezen.
+Controller bindings reset to the defaults. ||| Knoppen van de controller hersteld.
+Keyboard bindings reset to the defaults. ||| Toetsen van het toetsenbord hersteld.
+%s is now %s; %s is now unassigned. ||| %s is nu %s; %s is niet meer toegewezen.
+Left stick ||| Linkerstick
+Right stick ||| Rechterstick
+Reset controller to defaults ||| Controller herstellen
+Reset keyboard to defaults ||| Toetsenbord herstellen
+Bindings apply to the game only. Menus keep a fixed layout (A / Cross or Enter selects, B / Circle or Esc goes back), and the in-game menu always opens with F1 or Esc, or the controller's Create + Options (View + Menu, - and +) pressed together - so this page can't be locked out. The game's button icons follow the controller bindings. ||| De toewijzingen gelden alleen in het spel. Menu's houden vaste knoppen (A / Kruisje of Enter kiest, B / Rondje of Esc gaat terug), en dit menu opent altijd met F1 of Esc, of met Create + Options (View + Menu, - en +) tegelijk. Deze pagina blijft dus altijd bereikbaar. De knoppictogrammen van het spel volgen de toewijzingen van de controller.
+Press a key ||| Druk op een toets
+Press a button ||| Druk op een knop
+Keyboard / Mouse ||| Toetsenbord / Muis
+Buttons ||| Knoppen
+Shoulders and triggers ||| Schouderknoppen en triggers
+Plus and Minus ||| Plus en Min
+D-pad ||| Richtingsknoppen
+The Switch's  ||| Switch: 
+The controller's stick moves it; set a key for each direction here. Select the binding and press A (or click it), then press the new key or mouse button. Esc, or 5 seconds without a press, cancels. A key already in use is taken from the other input, which is left unassigned. ||| De stick van de controller doet dit; stel hier per richting een toets in. Kies de toewijzing en druk op A (of klik), en druk dan op de nieuwe toets of muisknop. Esc, of 5 seconden niets indrukken, annuleert. Een toets die al in gebruik is, wordt van de andere invoer afgehaald, die dan niet is toegewezen.
+Left / right choose the controller or the keyboard; A (or a click) changes it: then press the new button, key or mouse button. Esc, or 5 seconds without a press, cancels. A button already in use is taken from the other input, which is left unassigned. ||| Links / rechts kiest de controller of het toetsenbord; A (of een klik) wijzigt het: druk dan op de nieuwe knop, toets of muisknop. Esc, of 5 seconden niets indrukken, annuleert. Een knop die al in gebruik is, wordt van de andere invoer afgehaald, die dan niet is toegewezen.
+Defaults ||| Standaardwaarden
+Every controller button back to its default. ||| Zet alle knoppen van de controller terug naar de standaard.
+Every key and mouse button back to its default. ||| Zet alle toetsen en muisknoppen terug naar de standaard.
+Move the camera ||| Camera bewegen
+Turn the camera ||| Draait de camera
+Center the camera ||| Camera centreren
+Line the view up behind Toad ||| Zet het beeld recht achter Toad
+Walk ||| Lopen
+Move Toad ||| Beweegt Toad
+Run ||| Rennen
+Move faster ||| Sneller bewegen
+Aim the cursor ||| Met de cursor richten
+Tilt the controller to move the pointer ||| Kantel de controller om de aanwijzer te bewegen
+Center the cursor ||| Cursor centreren
+Bring the pointer back ||| Haalt de aanwijzer terug
+Use the cursor ||| Cursor gebruiken
+Turn things on the screen on or off with the cursor ||| Zet dingen op het scherm aan of uit met de cursor
+Zoom in / out ||| In- / uitzoomen
+Change the camera's zoom ||| Wijzigt de zoom van de camera
+Pluck / Throw ||| Uittrekken / Gooien
+Pick up or throw things ||| Pakt dingen op of gooit ze
+Headlamp on / off ||| Hoofdlamp aan / uit
+Turn the headlamp on or off ||| Zet de hoofdlamp aan of uit
+Look around ||| Rondkijken
+Move the camera freely ||| Beweegt de camera vrij
+Hold it and move the right stick ||| Houd ingedrukt en beweeg de rechterstick
+Slide a finger on the touchpad ||| Veeg met een vinger over het touchpad
+Move the mouse ||| Beweeg de muis
+Hold the right button and move the mouse ||| Houd de rechterknop ingedrukt en beweeg de muis
+Keyboard and Mouse ||| Toetsenbord en muis
+Arrow keys ||| Pijltoetsen
+Mouse ||| Muis
+Right button + mouse ||| Rechterknop + muis
+Gyro ||| Gyroscoop
+Touchpad press ||| Touchpad indrukken
+Current display ||| Huidig scherm
+Display ||| Beeld
+Back ||| Terug
+Start ||| Start
+Recommended: ||| Aanbevolen:
+Memory ||| Geheugen
+Graphics memory ||| Grafisch geheugen
+System memory ||| Systeemgeheugen
+Near the limit: the game may stutter or stop. Lower Internal resolution, Shadow quality, the upscaler or frame generation, or set Memory use to Low. ||| Dicht bij de grens: het spel kan haperen of stoppen. Verlaag de interne resolutie, de schaduwkwaliteit, de opschaling of de beeldgeneratie, of zet het geheugengebruik op Laag.
+Graphics memory for the picture: ||| Grafisch geheugen voor het beeld:
+now ||| nu
+Graphics memory for the shadow maps: ||| Grafisch geheugen voor de schaduwen:
+at this resolution ||| bij deze resolutie
+Monitor ||| Beeldscherm
+Moves the game to the selected display. Works in windowed, borderless and exclusive fullscreen. Current display leaves window placement to you. Display numbers follow the connected display list; select again if that list changes. An unavailable display falls back to the primary display. ||| Verplaatst het spel naar het gekozen scherm. Werkt in een venster, randloos en in exclusief volledig scherm. Met Huidig scherm bepaal je zelf de plek van het venster. De nummers volgen de lijst met verbonden schermen; kies opnieuw als die verandert. Is het scherm er niet, dan wordt het hoofdscherm gebruikt.
+Which graphics card draws the game. Until you pick one, a dedicated card is used over integrated graphics. Choose another for a laptop that starts on the wrong one, or to compare. In use: %s.%s ||| De videokaart die het spel tekent. Zolang je er geen kiest, gaat een losse kaart voor de geïntegreerde. Kies een andere als een laptop met de verkeerde start, of om te vergelijken. In gebruik: %s.%s
+\n\nApplies when the game starts again. ||| \n\nGaat in als het spel opnieuw start.
+Graphics card ||| Videokaart
+Windowed ||| Venster
+Borderless ||| Randloos
+Exclusive fullscreen ||| Exclusief volledig scherm
+Display mode ||| Schermmodus
+Borderless uses the desktop's resolution. Exclusive fullscreen requests a monitor display mode. F11 and Alt+Enter toggle between the window and your last fullscreen mode. ||| Randloos gebruikt de resolutie van het bureaublad. Exclusief volledig scherm vraagt het scherm om een beeldmodus. F11 en Alt+Enter wisselen tussen het venster en de laatste modus met volledig scherm.
+Desktop ||| Bureaublad
+Display resolution ||| Schermresolutie
+The window's size, or in exclusive fullscreen the monitor's mode - the sizes your monitor offers. The first choice: in a window, the window's current size (it keeps the size you give it); in exclusive fullscreen, the desktop's resolution. Borderless always uses the desktop resolution. ||| De grootte van het venster of, in exclusief volledig scherm, de modus van het scherm: de groottes die het jouwe biedt. De eerste keuze: in een venster de huidige grootte (het houdt de grootte die je het geeft); in exclusief volledig scherm de resolutie van het bureaublad. Randloos gebruikt altijd de resolutie van het bureaublad.
+The monitor's ||| Van het scherm
+Refresh rate ||| Verversingssnelheid
+The monitor's refresh rate in exclusive fullscreen (windowed and borderless use the desktop's: change it in your system's display settings). Until you pick one: the highest rate your monitor offers that is a multiple of the frame rate (120 Hz on a 144 Hz monitor at 60 FPS), so every frame is shown for the same time - the smoothest picture. Other rates (144 Hz at 60 FPS) show frames for uneven times: judder. ||| De verversingssnelheid in exclusief volledig scherm (in een venster en randloos geldt die van het bureaublad: wijzig die in de scherminstellingen van je systeem). Zolang je er geen kiest: de hoogste van je scherm die een veelvoud van de FPS is (120 Hz op een scherm van 144 Hz bij 60 FPS), zodat elk beeld even lang te zien is en alles zo vloeiend mogelijk beweegt. Bij andere (144 Hz bij 60 FPS) staan de beelden ongelijk lang, wat licht schokt.
+Match display ||| Zoals het scherm
+Aspect ratio ||| Beeldverhouding
+The picture's shape. 16:9: the Switch's. Match display: your screen's own, without black bars. 16:10 shows more above and below; 21:9 and 32:9 show more at the sides. Where your screen's shape is another, black bars fill the rest. Changes at once. ||| De vorm van het beeld. 16:9: die van de Switch. Zoals het scherm: die van jouw scherm, zonder zwarte balken. 16:10 toont boven en onder meer; 21:9 en 32:9 aan de zijkanten. Heeft je scherm een andere vorm, dan vullen zwarte balken de rest. Verandert meteen.
+Frame rate ||| Beelden per seconde
+How many images a second the game draws. Above 60, each one is drawn by the game with the camera and the characters where they are in between; the game itself keeps its own speed. Your screen's refresh rate has to be as high for you to see them all. Match display: the rate that suits your screen. ||| Hoeveel beelden per seconde het spel tekent. Boven de 60 tekent het spel elk beeld met de camera en de personages op hun tussenpositie; het spel zelf houdt zijn snelheid. Om ze allemaal te zien moet de verversingssnelheid van je scherm even hoog zijn. Zoals het scherm: de waarde die bij het jouwe past.
+Fast (Mailbox) ||| Snel (Mailbox)
+Adaptive (Relaxed) ||| Adaptief (Relaxed)
+VSync ||| VSync
+On: classic vsync - each frame waits for the screen's next refresh, no tearing (a late frame waits a whole refresh; with G-Sync / FreeSync the screen follows the game instead). Fast (Mailbox): no tearing and no waiting - the screen shows the newest finished frame at each refresh. Adaptive (Relaxed): as On, but a late frame goes out at once (tearing only then). Off (the default): frames go out the moment they're done - the lowest input delay, with tearing. Where the GPU or driver lacks one, the closest it has is used. ||| Aan: klassieke vsync, elk beeld wacht op de volgende verversing van het scherm, zonder scheuren in het beeld (een laat beeld wacht een hele verversing; met G-Sync / FreeSync volgt het scherm het spel). Snel (Mailbox): geen scheuren en geen wachten, het scherm toont steeds het nieuwste voltooide beeld. Adaptief (Relaxed): als Aan, maar een laat beeld verschijnt meteen (alleen dan met scheuren). Uit (standaard): beelden verschijnen zodra ze klaar zijn, met de kortste vertraging, maar met scheuren. Heeft de videokaart of het stuurprogramma er een niet, dan wordt de best gelijkende gebruikt.
+Resolution ||| Resolutie
+Rendering at %.0f x %.0f. ||| Getekend op %.0f x %.0f.
+How sharp the 3D image is - each choice shows the size it renders at in this window and picture shape. Shown as your screen's resolution: that resolution (at least the Switch's 1600 x 900). 100% (the default): exactly your screen's pixels. 75% / 50% / 25%: a share of the display, for slower machines; the fixed sizes render at exactly that, above the screen's for a sharper picture (supersampling). ||| Hoe scherp het 3D-beeld is; elke keuze toont de grootte waarop met dit venster en deze beeldvorm wordt getekend. 100% (standaard): precies de pixels van je scherm (minstens de 1600 x 900 van de Switch). 75% / 50% / 25%: een deel van het scherm, voor tragere computers; vaste groottes worden precies zo getekend en geven boven die van het scherm een scherper beeld (supersampling).
+Internal resolution ||| Interne resolutie
+Bilinear ||| Bilineair
+Anti-aliasing ||| Anti-aliasing
+Smooths jagged edges of the game image before it is scaled to the window. SMAA: finds the edges and blends only along them, so textures stay sharp (the better look). FXAA: one quick pass that softens every high-contrast edge - the lightest on the GPU, a little softer. Most useful at a lower internal resolution. (MSAA isn't offered: the game lights its scene in several full-screen passes after the geometry, where MSAA has nothing to work on - a higher internal resolution, 2x and up, is the supersampling that works.) ||| Verzacht kartelranden in het beeld voordat het naar het venster wordt geschaald. SMAA: vindt de randen en mengt alleen daar, zodat texturen scherp blijven (ziet er het best uit). FXAA: één snelle bewerking die alle randen met veel contrast verzacht; het lichtst voor de videokaart, iets waziger. Het nuttigst bij een lage interne resolutie. (Geen MSAA: het spel belicht de scène na de geometrie in meerdere bewerkingen over het hele scherm, waar MSAA niets kan doen; wat wel werkt is een interne resolutie van 2x of meer.)
+Upscaling ||| Opschaling
+Upscale method ||| Opschalingsmethode
+How the picture is upscaled to the window. Off: the game renders plainly at the internal resolution and is scaled with plain bilinear filtering. AMD FSR 1: edge-aware upscaling and sharpening of each frame. Mitchell-Netravali: a smooth bicubic filter, softer and without added sharpening. For either, set Internal resolution below your screen's (75% for example); at your screen's resolution there is nothing to scale. Changes during play. ||| Hoe het beeld naar het venster wordt vergroot. Uit: het spel wordt op de interne resolutie getekend en met een eenvoudig bilineair filter vergroot. AMD FSR 1: vergroot langs de randen en verscherpt elk beeld. Mitchell-Netravali: een vloeiend bicubisch filter, zachter en zonder extra scherpte. Zet voor beide de interne resolutie onder die van je scherm (75%, bijvoorbeeld); op de resolutie van het scherm valt er niets te vergroten. Verandert tijdens het spelen.
+FSR 1 RCAS sharpening. 0% bypasses the pass. ||| RCAS-scherpte van FSR 1. Bij 0% wordt die niet toegepast.
+Image ||| Beeld
+Game ||| Spel
+Keeps ground, roads and walls seen at a shallow angle sharp into the distance. Only surface textures are raised; shadows and screen effects keep the game's setting. Game: the level the game asks for, as on the Switch. ||| Houdt grond, paden en muren die je schuin ziet in de verte scherp. Alleen texturen van oppervlakken worden beter; schaduwen en schermeffecten houden de instelling van het spel. Spel: het niveau dat het spel vraagt, zoals op de Switch.
+Anisotropic filtering ||| Anisotrope filtering
+High ||| Hoog
+Ultra ||| Ultra
+Surface textures use a sharper level of detail: crisper ground, walls and clothing at a distance and at high resolutions. High: half a level sharper, Ultra: a full level. Fine patterns can shimmer a little more without anti-aliasing. Switch: as on the Switch. ||| Texturen gebruiken een fijner detailniveau: grond, muren en kleding zijn scherper in de verte en bij hoge resoluties. Hoog: een half niveau scherper; Ultra: een heel niveau. Fijne patronen kunnen zonder anti-aliasing iets meer flikkeren. Switch: zoals op de Switch.
+Texture detail ||| Textuurdetail
+High (2x) ||| Hoog (2x)
+Ultra (4x) ||| Ultra (4x)
+Shadow quality ||| Schaduwkwaliteit
+Draws the game's shadow maps at 2x or 4x their size: sharper, steadier shadow edges without the stair steps. Costs some GPU time and video memory (Ultra: about 300 MB more). Switch: as on the Switch. Applies from the next area loaded. ||| Tekent de schaduwen op 2 of 4 keer hun grootte: scherpere, rustigere randen zonder traptreden. Kost wat rekentijd en videogeheugen (Ultra: ongeveer 300 MB meer). Switch: zoals op de Switch. Gaat in bij het volgende gebied dat wordt geladen.
+Smooth color gradients ||| Vloeiende kleurverlopen
+Fixes color banding: in night skies, fog, water and dark rooms the game's colors change in visible steps (bands or rings) instead of a smooth fade - on the Switch too. On: the game's picture is kept in more precise colors until it reaches the screen, with a fine, invisible grain there that hides the steps. Costs almost nothing. Off: the picture exactly as on the Switch. ||| Verhelpt kleurbanden: in nachtluchten, mist, water en donkere ruimtes veranderen de kleuren van het spel in zichtbare stappen (banden of ringen) in plaats van geleidelijk, ook op de Switch. Aan: het beeld houdt tot aan het scherm nauwkeurigere kleuren, waar een fijne, onzichtbare korrel de stappen verbergt. Kost bijna niets. Uit: het beeld precies zoals op de Switch.
+Frame rate counter ||| FPS-teller
+Show FPS ||| FPS tonen
+Shows the frame rate in the top right corner. ||| Toont rechtsboven de beelden per seconde.
+Performance overlay ||| Prestatiepaneel
+Shows the frame rate and frame times with a graph, GPU / CPU / memory use, temperatures and power where your PC reports them, and the upscaler and resolution. Hidden while this menu is open. Choose its parts below. ||| Toont de FPS en beeldtijden met een grafiek, het gebruik van videokaart, processor en geheugen, temperaturen en verbruik als je pc die meldt, en de opschaling en resolutie. Verborgen zolang dit menu open is. Kies hieronder de onderdelen.
+Top right ||| Rechtsboven
+Top left ||| Linksboven
+Bottom right ||| Rechtsonder
+Bottom left ||| Linksonder
+Small ||| Klein
+Medium ||| Middel
+Large ||| Groot
+Overlay position ||| Positie van het paneel
+The corner of the picture the performance overlay sits in. ||| De hoek van het beeld waar het prestatiepaneel staat.
+Overlay size ||| Grootte van het paneel
+The size of the performance overlay's text. ||| De tekstgrootte van het prestatiepaneel.
+Overlay background ||| Achtergrond van het paneel
+How solid the overlay's background is. 0% shows only the text. ||| Hoe dekkend de achtergrond van het paneel is. Bij 0% zie je alleen de tekst.
+Show GPU ||| Videokaart tonen
+GPU use, temperature, power draw, video memory and clock speed. Temperature, power and clock need an NVIDIA card, or Linux with an AMD or Intel one. ||| Gebruik, temperatuur, verbruik, videogeheugen en kloksnelheid van de videokaart. Temperatuur, verbruik en kloksnelheid vragen een NVIDIA-kaart, of Linux met een AMD- of Intel-kaart.
+Show CPU ||| Processor tonen
+CPU use, the game's own share of it, and on Linux the CPU's temperature. ||| Het gebruik van de processor, het aandeel van het spel en, op Linux, de temperatuur.
+Show memory ||| Geheugen tonen
+The PC's memory in use, and the game's own. ||| Het gebruikte geheugen van de pc, en dat van het spel.
+Show frame time graph ||| Grafiek met beeldtijden tonen
+A line of the last frames' times: flat when the game runs evenly, a spike at each hitch. ||| Een lijn met de tijden van de laatste beelden: vlak als het spel gelijkmatig loopt, met een piek bij elke hapering.
+Show hardware names ||| Hardwarenamen tonen
+The names of the graphics card and the processor. ||| De namen van de videokaart en de processor.
+Show upscaler and resolution ||| Opschaling en resolutie tonen
+The upscaler and anti-aliasing in use, and the game's internal resolution next to its size on screen. ||| De gebruikte opschaling en anti-aliasing, en de interne resolutie van het spel naast de grootte op het scherm.
+Optimizations ||| Optimalisaties
+On + Boost ||| Aan + Boost
+Low latency (NVIDIA Reflex) ||| Lage latentie (NVIDIA Reflex)
+Less delay between your input and the picture: the game starts each frame as late as it can instead of queuing frames ahead. Boost also keeps the GPU clocks up. Always on with DLSS frame generation. Applies the next time the game starts. ||| Minder vertraging tussen je invoer en het beeld: het spel begint elk beeld zo laat mogelijk in plaats van er meerdere klaar te zetten. Boost houdt ook de kloksnelheid van de videokaart hoog. Altijd aan met de beeldgeneratie van DLSS. Gaat in als het spel opnieuw start.
+NVIDIA graphics cards only: not available with this one. ||| Alleen voor NVIDIA-kaarten: niet beschikbaar met deze.
+Shaders ||| Shaders
+No ||| Nee
+At next start ||| Bij de volgende start
+Compile shaders ||| Shaders compileren
+At next start: the game's shader archives and the pipeline states recorded during play are compiled the next time the game starts (a window shows the progress; a few minutes). Use after a driver update or after visiting new areas. No: nothing extra at start. ||| Bij de volgende start: de shaders van het spel en de toestanden die tijdens het spelen zijn bewaard, worden bij de volgende start gecompileerd (een venster toont de voortgang; enkele minuten). Nuttig na een update van het stuurprogramma of na een bezoek aan nieuwe gebieden. Nee: niets extra bij het starten.
+Asynchronous shader building ||| Shaders asynchroon compileren
+On: when something is drawn before its shader is ready, the game keeps running and the object appears a moment later (or the picture is held for a frame) - no stutter. Off: nothing is ever missing, but the game pauses while the shader builds (a short hitch). ||| Aan: als iets wordt getekend voordat zijn shader klaar is, loopt het spel door en verschijnt het voorwerp iets later (of het beeld staat heel even stil), zonder haperen. Uit: er ontbreekt nooit iets, maar het spel stopt terwijl de shader wordt gecompileerd (een korte hapering).
+Sound ||| Geluid
+Volume ||| Volume
+The game's volume. 100% is the game's own level; above it, louder. ||| Het volume van het spel. 100% is het niveau van het spel zelf; daarboven is het harder.
+Stereo ||| Stereo
+5.1 surround ||| 5.1-surround
+Audio output ||| Audio-uitvoer
+What the game mixes for. 5.1 surround: the game's own 5.1 mix (front, centre, subwoofer, rear) - needs a 5.1 or 7.1 speaker setup in your system's sound settings. Stereo: two channels. Until you pick one: 5.1 when your sound device is set up with 6 or more channels. Applies the next time the game starts. ||| Waarvoor het spel het geluid mixt. 5.1-surround: de 5.1-mix van het spel (voor, midden, subwoofer, achter); vraagt een 5.1- of 7.1-opstelling in de geluidsinstellingen van je systeem. Stereo: twee kanalen. Zolang je niets kiest: 5.1 als je geluidsapparaat 6 of meer kanalen heeft. Gaat in als het spel opnieuw start.
+Mute in background ||| Dempen op de achtergrond
+No sound while the game's window isn't in front (another window is active). The sound comes back as soon as you switch back. ||| Geen geluid als het venster van het spel niet vooraan staat (een ander is actief). Het geluid komt terug zodra je teruggaat.
+Updates ||| Updates
+This version ||| Deze versie
+The version of CaptainRecomp you're running. ||| De versie van CaptainRecomp die je gebruikt.
+Looks for a newer release on the project's GitHub page. ||| Zoekt een nieuwere versie op de GitHub-pagina van het project.
+Not set up ||| Niet ingesteld
+This build has no update source. ||| Deze versie heeft geen updatebron.
+Check now ||| Nu zoeken
+Checking... ||| Zoeken...
+Up to date ||| Bijgewerkt
+%s available ||| %s beschikbaar
+Downloading %.0f%% ||| Downloaden %.0f%%
+%s installed ||| %s geïnstalleerd
+Didn't work ||| Mislukt
+Check for updates ||| Updates zoeken
+Downloads %s from GitHub and puts it over this install's program files. Your game files, saves and settings stay. After the restart the game code is rebuilt for the new version if it needs to be (a few minutes, once). ||| Downloadt %s van GitHub en vervangt de programmabestanden van deze installatie. Je spelbestanden, opgeslagen spellen en instellingen blijven. Na de herstart wordt de spelcode zo nodig voor de nieuwe versie voorbereid (enkele minuten, eenmalig).
+Download and install ||| Downloaden en installeren
+Restart now ||| Nu herstarten
+Starts the new version. Progress since your last save is lost. ||| Start de nieuwe versie. Voortgang sinds de laatste keer opslaan gaat verloren.
+What's new ||| Wat is er nieuw
+Opens the release's page on GitHub in your browser. ||| Opent de GitHub-pagina van deze versie in je browser.
+Project page ||| Projectpagina
+Opens the project's GitHub page in your browser. ||| Opent de GitHub-pagina van het project in je browser.
+Check at start ||| Zoeken bij het starten
+Looks for a new release each time the game starts (in the background; only GitHub is contacted, and nothing about you or your game is sent). ||| Zoekt bij elke start van het spel een nieuwe versie (op de achtergrond; alleen GitHub wordt benaderd en er wordt niets over jou of je spel verstuurd).
+Quit ||| Afsluiten
+Quit to Desktop ||| Naar het bureaublad
+Progress since your last save will be lost. ||| Voortgang sinds de laatste keer opslaan gaat verloren.
+Restore defaults? ||| Instellingen herstellen?
+Every setting goes back to the default: the game looks and runs as on the Switch, fullscreen at your display's resolution. ||| Alle instellingen gaan terug naar de standaard: het spel ziet eruit en werkt zoals op de Switch, in volledig scherm op de resolutie van je scherm.
+Kept: your controls, languages, graphics card and volume. Your current settings are saved as a backup file next to settings.ini. ||| Deze blijven: je besturing, talen, videokaart en volume. Je huidige instellingen worden als kopie naast settings.ini bewaard.
+Cancel ||| Annuleren
+Restore defaults ||| Standaard herstellen
+The backup couldn't be written: nothing was changed. ||| De kopie kon niet worden bewaard: er is niets veranderd.
+Defaults restored. Your old settings: %s ||| Standaard hersteld. Je oude instellingen: %s
+Defaults restored. ||| Standaard hersteld.
+Menu language ||| Menutaal
+This menu's own language, and the configuration screen's. Until you pick one: the game's language when the menu has a translation for it, else English. Changes at once. The game's own text language is System language, below. ||| De taal van dit menu en van het configuratiescherm. Zolang je er geen kiest: die van het spel als het menu daarin vertaald is, anders Engels. Verandert meteen. De taal van de teksten in het spel is Systeemtaal, hieronder.
+System language ||| Systeemtaal
+Language ||| Taal
+The game's text language. Until you pick one it follows your system's language. The game reads it only as it starts: Restart now (below) applies it. ||| De taal van de teksten in het spel. Zolang je er geen kiest, volgt die je systeem. Het spel leest de taal alleen bij het starten: Nu herstarten (hieronder) past die toe.
+Press again to confirm ||| Druk nogmaals om te bevestigen
+Starts the game again at once, in the language chosen above - the window stays open. Progress since the game last saved is lost. Press twice: the first press asks. ||| Start het spel meteen opnieuw, in de taal die hierboven is gekozen; het venster blijft open. Voortgang sinds het spel voor het laatst opsloeg gaat verloren. Druk twee keer: de eerste keer wordt het gevraagd.
+Controls ||| Besturing
+Camera ||| Camera
+Invert camera left / right ||| Camera links / rechts omkeren
+Moving the right stick left turns the camera right instead. ||| Als je de rechterstick naar links beweegt, draait de camera naar rechts.
+Invert camera up / down ||| Camera omhoog / omlaag omkeren
+Moving the right stick up turns the camera down instead. ||| Als je de rechterstick omhoog beweegt, draait de camera omlaag.
+Invert first person up / down ||| Eerste persoon omhoog / omlaag omkeren
+The same for up and down while you look through Toad's eyes. ||| Hetzelfde voor omhoog en omlaag terwijl je door de ogen van Toad kijkt.
+Keyboard and mouse ||| Toetsenbord en muis
+Button prompts ||| Knoppictogrammen
+The game's button icons. Auto switches them as you play: the keys you bound after you use the keyboard or mouse, the controller's own buttons after you use a controller. Keyboard and mouse, Switch, Xbox and PlayStation always show those. ||| De knoppictogrammen van het spel. Automatisch wisselt ze tijdens het spelen: je toegewezen toetsen als je het toetsenbord of de muis gebruikt, de knoppen van je controller als je een controller gebruikt. Toetsenbord en muis, Switch, Xbox en PlayStation tonen altijd die.
+Motion controls ||| Bewegingsbesturing
+The controller's gyro and accelerometer for the game's motion moves: tilt or shake it where the game asks. Needs a controller with motion sensors (PlayStation, Switch Pro). ||| De gyroscoop en versnellingsmeter van de controller voor de bewegingen van het spel: kantel of schud hem als het spel erom vraagt. Vraagt een controller met bewegingssensoren (PlayStation, Switch Pro).
+Move the cursor with ||| Cursor bewegen met
+What moves the game's cursor. Gyro: tilt the controller. Right stick: hold L2 / ZL and move the right stick - L2 / ZL no longer centres the camera then: press the left stick (L3) to line the camera up behind Toad. Touchpad (PlayStation controllers): slide a finger on it, like a laptop's. A controller without the one chosen uses the right stick. Pressing or tapping the touchpad touches, except with the right stick (R2 / ZR touches). ||| Waarmee je de cursor van het spel beweegt. Gyroscoop: kantel de controller. Rechterstick: houd L2 / ZL ingedrukt en beweeg de rechterstick; L2 / ZL centreert de camera dan niet meer: druk op de linkerstick (L3) om die recht achter Toad te zetten. Touchpad (PlayStation-controllers): veeg er met een vinger over, zoals op een laptop. Een controller zonder het gekozene gebruikt de rechterstick. Op het touchpad drukken of tikken raakt dingen aan, behalve met de rechterstick (dan R2 / ZR).
+Invert gyro X ||| Gyroscoop X omkeren
+If a motion move goes the wrong way on your controller: X turns tilting forward / back the other way round. ||| Als een beweging met jouw controller de verkeerde kant op gaat: X keert het kantelen naar voren / achteren om.
+Invert gyro Y ||| Gyroscoop Y omkeren
+If a motion move goes the wrong way on your controller: Y turns turning left / right the other way round. ||| Als een beweging met jouw controller de verkeerde kant op gaat: Y keert het draaien naar links / rechts om.
+Gyro sensitivity ||| Gevoeligheid van de gyroscoop
+How far turning the controller turns what the game aims with motion. 100% is the controller's own movement. ||| Hoever draait wat het spel met beweging richt als je de controller draait. 100% is de echte beweging van de controller.
+Gyro calibration ||| Gyroscoop kalibreren
+Calibrating... ||| Kalibreren...
+Done ||| Klaar
+Calibrate ||| Kalibreren
+No controller with a gyro is connected. ||| Geen controller met gyroscoop verbonden.
+Calibrating: keep the controller still... ||| Kalibreren: houd de controller stil...
+Done: the offset is saved and used from now on. ||| Klaar: de waarde is bewaard en wordt vanaf nu gebruikt.
+Lay the controller flat and still, then press it: its gyro's offset at rest is measured (2 seconds) and saved. Use it if the game sees motion while the controller lies still. ||| Leg de controller plat en stil neer en druk dan hier: de afwijking van de gyroscoop in rust wordt gemeten (2 seconden) en bewaard. Nuttig als het spel beweging ziet terwijl de controller stil ligt.
+Motion from a DSU server ||| Beweging van een DSU-server
+Receiving motion from the DSU server. ||| Beweging wordt van de DSU-server ontvangen.
+Waiting for a DSU server on this PC (127.0.0.1, port 26760; settings.ini dsu_host, dsu_port, dsu_slot change it). ||| Wachten op een DSU-server op deze pc (127.0.0.1, poort 26760; te wijzigen met dsu_host, dsu_port en dsu_slot in settings.ini).
+Gyro and accelerometer from a DSU (cemuhook) server - DS4Windows, BetterJoy, Handheld Companion - instead of the controller: for controllers whose motion the game can't read itself, such as with Steam Input on. When the server stops sending, the controller's own sensors are used again. ||| Gyroscoop en versnellingsmeter van een DSU-server (cemuhook), zoals DS4Windows, BetterJoy of Handheld Companion, in plaats van die van de controller: voor controllers waarvan het spel de beweging niet zelf kan lezen, bijvoorbeeld met Steam Input aan. Stuurt de server niets meer, dan worden de sensoren van de controller weer gebruikt.
+Vibration ||| Trilling
+The controller's rumble, as the game sends it (the Switch's HD rumble on the controller's motors). Off: no rumble at all. DualSense and Switch Pro controllers use their own motors through it. ||| De trilling van de controller, zoals het spel die stuurt (de HD-trilling van de Switch op de motoren van de controller). Uit: geen trilling. DualSense- en Switch Pro-controllers gebruiken hun eigen motoren.
+Vibration strength ||| Sterkte van de trilling
+How strong the controller's rumble is. ||| Hoe sterk de controller trilt.
+Switch 2 controllers (Bluetooth) ||| Switch 2-controllers (Bluetooth)
+The Switch 2 Pro Controller and Joy-Con 2 over Bluetooth, with their gyro and the game's HD rumble - no other program needed. Applies at the next start. Then hold the small Sync button on the controller until its lights sweep; after that any button reconnects it. Don't pair it in Windows' Bluetooth settings: the game connects it. ||| De Switch 2 Pro-controller en Joy-Con 2 via Bluetooth, met hun gyroscoop en de HD-trilling van het spel; geen ander programma nodig. Gaat in bij de volgende start. Houd daarna de kleine synchronisatieknop van de controller ingedrukt tot de lampjes heen en weer gaan; vanaf dan verbindt elke knop hem opnieuw. Koppel hem niet in de Bluetooth-instellingen van Windows: het spel verbindt hem.
+Adaptive triggers ||| Adaptieve triggers
+DualSense controllers: R2 vibrates and resists with what the cursor touches - enemies, coins, switches. For each player with a DualSense who moves the cursor with the gyro or the right stick: not with the touchpad, the mouse or another controller. Needs Vibration on. Off: R2 stays loose. ||| DualSense-controllers: R2 trilt en geeft weerstand naar wat de cursor aanraakt: vijanden, munten, schakelaars. Voor iedereen die de cursor van een DualSense met de gyroscoop of de rechterstick beweegt: niet met het touchpad, de muis of een andere controller. Vraagt trilling aan. Uit: R2 blijft los.
+Sticks ||| Sticks
+Left stick deadzone ||| Dode zone van de linkerstick
+How far the left stick moves before it counts. Raise it if Toad moves on his own. The default is 5%. ||| Hoever de linkerstick beweegt voordat het telt. Verhoog dit als Toad vanzelf beweegt. De standaard is 5%.
+Right stick deadzone ||| Dode zone van de rechterstick
+How far the right stick moves before it counts. Raise it if the camera or the map pointer moves on its own (the map's pointer drifting away from what you select is a sign of it). The default is 5%. ||| Hoever de rechterstick beweegt voordat het telt. Verhoog dit als de camera of de aanwijzer van de kaart vanzelf beweegt. De standaard is 5%.
+Now: left %3.0f%%, right %3.0f%% of a full tilt ||| Nu: links %3.0f%%, rechts %3.0f%% van een volle uitslag
+Left stick range ||| Bereik van de linkerstick
+How much of a full tilt the left stick's end gives. Above 100% a full tilt comes before the stick's end (a worn or small stick that doesn't reach it); below 100% the stick's end gives less. ||| Hoeveel van een volle uitslag het einde van de linkerstick geeft. Boven de 100% komt de volle uitslag vóór het einde (voor een versleten of kleine stick die het niet haalt); onder de 100% geeft het einde minder.
+Right stick range ||| Bereik van de rechterstick
+How much of a full tilt the right stick's end gives. Above 100% a full tilt comes before the stick's end; below 100% the stick's end gives less. ||| Hoeveel van een volle uitslag het einde van de rechterstick geeft. Boven de 100% komt de volle uitslag vóór het einde; onder de 100% geeft het einde minder.
+Mouse horizontal speed ||| Horizontale muissnelheid
+How far the camera turns left and right for a mouse movement. The camera turns as far as the mouse moves, at once - no easing as with a stick. ||| Hoever de camera opzij draait als je de muis beweegt. De camera draait even ver als de muis en meteen, zonder het geleidelijke van een stick.
+Mouse vertical speed ||| Verticale muissnelheid
+How far the camera turns up and down for a mouse movement. ||| Hoever de camera omhoog en omlaag draait als je de muis beweegt.
+Mouse smoothing ||| Muisafvlakking
+Evens out the camera's steps when the mouse moves: each update blends in the ones before. The camera still turns as far in total, slightly later. 0%: raw, as the mouse moves. ||| Maakt de stappen van de camera gelijkmatiger als je de muis beweegt: elke stap wordt met de vorige gemengd. In totaal draait de camera even ver, iets later. 0%: direct, zoals de muis beweegt.
+Invert mouse left / right ||| Muis links / rechts omkeren
+Moving the mouse left turns the camera right instead. ||| Als je de muis naar links beweegt, draait de camera naar rechts.
+Invert mouse up / down ||| Muis omhoog / omlaag omkeren
+Moving the mouse up turns the camera down instead. ||| Als je de muis omhoog beweegt, draait de camera omlaag.
+Mouse in menus ||| Muis in menu's
+In the game's own menus: right click or the mouse's Back button goes back (B), the wheel moves up and down. Mouse buttons you bound to something else keep that binding. Not while you play. Left click always touches the screen where the pointer is, with this on or off. ||| In de menu's van het spel: rechtsklikken of de Terug-knop van de muis gaat terug (B), het wieltje gaat omhoog en omlaag. Muisknoppen die je aan iets anders hebt toegewezen, houden hun functie. Niet tijdens het spelen. Linksklikken raakt altijd het scherm aan waar de aanwijzer is, of dit nu aan of uit staat.
+Restore control defaults ||| Besturing herstellen
+Vibration, motion (gyro), sticks and deadzones, the mouse and the controller type go back to their defaults - as on the Switch where the Switch has the setting. Your button bindings stay (the buttons above the table reset those). Press twice: the first press asks. ||| Trilling, beweging (gyroscoop), sticks en dode zones, de muis en het type controller gaan terug naar de standaard, zoals op de Switch waar die de instelling heeft. Je toegewezen knoppen blijven. Druk twee keer: de eerste keer wordt het gevraagd.
+Enter your name ||| Vul je naam in
+Enter  confirm      Esc  cancel      (%d / %d) ||| Enter  bevestigen      Esc  annuleren      (%d / %d)
+OK ||| OK
+Audio ||| Audio
+Graphics ||| Grafisch
+Accessibility ||| Toegankelijkheid
+Layout ||| Indeling
+Enter ||| Enter
+Left ||| Links
+Right ||| Rechts
+Up ||| Omhoog
+Down ||| Omlaag
+Select ||| Kiezen
+Play ||| Spelen
+Left / Right ||| Links / Rechts
+Up / Down ||| Omhoog / Omlaag
+Move ||| Bewegen
+Category ||| Categorie
+Change ||| Wijzigen
+Native AA ||| Native AA
+Upscaler: %s | Anti-aliasing: %s ||| Opschaling: %s | Anti-aliasing: %s
+Update %s available ||| Update %s beschikbaar
+F1 > Updates to install it ||| F1 > Updates om hem te installeren
+Which screen the game shows on. ||| Op welk scherm het spel te zien is.
+Your main screen. ||| Je hoofdscherm.
+A window, borderless full screen, or exclusive full screen. ||| Een venster, randloos volledig scherm of exclusief volledig scherm.
+Borderless (the default). ||| Randloos (standaard).
+The size of the window, or of the screen mode in exclusive full screen. ||| De grootte van het venster, of van de beeldmodus in exclusief volledig scherm.
+Desktop (the default). ||| Bureaublad (standaard).
+How many times a second the screen updates (exclusive full screen only). ||| Hoe vaak per seconde het scherm ververst (alleen in exclusief volledig scherm).
+The one shown first (the default): the highest a multiple of the frame rate. ||| De eerste in de lijst (standaard): de hoogste die een veelvoud van de FPS is.
+Lines the frames up with the screen's refreshes, so the picture never tears (splits in two). ||| Stemt de beelden af op de verversingen van het scherm, zodat het beeld nooit in tweeën scheurt.
+Off for the lowest input delay (the default). Fast if you see tearing. On with a G-Sync / FreeSync screen. ||| Uit voor de kortste vertraging (standaard). Snel als je scheuren ziet. Aan met een G-Sync- / FreeSync-scherm.
+The picture's shape. 16:9 is the Switch's. ||| De vorm van het beeld. 16:9 is die van de Switch.
+16:9 for the Switch's picture; Match display to fill your screen. ||| 16:9 voor het beeld van de Switch; Zoals het scherm om het jouwe te vullen.
+How many pixels the game draws: more is sharper but more work for the graphics card. ||| Hoeveel pixels het spel tekent: meer is scherper, maar ook meer werk voor de videokaart.
+100% (the default): your screen's resolution. 75% on a slow graphics card. ||| 100% (standaard): de resolutie van je scherm. 75% met een trage videokaart.
+How a lower resolution is stretched to the window. ||| Hoe een lagere resolutie naar het venster wordt uitgerekt.
+Smooths jagged edges. ||| Verzacht kartelranden.
+Off (the default). FXAA or SMAA for smoother edges. ||| Uit (standaard). FXAA of SMAA voor zachtere randen.
+Draws fewer pixels and rebuilds a sharp picture from them, for more FPS. ||| Tekent minder pixels en bouwt daar een scherp beeld van, voor meer FPS.
+Off on a fast PC (the default). When you need more FPS: AMD FSR 1 for a sharper picture, Mitchell-Netravali for a softer one. ||| Uit op een snelle pc (standaard). Als je meer FPS nodig hebt: AMD FSR 1 voor een scherper beeld, Mitchell-Netravali voor een zachter beeld.
+Shortens the delay between pressing a button and seeing it (NVIDIA cards). ||| Verkort de tijd tussen het indrukken van een knop en het beeld (NVIDIA-kaarten).
+Off (the default). On if you want the lowest input delay. ||| Uit (standaard). Aan als je de kortste vertraging wilt.
+How much FSR 1 sharpens the picture. ||| Hoeveel FSR 1 het beeld verscherpt.
+90% (the default). ||| 90% (standaard).
+Off (the default). ||| Uit (standaard).
+Keeps ground and walls sharp when seen at a shallow angle in the distance. ||| Houdt grond en muren die je schuin ziet in de verte scherp.
+Game (the default, as on the Switch). 16x for sharper ground at almost no cost. ||| Spel (standaard, zoals op de Switch). 16x voor scherpere grond, bijna zonder kosten.
+Sharper surface textures in the distance. ||| Scherpere texturen in de verte.
+Switch (the default, as on the Switch). ||| Switch (standaard, zoals op de Switch).
+Sharper, steadier shadow edges. ||| Scherpere, rustigere schaduwranden.
+Switch (the default). High or Ultra on a fast graphics card. ||| Switch (standaard). Hoog of Ultra met een snelle videokaart.
+Removes the visible color bands in skies, fog and dark areas. ||| Verwijdert zichtbare kleurbanden in luchten, mist en donkere gebieden.
+On (the default). ||| Aan (standaard).
+How many frames a second the game draws. The Switch draws 60. ||| Hoeveel beelden per seconde het spel tekent. De Switch tekent er 60.
+60 FPS (the default, as on the Switch). Your screen's rate if your PC holds it steadily. ||| 60 FPS (standaard, zoals op de Switch). De snelheid van je scherm als je pc die volhoudt.
+A small frame rate counter in the corner. ||| Een kleine FPS-teller in de hoek.
+Frame rate, frame times, and how busy the graphics card, CPU and memory are. ||| De FPS, de beeldtijden en hoe druk de videokaart, processor en het geheugen het hebben.
+Off (the default). On to find out why a scene is slow. ||| Uit (standaard). Aan om te zien waarom een scène traag is.
+Where the performance overlay sits. ||| Waar het prestatiepaneel staat.
+Bottom left (the default), or as you like. ||| Linksonder (standaard), of zoals je wilt.
+How big the performance overlay's text is. ||| Hoe groot de tekst van het prestatiepaneel is.
+As you like. ||| Zoals je wilt.
+How solid the performance overlay's background is. ||| Hoe dekkend de achtergrond van het prestatiepaneel is.
+A part of the performance overlay. ||| Een onderdeel van het prestatiepaneel.
+Prepares all of the game's shaders again at the next start (a few minutes). ||| Bereidt bij de volgende start alle shaders van het spel opnieuw voor (enkele minuten).
+Only after a graphics driver update, or if stutter comes back. ||| Alleen na een update van het videostuurprogramma, of als het haperen terugkomt.
+Keeps the game running while a new effect's shader is being prepared, instead of pausing. ||| Het spel loopt door terwijl de shader van een nieuw effect wordt voorbereid, in plaats van te stoppen.
+On (the default): no stutter. ||| Aan (standaard): geen haperingen.
+The game's volume. ||| Het volume van het spel.
+100% (the default). ||| 100% (standaard).
+Stereo or 5.1 surround sound. ||| Stereo- of 5.1-surroundgeluid.
+What your sound device has (the default). ||| Wat je geluidsapparaat heeft (standaard).
+No sound while another window is in front. ||| Geen geluid als er een ander venster vooraan staat.
+As you like (off by default). ||| Zoals je wilt (standaard uit).
+Looks for a new version each time the game starts. ||| Zoekt bij elke start van het spel een nieuwe versie.
+Your system's language (the default). ||| De taal van je systeem (standaard).
+On if your controller has motion sensors (the default). ||| Aan als je controller bewegingssensoren heeft (standaard).
+Off, unless motion moves feel reversed. ||| Uit, tenzij bewegingen omgekeerd aanvoelen.
+Off (the default). On to play with a Switch 2 Pro Controller or Joy-Con 2. ||| Uit (standaard). Aan om met een Switch 2 Pro-controller of Joy-Con 2 te spelen.
+5% (the default). Higher if Toad moves on his own. ||| 5% (standaard). Hoger als Toad vanzelf beweegt.
+5% (the default). Higher if the camera or the map pointer drifts on its own. ||| 5% (standaard). Hoger als de camera of de aanwijzer van de kaart vanzelf beweegt.
+100% (the default), then to taste. ||| 100% (standaard), daarna naar smaak.
+Auto (the default): they switch as you play. ||| Automatisch (standaard): ze wisselen tijdens het spelen.
+(Recommended) ||| (Aanbevolen)
+Not available on this PC (greyed out): ||| Niet beschikbaar op deze pc (grijs):
+(Default: %s) ||| (Standaard: %s)
+Enter text ||| Voer tekst in
+Delete ||| Delete
+A  type      B  delete      Start / +  OK      (%d / %d) ||| A  typen      B  wissen      Start / +  OK      (%d / %d)
+Compiling pipelines  %d / %d ||| Pipelines compileren  %d / %d
+Compiling shaders  %d / %d ||| Shaders compileren  %d / %d
+That isn't a folder ||| Dat is geen map
+Choose the folder that has exefs and romfs inside. NSP and XCI files can't be used. ||| Kies de map waar exefs en romfs in zitten. NSP- en XCI-bestanden kunnen niet worden gebruikt.
+That folder has an NSP or XCI file ||| In die map zit een NSP- of XCI-bestand
+Those can't be used. Choose a folder that has exefs and romfs inside. ||| Die kunnen niet worden gebruikt. Kies een map waar exefs en romfs in zitten.
+That folder can't be read ||| Die map kan niet worden gelezen
+Choose a folder you have access to. ||| Kies een map waar je toegang toe hebt.
+The romfs folder is missing ||| De map romfs ontbreekt
+Choose a folder that has both exefs and romfs inside. ||| Kies een map waar exefs en romfs in zitten.
+The exefs folder is missing ||| De map exefs ontbreekt
+The game isn't in that folder ||| Het spel zit niet in die map
+Choose the folder that has exefs and romfs inside. ||| Kies de map waar exefs en romfs in zitten.
+That is CaptainRecomp's own folder ||| Dat is de map van CaptainRecomp zelf
+Choose the folder with your own copy of the game. ||| Kies de map met jouw kopie van het spel.
+This isn't version 1.4.2 of Captain Toad ||| Dit is niet versie 1.4.2 van Captain Toad
+Choose a folder with version 1.4.2 of the game. ||| Kies een map met versie 1.4.2 van het spel.
+This copy is version %s ||| Deze kopie is versie %s
+CaptainRecomp needs version 1.4.2 of the game. ||| CaptainRecomp heeft versie 1.4.2 van het spel nodig.
+This copy is incomplete ||| Deze kopie is onvolledig
+The sdk file is missing from exefs. Choose a folder with the complete game. ||| Het bestand sdk ontbreekt in exefs. Kies een map met het volledige spel.
+Looking for the game files... ||| De spelbestanden worden gezocht...
+Installing needs about %.0f GB free on this drive. Free some space or choose another install folder. ||| Voor de installatie is ongeveer %.0f GB vrije ruimte op deze schijf nodig. Maak ruimte vrij of kies een andere installatiemap.
+Not enough free space ||| Niet genoeg vrije ruimte
+Copying the game code... ||| De spelcode wordt gekopieerd...
+Setup didn't finish ||| De installatie is niet voltooid
+Copying the game code failed. ||| Het kopiëren van de spelcode is mislukt.
+Copying the videos failed. ||| Het kopiëren van de video's is mislukt.
+Writing the game data... ||| De spelgegevens worden geschreven...
+Writing the game data failed:  ||| Het schrijven van de spelgegevens is mislukt: 
+The game code builder is missing ||| Het programma voor de spelcode ontbreekt
+Download CaptainRecomp again and keep everything in its folder together (the zig and ctoadgen folders). ||| Download CaptainRecomp opnieuw en houd alles in de map bij elkaar (de mappen zig en ctoadgen).
+(the zig folder) doesn't run ||| (de map zig) werkt niet
+The game code builder can't run ||| Het programma voor de spelcode werkt niet
+Its compiler (zig\\zig.exe) is probably damaged. Download the release again, extract all of it, and check that your antivirus didn't change the zig folder. ||| De compiler (zig\\zig.exe) is waarschijnlijk beschadigd. Download de versie opnieuw, pak alles uit en controleer of je virusscanner de map zig niet heeft veranderd.
+The game code couldn't be converted ||| De spelcode kon niet worden omgezet
+Make sure there's about 2 GB free and try again. ||| Zorg voor ongeveer 2 GB vrije ruimte en probeer het opnieuw.
+Game files incomplete ||| Spelbestanden onvolledig
+Choose your game again. ||| Kies je spel opnieuw.
+Compiling shaders... ||| Shaders compileren...
+not here ||| niet hier
+No game files yet: choose your extracted game (the folder with exefs and romfs). ||| Nog geen spelbestanden: kies je uitgepakte spel (de map met exefs en romfs).
+Ready to play ||| Klaar om te spelen
+Setup didn't start ||| De installatie is niet gestart
+Try again. ||| Probeer het opnieuw.
+Version ||| Versie
+Your game ||| Jouw spel
+Invalid game ||| Ongeldig spel
+Confirm ||| Bevestigen
+Install ||| Installeren
+Install error ||| Installatiefout
+The game's shaders are turned into ones your GPU runs, once, before playing. Without it they are made the first time each one is needed, which shows as short stutters for a while. It takes a few minutes and is only needed again after an update that changes them, or when you ask for it in the menu. ||| De shaders van het spel worden één keer, voor het spelen, omgezet voor jouw videokaart. Anders wordt elke shader pas gemaakt als hij nodig is, wat een tijdje korte haperingen geeft. Het duurt enkele minuten en is alleen opnieuw nodig na een update die ze wijzigt, of als je er in het menu om vraagt.
+Compile the shaders now? ||| De shaders nu compileren?
+Compile now ||| Nu compileren
+Later ||| Later
+Starts without compiling. The shaders are made while you play, which shows as short stutters, and you are asked again at the next start. ||| Start zonder te compileren. De shaders worden tijdens het spelen gemaakt, wat korte haperingen geeft, en bij de volgende start wordt het opnieuw gevraagd.
+Step 1 of 3: translating the game's shaders ||| Stap 1 van 3: de shaders van het spel vertalen
+Step 2 of 3: compiling them for your GPU ||| Stap 2 van 3: compileren voor jouw videokaart
+Step 3 of 3: compiling the recorded pipelines ||| Stap 3 van 3: de bewaarde pipelines compileren
+finding the game's shaders... ||| de shaders van het spel worden gezocht...
+%d:%02d so far, about %d:%02d left in this step ||| %d:%02d tot nu toe, nog ongeveer %d:%02d in deze stap
+%d:%02d so far ||| %d:%02d tot nu toe
+Compiling the shaders ||| De shaders compileren
+Stop and play ||| Stoppen en spelen
+What is compiled so far is kept; the rest is made while you play. ||| Wat al is gecompileerd blijft; de rest wordt tijdens het spelen gemaakt.
+The game closed unexpectedly last time ||| Het spel is de vorige keer onverwacht gesloten
+Continue to the game ||| Doorgaan naar het spel
+Copied: paste it into the bug report (Ctrl+V). ||| Gekopieerd: plak het in het foutrapport (Ctrl+V).
+Copying... ||| Kopiëren...
+Could not copy it. Attach the file instead. ||| Kopiëren lukt niet. Voeg in plaats daarvan het bestand toe.
+To report it: paste its text into the bug report. ||| Om het te melden: plak de tekst in het foutrapport.
+Copy the crash report ||| Het crashrapport kopiëren
+Copy ||| Kopiëren
+Show the report file ||| Het rapportbestand tonen
+Open ||| Openen
+Save and close ||| Opslaan en sluiten
+Choose another folder ||| Andere map kiezen
+Captain Toad: Treasure Tracker, %s %s. ||| Captain Toad: Treasure Tracker, %s %s.
+No usable game in %s ||| Geen bruikbaar spel in %s
+What we found ||| Wat er is gevonden
+What is needed ||| Wat er nodig is
+Your own copy of the game, version 1.4.2, in a folder with exefs and romfs. ||| Je eigen kopie van het spel, versie 1.4.2, in een map met exefs en romfs.
+Your files ||| Jouw bestanden
+Nothing was changed. You can choose another folder at any time. ||| Er is niets veranderd. Je kunt altijd een andere map kiezen.
+Checking your game... ||| Je spel wordt gecontroleerd...
+Drop your game's folder here ||| Sleep de map van je spel hierheen
+This takes a moment ||| Dit duurt even
+or select to browse for it ||| of druk om ernaar te zoeken
+What happens ||| Wat er gebeurt
+The game is checked, copied and prepared for your PC. Only once, and it takes several minutes. ||| Het spel wordt gecontroleerd, gekopieerd en voorbereid voor jouw pc. Eén keer maar, en het duurt enkele minuten.
+They are only read on this PC. Nothing is changed or uploaded. ||| Ze worden alleen op deze pc gelezen. Er wordt niets gewijzigd of geüpload.
+Needs %.0f GB. Your saves are kept here too. ||| Vraagt %.0f GB. Je opgeslagen spellen staan hier ook.
+Needs %.0f GB and only %.0f GB are free. Choose a folder on another drive. ||| Vraagt %.0f GB, maar er is slechts %.0f GB vrij. Kies een map op een andere schijf.
+Needs %.0f GB, %.0f GB are free. Your saves are kept here too. ||| Vraagt %.0f GB, er is %.0f GB vrij. Je opgeslagen spellen staan hier ook.
+Installs to ||| Wordt geïnstalleerd in
+It takes several minutes and is done only once. ||| Het duurt enkele minuten en gebeurt maar één keer.
+You can keep using your PC. ||| Je kunt je pc gewoon blijven gebruiken.
+Getting the game ready for this version. A few minutes, only once. ||| Het spel wordt voor deze versie voorbereid. Enkele minuten, eenmalig.
+About %d min left. You can keep using your PC. ||| Nog ongeveer %d min. Je kunt je pc gewoon blijven gebruiken.
+Game data ||| Spelgegevens
+Game code ||| Spelcode
+Copying the levels, music and textures ||| De levels, muziek en texturen kopiëren
+Converting it for your PC ||| Omzetten voor jouw pc
+Preparing them for your graphics card, so the game doesn't stutter ||| Voorbereiden voor jouw videokaart, zodat het spel niet hapert
+Waiting ||| Wacht
+Try again ||| Opnieuw proberen
+How far it got ||| Hoever het kwam
+If it happens again ||| Als het weer gebeurt
+Report the problem with CaptainToadRecomp.log, from the install folder. ||| Meld het probleem met CaptainToadRecomp.log uit de installatiemap.
+Your copy of the game was not changed. ||| Jouw kopie van het spel is niet veranderd.
+not started ||| niet begonnen
+In the game, Esc opens the menu. On a controller, press its two middle buttons together. ||| In het spel opent Esc het menu. Druk op een controller de twee middelste knoppen tegelijk in.
+Open the game's folder ||| De map van het spel openen
+If you close this window, the installation stops. ||| Als je dit venster sluit, stopt de installatie.
+That folder can't be used. Choose one you own, in Documents or on another drive. ||| Die map kan niet worden gebruikt. Kies een eigen map, in Documenten of op een andere schijf.
+Window size ||| Venstergrootte
+On ||| Aan
+Plus ||| Plus
+Minus ||| Min
+D-pad Up ||| Richtingsknop: omhoog
+D-pad Down ||| Richtingsknop: omlaag
+D-pad Left ||| Richtingsknop: links
+D-pad Right ||| Richtingsknop: rechts
+Left stick Up ||| Linkerstick: omhoog
+Left stick Down ||| Linkerstick: omlaag
+Left stick Left ||| Linkerstick: links
+Left stick Right ||| Linkerstick: rechts
+Right stick Up ||| Rechterstick: omhoog
+Right stick Down ||| Rechterstick: omlaag
+Right stick Left ||| Rechterstick: links
+Right stick Right ||| Rechterstick: rechts
+done ||| klaar
+failed ||| mislukt
+DLC: Special Episode ||| DLC: Speciaal boek
+DLC Special Episode ||| DLC Speciaal boek
+Special Episode ||| Speciaal boek
+Optional: if you have it, choose its folder ||| Optioneel: kies de map als je hem hebt
+Select to change it ||| Selecteer om te wijzigen
+Select to remove it ||| Selecteer om te verwijderen
+That folder isn't the DLC ||| Die map is niet van de DLC
+Choose another one or go on without it ||| Kies een andere of ga verder zonder
+Continue ||| Doorgaan
+Choose your game first ||| Kies eerst je spel
+Which folders ||| Welke mappen
+The ones with your own copy: the game, version 1.4.2, with exefs and romfs, and the DLC if you have it. ||| Die van je eigen exemplaar: het spel 1.4.2, met exefs en romfs, en de DLC als je die hebt.
+Copying the DLC... ||| De DLC wordt gekopieerd...
+The DLC couldn't be copied ||| De DLC kon niet worden gekopieerd
+Add ||| Toevoegen
+Preparing %.0f%% ||| Voorbereiden %.0f%%
+Ready after a restart ||| Klaar na herstarten
+Added ||| Toegevoegd
+Adds the DLC Special Episode from your own copy: choose its folder.\n\nThe game isn't installed or converted again. Your saves and settings stay as they are. ||| Voegt de DLC Speciaal boek toe vanaf je eigen exemplaar: kies de map.\n\nHet spel wordt niet opnieuw geïnstalleerd of omgezet. Je opgeslagen spellen en instellingen blijven zoals ze zijn.
+The DLC's levels are being copied.\n\nYou can keep playing meanwhile. ||| De levels van de DLC worden gekopieerd.\n\nJe kunt ondertussen doorspelen.
+That folder isn't the DLC Special Episode.\n\nNothing was changed. You can choose another one. ||| Die map is niet van de DLC Speciaal boek.\n\nEr is niets gewijzigd. Je kunt een andere kiezen.
+The DLC couldn't be copied. Make sure there's about 1 GB free and try again. ||| De DLC kon niet worden gekopieerd. Zorg voor ongeveer 1 GB vrije ruimte en probeer het opnieuw.
+The DLC Special Episode is copied. It will be in the title menu the next time you open the game. ||| De DLC Speciaal boek is gekopieerd. Hij staat in het titelmenu als je het spel weer opent.
+The DLC Special Episode is added. You'll find it in the title menu. ||| De DLC Speciaal boek is toegevoegd. Je vindt hem in het titelmenu.
+Closes the game and opens it again, with the DLC.\n\nProgress since your last save will be lost. ||| Sluit het spel en opent het weer, met de DLC.\n\nVoortgang sinds de laatste keer opslaan gaat verloren.
+Controller speaker ||| Luidspreker van de controller
+Some of the game's sounds - the level book, the touch panels, items, power-ups, damage - come from the DualSense's speaker instead of the PC's. Player 1's controller only. ||| Sommige geluiden van het spel (het levelboek, de aanraakpanelen, voorwerpen, power-ups, schade) komen uit de luidspreker van de DualSense in plaats van die van de pc. Alleen de controller van speler 1.
+Speaker volume ||| Volume van de luidspreker
+How loud the DualSense's speaker plays those sounds. ||| Hoe luid de luidspreker van de DualSense die geluiden afspeelt.

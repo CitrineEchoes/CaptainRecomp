@@ -1,0 +1,170 @@
+// NVN implemented on the host. Guest NVN objects hold a pointer to a host object at offset 0;
+// builders and small state objects store their fields directly in guest memory.
+#pragma once
+#include "../hle.h"
+#include "tegra.h"
+
+#define NVN(name) HLE_FUNC(#name, hle_##name)
+
+// argument helpers
+#define A(i) (c->x[(i)])
+#define AP(i) ((void *)(uintptr_t)c->x[(i)])
+#define AF(i) (*(float *)&c->v[(i)])
+#define RET(v) (c->x[0] = (uint64_t)(v))
+#define RETF(f) do { c->v[0] = 0; *(float *)&c->v[0] = (f); } while (0)
+#define HOST(T, guest) ((T *)(uintptr_t)(*(uint64_t *)(uintptr_t)(guest)))
+#define SET_HOST(guest, p) (*(uint64_t *)(uintptr_t)(guest) = (uint64_t)(uintptr_t)(p))
+#define G(T, base, off) (*(T *)((uint8_t *)(uintptr_t)(base) + (off)))
+
+typedef struct NvnPool {
+    uint64_t storage, size;
+    uint32_t flags;
+} NvnPool;
+
+typedef struct NvnTexture {
+    TexLayout layout;
+    uint32_t target, format, flags, width, height, depth, levels, samples, ds_mode;
+    uint8_t swizzle[4];
+    uint64_t stride;
+    uint64_t addr;  // guest address of texel storage
+    NvnPool *pool;  // (as made: the pool can be finalized - freed - before the texture; never read through, see pool_size)
+    uint64_t pool_offset;
+    uint64_t pool_size;  // the pool's size when the texture was made (#205: read through pool after the pool was gone)
+    void *backend;  // renderer-side texture
+    uint64_t debug_id;
+    char label[64];
+    uint64_t guest_obj;  // the guest NVNtexture it was initialized in (copies of that object point here too)
+    // objects.c: host textures by description (everything from layout to addr), initializations minus finalizations,
+    // and the present after which a texture nobody holds releases its GPU resources
+    struct NvnTexture *desc_next;
+    uint64_t desc_hash;
+    int live;
+    bool queued;
+    uint64_t release_at;
+    struct NvnTexture *twin;  // (vulkan/textures.c: what frame interpolation's replays draw instead of this one)
+    uint32_t twin_gen;
+    uint32_t rd_epoch, wr_epoch, snap_epoch;  // (textures.c: read / first written in a game frame; its frame-start copy)
+    bool carry;  // (textures.c) a frame read it before writing it: what replays draw into it must not reach the game
+    bool no_prefetch;  // (textures.c vk_tex_prefetch) not uploaded ahead: drawn into by the GPU, or its upload failed
+    bool window;  // one of the window's textures (nvnWindowInitialize): what is drawn into it is dithered (exec.c draw_;
+                  // past addr: not part of the description, so its other initializations still find it)
+} NvnTexture;
+
+typedef struct {
+    uint32_t min_filter, mag_filter, wrap[3], compare_mode, compare_func, reduction;
+    float lod_min, lod_max, lod_bias, max_aniso;
+    float border[4];
+    void *backend;
+    uint32_t backend_gen;  // (vulkan/textures.c: the sampler settings' generation backend was made for)
+} NvnSamplerDesc;
+
+typedef struct {
+    uint32_t setmask;  // which fields are overridden
+    uint16_t base_level, num_levels, min_layer, num_layers;
+    uint32_t format, target, ds_mode;
+    uint8_t swizzle[4];
+} NvnTextureView;  // our layout of the guest NVNtextureView (0x28 bytes)
+
+typedef struct {
+    NvnTexture *tex;
+    NvnTextureView view;
+    bool has_view;
+    // A 1D texture this entry held before another kind replaced it (objects.c register_texture): Captain Toad's
+    // materials keep reading their 1D ramps there after the game's own allocator hands the entry to the scene's
+    // targets (exec.c texture_info)
+    NvnTexture *prev_1d;
+    NvnTextureView prev_view;
+    bool prev_has_view;
+} NvnTexEntry;
+
+typedef struct NvnDescPool {
+    uint64_t addr;
+    int count;
+    void *entries;  // NvnTexEntry[] or NvnSamplerDesc[]
+} NvnDescPool;
+
+typedef struct NvnShaderStage {
+    uint32_t stage;           // NVNshaderStage
+    uint64_t code_addr;       // GPU (== CPU) address of the code
+    const uint8_t *control;   // control section
+    uint32_t const_offset, const_size;  // compiler constants (bound as c1), within the code blob
+    void *backend;
+} NvnShaderStage;
+
+typedef struct NvnProgram {
+    NvnShaderStage stages[6];
+    uint32_t stage_mask;
+    void *backend;
+} NvnProgram;
+
+typedef struct NvnWindow {
+    uint64_t textures[8];  // guest NVNtexture*
+    int num, active, interval, next;
+    int crop[4];
+    uint64_t last_vsync;  // the display timer's count at the last present (nvnQueuePresentTexture pacing)
+} NvnWindow;
+
+typedef struct NvnSync {
+    volatile int signaled;
+    volatile uint64_t seq;  // GPU submission this fence belongs to (renderer_fence_seq), 0 = none
+    uint64_t ticket;        // the render thread's item that fences it (rqueue.c; 0: none)
+    volatile uint64_t write_seq;  // the last submission before it in which the GPU wrote game memory (0: none)
+    uint64_t gw_mark;             // guarded compute writes recorded before it (exec.c renderer_fence_point)
+    bool gw_ok;                   // ... and handed to the GPU by then (false: the fence waits for them)
+} NvnSync;
+
+// ---- command recording (runtime/nvn/cmdbuf.c: records in host memory, counted against the game's command memory)
+typedef struct NvnCmdBuf {
+    uint64_t mem;    // current command memory chunk (guest address)
+    uint64_t size;   // chunk size
+    uint64_t used;   // bytes of it the records so far count for
+    uint64_t start;  // the list being recorded: its handle (the guest address it began at)
+    uint64_t at;     // the guest address the last record counted at
+    struct Arena *arena;  // where the records go (host memory)
+    uint64_t callback, callback_data;
+    bool recording;
+    uint64_t guest;  // the guest NVNcommandBuffer*
+    uint64_t next_list, list_gen;  // (cmdbuf.c) the next alive list begun in this memory past `used`; when found
+} NvnCmdBuf;
+
+// One recorded command: header, the call's integer and float arguments, then copied data.
+typedef struct {
+    uint32_t op, size;  // size includes the header, multiple of 8
+    uint64_t x[7];      // x1..x7 of the call
+    float f[4];         // s0..s3 of the call
+    uint8_t extra[];
+} CmdRec;
+CmdRec *cmd_list(uint64_t handle);  // a list's first record, from its handle (NULL: none recorded there)
+void nvn_ui_mark(Cpu *c, uint64_t guest_cmdbuf, int on, uint64_t anchored);  // (cmdbuf.c) CMD_UI_MARK into a recording
+                                                                            // command buffer (anchored: a HUD layout's id)
+
+enum {
+    CMD_END = 0, CMD_JUMP, CMD_CALL,
+    CMD_BIND_PROGRAM, CMD_BIND_BLEND, CMD_BIND_CHANNEL_MASK, CMD_BIND_COLOR, CMD_BIND_DEPTH_STENCIL,
+    CMD_BIND_MULTISAMPLE, CMD_BIND_POLYGON, CMD_BIND_VERTEX_ATTRIB, CMD_BIND_VERTEX_STREAM,
+    CMD_BIND_VERTEX_BUFFERS, CMD_BIND_UNIFORM_BUFFERS, CMD_BIND_STORAGE_BUFFERS, CMD_BIND_TEXTURES,
+    CMD_BIND_IMAGES, CMD_SET_TEXTURE_POOL, CMD_SET_SAMPLER_POOL, CMD_SET_RENDER_TARGETS,
+    CMD_SET_VIEWPORTS, CMD_SET_SCISSORS, CMD_SET_DEPTH_RANGES, CMD_SET_BLEND_COLOR, CMD_SET_STENCIL,
+    CMD_SET_PRIMITIVE_RESTART, CMD_SET_ALPHA_REF, CMD_SET_DEPTH_BOUNDS, CMD_SET_POLYGON_OFFSET,
+    CMD_SET_LINE_WIDTH, CMD_SET_POINT_SIZE, CMD_SET_SAMPLE_MASK, CMD_SET_RENDER_ENABLE,
+    CMD_CLEAR_COLOR, CMD_CLEAR_DEPTH_STENCIL, CMD_CLEAR_TEXTURE, CMD_CLEAR_BUFFER,
+    CMD_DRAW_ARRAYS, CMD_DRAW_ELEMENTS, CMD_DRAW_ARRAYS_INDIRECT, CMD_DRAW_ELEMENTS_INDIRECT,
+    CMD_DISPATCH, CMD_DISPATCH_INDIRECT,
+    CMD_COPY_BUFFER_TO_BUFFER, CMD_COPY_BUFFER_TO_TEXTURE, CMD_COPY_TEXTURE_TO_BUFFER,
+    CMD_COPY_TEXTURE_TO_TEXTURE, CMD_DOWNSAMPLE, CMD_UPDATE_UNIFORM_BUFFER, CMD_FENCE_SYNC, CMD_WAIT_SYNC,
+    CMD_BARRIER, CMD_SIGNAL_EVENT, CMD_WAIT_EVENT, CMD_REPORT_COUNTER, CMD_DISCARD_COLOR,
+    CMD_DISCARD_DEPTH_STENCIL, CMD_SET_COPY_STRIDES, CMD_DRAW_TEXTURE, CMD_RESOLVE_DEPTH,
+    CMD_UI_MARK,  // (ours, not NVN's: x0 1 / 0 = the game's layout drawing (nn::ui2d::Layout::Draw) begins / ends - the HUD)
+    CMD_SET_DEPTH_CLAMP,
+    CMD_COUNT
+};
+
+
+
+// renderer backend (runtime/nvn/metal.m)
+void backend_init(void);
+void backend_execute(uint64_t handle);            // run a recorded command list
+void backend_present(NvnTexture *tex);            // show a texture in the window
+void backend_frame_done(NvnTexture *tex, uint64_t present_at);  // (before backend_present) its frame is complete; host ns of the present
+void backend_texture_destroyed(NvnTexture *tex);
+void backend_pool_written(uint64_t addr, uint64_t size);

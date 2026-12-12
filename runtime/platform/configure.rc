@@ -1,0 +1,32 @@
+// Captain Toad Configuration.exe's resources (as windows.rc's: keep the versions equal). ID 1: Explorer and the taskbar use the first icon resource.
+1 ICON "icon.ico"
+
+// The application manifest (runs as the user, Windows 10 / 11): RT_MANIFEST, ID 1
+1 24 "runtime/platform/app.manifest"
+
+// What Explorer's properties and the Task Manager show
+1 VERSIONINFO
+FILEVERSION 1, 0, 0, 0
+PRODUCTVERSION 1, 0, 0, 0
+FILEOS 0x40004
+FILETYPE 0x1
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "CaptainRecomp contributors"
+            VALUE "FileDescription", "Captain Toad Configuration"
+            VALUE "ProductName", "CaptainRecomp"
+            VALUE "InternalName", "CaptainToadConfiguration"
+            VALUE "FileVersion", "1.0.0"
+            VALUE "ProductVersion", "1.0.0"
+            VALUE "OriginalFilename", "Captain Toad Configuration.exe"
+            VALUE "LegalCopyright", "MIT License. Not affiliated with Nintendo."
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

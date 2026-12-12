@@ -1,0 +1,4 @@
+# The game functions that run, per module and game build id (tools/hot_functions.py; addresses only), as sections
+# "# <module> <build id>" followed by addresses. runtime/gamebuild.c compiles a generated file that defines none of these
+# without optimization - only with CTOAD_GAME_COLD_FILES=1. None recorded for Captain Toad 1.4 yet: every file is
+# built optimized.

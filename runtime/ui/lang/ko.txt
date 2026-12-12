@@ -1,0 +1,743 @@
+# Korean (한국어) for the F1 menu and the configuration page - runtime/ui/i18n.mm. One per line: English ||| Korean.
+# Machine-assisted first version: corrections welcome (keep the English exactly as the menu shows it).
+Display ||| 화면
+Graphics ||| 그래픽
+Performance ||| 성능
+Audio ||| 오디오
+Controls ||| 조작
+Updates ||| 업데이트
+Quit ||| 종료
+On ||| 켜기
+Off ||| 끄기
+Auto ||| 자동
+None ||| 없음
+Game ||| 게임
+English ||| English
+Monitor ||| 모니터
+Moves the game to the selected display. Works in windowed, borderless and exclusive fullscreen. Current display leaves window placement to you. Display numbers follow the connected display list; select again if that list changes. An unavailable display falls back to the primary display. ||| 게임을 선택한 디스플레이로 옮깁니다. 창 모드, 테두리 없는 창, 전용 전체 화면에서 모두 작동합니다. '현재 디스플레이'는 창 위치를 직접 정하게 둡니다. 디스플레이 번호는 연결된 디스플레이 목록을 따르므로, 목록이 바뀌면 다시 선택하세요. 사용할 수 없는 디스플레이는 기본 디스플레이로 대체됩니다.
+Current display ||| 현재 디스플레이
+Display mode ||| 화면 모드
+Borderless uses the desktop's resolution. Exclusive fullscreen requests a monitor display mode. F11 and Alt+Enter toggle between the window and your last fullscreen mode. ||| 테두리 없는 창은 바탕화면 해상도를 사용합니다. 전용 전체 화면은 모니터의 디스플레이 모드를 요청합니다. F11과 Alt+Enter로 창 모드와 마지막 전체 화면 모드를 전환합니다.
+Windowed ||| 창 모드
+Borderless ||| 테두리 없는 창
+Exclusive fullscreen ||| 전용 전체 화면
+Display resolution ||| 화면 해상도
+The window's size, or in exclusive fullscreen the monitor's mode - the sizes your monitor offers. Desktop: the current window size, or the desktop's resolution in exclusive fullscreen. Borderless always uses the desktop resolution. ||| 창의 크기, 또는 전용 전체 화면에서는 모니터의 모드 - 모니터가 제공하는 크기들입니다. 바탕화면: 현재 창 크기, 또는 전용 전체 화면에서는 바탕화면 해상도. 테두리 없는 창은 항상 바탕화면 해상도를 사용합니다.
+Desktop ||| 바탕화면
+Refresh rate ||| 주사율
+VSync ||| 수직 동기화
+Adaptive ||| 적응형
+Aspect ratio ||| 화면 비율
+Dynamic resolution ||| 동적 해상도
+Resolution ||| 해상도
+Internal resolution ||| 내부 해상도
+Match display ||| 디스플레이에 맞춤
+Dynamic ||| 동적
+Spatial upscaler ||| 공간 업스케일러
+Bilinear ||| 쌍선형
+Anti-aliasing ||| 안티앨리어싱
+DLSS mode ||| DLSS 모드
+Quality ||| 품질
+Balanced ||| 균형
+DLSS preset ||| DLSS 프리셋
+DLSS sharpness (RCAS) ||| DLSS 선명도 (RCAS)
+FSR sharpness ||| FSR 선명도
+XeSS sharpness (RCAS) ||| XeSS 선명도 (RCAS)
+CAS sharpening ||| CAS 선명화
+CAS sharpness ||| CAS 선명도
+Sharpness ||| 선명도
+Image ||| 이미지
+Anisotropic filtering ||| 이방성 필터링
+Frame rate ||| 프레임 레이트
+Show FPS ||| FPS 표시
+Shows the frame rate in the top right corner. ||| 오른쪽 위 모서리에 프레임 레이트를 표시합니다.
+Performance overlay ||| 성능 오버레이
+Shows the frame rate and frame times with a graph, GPU / CPU / memory use, temperatures and power where your PC reports them, and the upscaler and resolution. Hidden while this menu is open. Choose its parts below. ||| 프레임 레이트와 프레임 시간 그래프, GPU / CPU / 메모리 사용량, PC가 알려 주는 경우 온도와 전력, 업스케일러와 해상도를 표시합니다. 이 메뉴가 열려 있는 동안에는 숨겨집니다. 아래에서 표시할 항목을 고르세요.
+Overlay position ||| 오버레이 위치
+The corner of the picture the performance overlay sits in. ||| 성능 오버레이가 놓일 화면 모서리입니다.
+Top right ||| 오른쪽 위
+Top left ||| 왼쪽 위
+Bottom right ||| 오른쪽 아래
+Bottom left ||| 왼쪽 아래
+Overlay size ||| 오버레이 크기
+The size of the performance overlay's text. ||| 성능 오버레이 글자의 크기입니다.
+Small ||| 작게
+Medium ||| 보통
+Large ||| 크게
+Overlay background ||| 오버레이 배경
+How solid the overlay's background is. 0% shows only the text. ||| 오버레이 배경의 불투명도입니다. 0%이면 글자만 표시됩니다.
+Show GPU ||| GPU 표시
+GPU use, temperature, power draw, video memory and clock speed. Temperature, power and clock need an NVIDIA card, or Linux with an AMD or Intel one. ||| GPU 사용률, 온도, 소비 전력, 비디오 메모리, 클럭 속도입니다. 온도, 전력, 클럭은 NVIDIA 그래픽 카드, 또는 AMD나 Intel 그래픽을 쓰는 Linux가 필요합니다.
+Show CPU ||| CPU 표시
+CPU use, the game's own share of it, and on Linux the CPU's temperature. ||| CPU 사용률, 그중 게임이 차지하는 부분, Linux에서는 CPU 온도입니다.
+Show memory ||| 메모리 표시
+The PC's memory in use, and the game's own. ||| PC가 사용 중인 메모리와 게임 자체의 사용량입니다.
+Show frame time graph ||| 프레임 시간 그래프 표시
+A line of the last frames' times: flat when the game runs evenly, a spike at each hitch. ||| 최근 프레임 시간을 선으로 표시합니다: 게임이 고르게 돌면 평평하고, 끊김이 있을 때마다 튀어 오릅니다.
+Show hardware names ||| 하드웨어 이름 표시
+The names of the graphics card and the processor. ||| 그래픽 카드와 프로세서의 이름입니다.
+Show upscaler and resolution ||| 업스케일러와 해상도 표시
+The upscaler and anti-aliasing in use, and the game's internal resolution next to its size on screen. ||| 사용 중인 업스케일러와 안티앨리어싱, 그리고 화면 크기 옆에 게임의 내부 해상도를 표시합니다.
+Shaders ||| 셰이더
+Memory use ||| 메모리 사용
+Normal ||| 보통
+Low ||| 낮음
+Long ||| 길게
+Preload area shaders ||| 지역 셰이더 미리 불러오기
+Builds the shaders of everything an area loads right away, to reduce stalls and objects popping in. Uses a lot of memory (the graphics driver keeps them), so it stops at a quarter of your RAM or 8 GB. Shaders the game has drawn before are built ahead either way. Applies to areas loaded from now on. ||| 지역이 불러오는 모든 것의 셰이더를 즉시 만들어 멈춤과 물체가 갑자기 나타나는 현상을 줄입니다. 메모리를 많이 사용하므로 (그래픽 드라이버가 보관) RAM의 4분의 1 또는 8 GB에서 멈춥니다. 게임이 전에 그린 셰이더는 어느 경우든 미리 만들어집니다. 지금부터 불러오는 지역에 적용됩니다.
+Asynchronous shader building ||| 비동기 셰이더 생성
+On: when something is drawn before its shader is ready, the game keeps running and the object appears a moment later (or the picture is held for a frame) - no stutter. Off: nothing is ever missing, but the game pauses while the shader builds (a short hitch). ||| 켜기: 셰이더가 준비되기 전에 무언가를 그리면 게임은 계속 진행되고 물체는 잠시 후에 나타납니다 (또는 화면이 한 프레임 유지됨) - 끊김 없음. 끄기: 빠지는 것은 없지만 셰이더를 만드는 동안 게임이 잠시 멈춥니다 (짧은 끊김).
+Warm-up at start ||| 시작 시 준비
+Compile shaders ||| 셰이더 컴파일
+Compiles the game's shader archives and pipeline states recorded during play at the next start. A progress window shows both passes. Use after a driver update or after visiting new areas. ||| 다음 시작 시 게임의 셰이더 아카이브와 플레이 중 기록된 파이프라인 상태를 컴파일합니다. 진행 상황이 표시됩니다. 드라이버를 업데이트했거나 새로운 지역을 방문한 뒤에 사용하세요.
+Sound ||| 사운드
+Volume ||| 볼륨
+The game's volume. 100% is the game's own level; above it, louder. ||| 게임의 볼륨입니다. 100%가 게임 자체의 음량이며, 그보다 높으면 더 커집니다.
+Reverb ||| 잔향
+The game's echo effect in caves and big rooms. ||| 동굴이나 큰 방에서 나는 게임의 메아리 효과입니다.
+Mute in background ||| 백그라운드에서 음소거
+No sound while the game's window isn't in front (another window is active). The sound comes back as soon as you switch back. ||| 게임 창이 앞에 있지 않을 때 (다른 창이 활성화됨) 소리를 끕니다. 다시 돌아오면 바로 소리가 납니다.
+System language ||| 시스템 언어
+Language ||| 언어
+Menu language ||| 메뉴 언어
+Controller ||| 컨트롤러
+Motion controls ||| 모션 조작
+Shake button ||| 흔들기 버튼
+Shake key ||| 흔들기 키
+Left stick press ||| 왼쪽 스틱 누르기
+Right stick press ||| 오른쪽 스틱 누르기
+Right paddle 1 ||| 오른쪽 패들 1
+Left paddle 1 ||| 왼쪽 패들 1
+Right paddle 2 ||| 오른쪽 패들 2
+Left paddle 2 ||| 왼쪽 패들 2
+Touchpad ||| 터치패드
+Vibration ||| 진동
+Stick horizontal speed ||| 스틱 가로 속도
+Stick vertical speed ||| 스틱 세로 속도
+Invert stick horizontal ||| 스틱 가로 반전
+Invert stick vertical ||| 스틱 세로 반전
+Mouse ||| 마우스
+Mouse horizontal speed ||| 마우스 가로 속도
+Mouse vertical speed ||| 마우스 세로 속도
+Camera ||| 카메라
+Invert camera left / right ||| 카메라 좌우 반전
+Invert camera up / down ||| 카메라 상하 반전
+Invert first person up / down ||| 1인칭 상하 반전
+Moving the right stick left turns the camera right instead. ||| 오른쪽 스틱을 왼쪽으로 움직이면 카메라가 오른쪽으로 돕니다.
+Moving the right stick up turns the camera down instead. ||| 오른쪽 스틱을 위로 움직이면 카메라가 아래로 돕니다.
+The same for up and down while you look through Toad's eyes. ||| 키노피오의 눈으로 볼 때의 상하에도 똑같이 적용합니다.
+Two players ||| 2인 플레이
+Player 2 plays with ||| 플레이어 2의 조작
+Controller not connected ||| 연결되지 않은 컨트롤러
+What the second player uses in the game's two-player modes; player 1 has the rest. Auto: a second controller, or with only one controller, what player 1 isn't using - the controller or the keyboard and mouse. A controller chosen here is player 2's even if it is the only one: player 1 plays with the keyboard and mouse then. Alone, everything is player 1's. ||| 게임의 2인 모드에서 두 번째 플레이어가 쓰는 장치입니다. 나머지는 플레이어 1이 씁니다. 자동: 두 번째 컨트롤러, 컨트롤러가 하나뿐이면 플레이어 1이 쓰지 않는 쪽(컨트롤러 또는 키보드와 마우스)입니다. 여기서 고른 컨트롤러는 하나뿐이어도 플레이어 2의 것이며, 그때 플레이어 1은 키보드와 마우스로 플레이합니다. 혼자 할 때는 모두 플레이어 1의 것입니다.
+Invert mouse left / right ||| 마우스 좌우 반전
+Invert mouse up / down ||| 마우스 상하 반전
+Moving the mouse up turns the camera down instead. ||| 마우스를 위로 움직이면 카메라가 대신 아래로 향합니다.
+Button prompts ||| 버튼 표시
+Keyboard ||| 키보드
+Skip the start-up controller screen ||| 시작 시 컨트롤러 화면 건너뛰기
+Menu ||| 메뉴
+Folder ||| 폴더
+This version ||| 현재 버전
+Check for updates ||| 업데이트 확인
+Looks for a newer release on the project's GitHub page. ||| 프로젝트의 GitHub 페이지에서 새 릴리스를 찾습니다.
+Check now ||| 지금 확인
+Project page ||| 프로젝트 페이지
+Opens the project's GitHub page in your browser. ||| 브라우저에서 프로젝트의 GitHub 페이지를 엽니다.
+Check at start ||| 시작 시 확인
+Looks for a new release each time the game starts (in the background; only GitHub is contacted, and nothing about you or your game is sent). ||| 게임을 시작할 때마다 새 릴리스를 찾습니다 (백그라운드에서, GitHub에만 연결하며 사용자나 게임에 관한 정보는 전송하지 않습니다).
+Quit to Desktop ||| 바탕화면으로 나가기
+Diagnostics ||| 진단
+Copy crash report ||| 오류 보고서 복사
+Create file ||| 파일 만들기
+Play ||| 플레이
+Exit ||| 종료
+Show this screen at every start ||| 시작할 때마다 이 화면 표시
+Compile the shaders now? ||| 지금 셰이더를 컴파일할까요?
+Compiling the shaders ||| 셰이더 컴파일 중
+Compile now ||| 지금 컴파일
+Later ||| 나중에
+Stop and play ||| 중지하고 플레이
+What is compiled so far is kept; the rest is made while you play. ||| 지금까지 컴파일된 것은 유지되며, 나머지는 플레이하는 동안 만들어집니다.
+The game's shaders are turned into ones your GPU runs, once, before playing. Without it they are made the first time each one is needed, which shows as short stutters for a while. It takes a few minutes and is only needed again after an update that changes them, or when you ask for it in the menu. ||| 플레이하기 전에 한 번, 게임의 셰이더를 GPU가 실행하는 형태로 바꿉니다. 이것을 하지 않으면 각 셰이더가 처음 필요할 때 만들어져 한동안 짧은 끊김이 나타납니다. 몇 분 걸리며, 셰이더를 바꾸는 업데이트 후나 메뉴에서 요청할 때만 다시 필요합니다.
+Step 1 of 3: translating the game's shaders ||| 1/3단계: 게임의 셰이더 변환 중
+Step 2 of 3: compiling them for your GPU ||| 2/3단계: GPU용으로 컴파일 중
+Step 3 of 3: compiling the recorded pipelines ||| 3/3단계: 기록된 파이프라인 컴파일 중
+finding the game's shaders... ||| 게임의 셰이더를 찾는 중...
+Vibration strength ||| 진동 세기
+Upscaling ||| 업스케일링
+Upscale method ||| 업스케일 방식
+Auto ||| 자동
+Invert gyro X ||| 자이로 X축 반전
+Invert gyro Y ||| 자이로 Y축 반전
+Gyro calibration ||| 자이로 보정
+No controller with a gyro is connected. ||| 자이로가 있는 컨트롤러가 연결되어 있지 않습니다.
+Calibrating: keep the controller still... ||| 보정 중: 컨트롤러를 움직이지 마세요...
+Done: the offset is saved and used from now on. ||| 완료: 보정값이 저장되어 앞으로 사용됩니다.
+Lay the controller flat and still, then press it: its gyro's offset at rest is measured (2 seconds) and saved. Use it if the game sees motion while the controller lies still. ||| 컨트롤러를 평평한 곳에 가만히 놓고 누르세요: 정지 상태의 자이로 오차를 측정(2초)하여 저장합니다. 컨트롤러를 가만히 두어도 게임이 움직임을 감지할 때 사용하세요.
+Audio output ||| 오디오 출력
+Stereo ||| 스테레오
+5.1 surround ||| 5.1 서라운드
+Narrow picture view ||| 좁은 화면 시야
+What a picture narrower than 16:9 (16:10, 4:3) shows: cut sides, or the full width and more above and below. ||| 16:9보다 좁은 화면(16:10, 4:3)에 보이는 범위입니다: 양옆이 잘리거나, 전체 너비와 위아래가 더 보입니다.
+Full width shows the whole picture; Cropped sides (the default) keeps the 16:9 view's height. ||| 전체 너비는 화면 전체를 보여 줍니다. 양옆 잘림(기본값)은 16:9 시야의 높이를 유지합니다.
+HUD position (wide) ||| HUD 위치 (와이드)
+# 0.3.2 / 1.0 additions (#63)
+Rendering at %.0f x %.0f. ||| %.0f x %.0f로 렌더링 중입니다.
+ Dynamic: %.0f%% of the display right now. |||  다이내믹: 지금 화면의 %.0f%%.
+Your screen's resolution lets the temporal upscaler choose its usual input size. A fixed resolution overrides that size. At or above the display resolution, upscaling is bypassed. Native AA/DLAA applies at equal sizes. ||| 화면 해상도에서는 시간적 업스케일러가 평소 입력 크기를 고릅니다. 고정 해상도는 그 크기를 대신합니다. 화면 해상도 이상에서는 업스케일링을 건너뜁니다. 같은 크기에서는 Native AA/DLAA가 적용됩니다.
+Smooths jagged edges of the game image before it is scaled to the window. SMAA: finds the edges and blends only along them, so textures stay sharp (the better look). FXAA: one quick pass that softens every high-contrast edge - the lightest on the GPU, a little softer. Most useful at a lower internal resolution. (MSAA isn't offered: the game lights its scene in several full-screen passes after the geometry, where MSAA has nothing to work on - a higher internal resolution, 2x and up, is the supersampling that works.) ||| 게임 화면을 창 크기에 맞추기 전에 계단 현상을 부드럽게 합니다. SMAA: 가장자리를 찾아 그 부분만 섞어 텍스처는 선명하게 유지합니다(더 좋은 화질). FXAA: 대비가 큰 모든 가장자리를 한 번에 부드럽게 하는 빠른 방식으로, GPU 부담이 가장 적고 약간 더 부드럽습니다. 내부 해상도가 낮을 때 가장 유용합니다. (MSAA는 제공하지 않습니다: 게임이 지오메트리 다음에 여러 전체 화면 패스로 장면에 조명을 입히기 때문에 MSAA가 작동할 부분이 없습니다 - 2x 이상의 높은 내부 해상도가 효과가 있는 슈퍼샘플링입니다.)
+Not available on this PC (greyed out): ||| 이 PC에서 사용할 수 없음(회색 표시):
+Low latency (NVIDIA Reflex) ||| 저지연 (NVIDIA Reflex)
+Texture detail ||| 텍스처 디테일
+Switch ||| Switch
+High ||| 높음
+Ultra ||| 울트라
+High (2x) ||| 높음 (2x)
+Ultra (4x) ||| 울트라 (4x)
+Shadow quality ||| 그림자 품질
+Draw distance ||| 표시 거리
+Draws the game's shadow maps at 2x or 4x their size: sharper, steadier shadow edges without the stair steps. Costs some GPU time and video memory (Ultra: about 300 MB more). Switch: as on the Switch. Applies from the next area loaded. ||| 게임의 그림자 맵을 2배 또는 4배 크기로 그립니다: 계단 현상 없이 더 선명하고 안정적인 그림자 가장자리. GPU 시간과 비디오 메모리를 조금 더 씁니다(울트라: 약 300 MB 추가). Switch: Switch와 같음. 다음에 불러오는 지역부터 적용됩니다.
+Early frame hand-off ||| 빠른 프레임 전달
+Multithreaded rendering ||| 멀티스레드 렌더링
+Only set up shaders seen before ||| 이전에 본 셰이더만 미리 준비
+On: when an area loads, only the shaders the game has drawn before (in any session) are prepared ahead; the rest wait until they are first drawn. Frees CPU time after a level loads, but a new area can stutter a little the first time things appear. Off (default): everything an area loads is prepared ahead. Applies to areas loaded from now on. ||| 켜기: 지역을 불러올 때 게임이 전에(어느 세션에서든) 그린 셰이더만 미리 준비하고, 나머지는 처음 그려질 때까지 기다립니다. 스테이지를 불러온 뒤 CPU 여유가 생기지만, 새 지역에서는 처음 무언가 나타날 때 약간 끊길 수 있습니다. 끄기(기본값): 지역이 불러오는 모든 것을 미리 준비합니다. 지금부터 불러오는 지역에 적용됩니다.
+Controller: %s  (%s button names) ||| 컨트롤러: %s  (%s 버튼 이름)
+connected ||| 연결됨
+No controller connected  (%s button names shown) ||| 연결된 컨트롤러 없음  (%s 버튼 이름 표시)
+Not assigned ||| 지정 안 함
+Select a binding, then press the new button, key, mouse button or wheel. Esc (or 5 seconds) cancels. A button that's already in use swaps with the old one. ||| 바꿀 항목을 고른 다음 새 버튼, 키, 마우스 버튼 또는 휠을 누르세요. Esc(또는 5초)로 취소합니다. 이미 쓰는 버튼은 기존 것과 서로 바뀝니다.
+Controller bindings reset to the defaults. ||| 컨트롤러 설정을 기본값으로 되돌렸습니다.
+Keyboard bindings reset to the defaults. ||| 키보드 설정을 기본값으로 되돌렸습니다.
+%s is now %s. ||| %s: 이제 %s입니다.
+%s is now %s; %s moved to %s (swapped). ||| %s: 이제 %s입니다. %s은(는) %s(으)로 옮겨졌습니다(서로 바꿈).
+Cancelled: %s unchanged. ||| 취소됨: %s은(는) 그대로입니다.
+Nothing pressed: %s unchanged. ||| 아무것도 누르지 않음: %s은(는) 그대로입니다.
+%s available ||| %s 사용 가능
+Downloading %.0f%% ||| 다운로드 중 %.0f%%
+%s installed ||| %s 설치됨
+Downloads %s from GitHub and puts it over this install's program files. Your game files, saves and settings stay. After the restart the game code is rebuilt for the new version if it needs to be (a few minutes, once). ||| GitHub에서 %s을(를) 내려받아 이 설치의 프로그램 파일 위에 덮어씁니다. 게임 파일, 세이브, 설정은 그대로 남습니다. 다시 시작하면 필요한 경우 새 버전에 맞게 게임 코드를 다시 빌드합니다(한 번, 몇 분).
+Download and install ||| 다운로드 및 설치
+What's new ||| 새로운 점
+Opens the release's page on GitHub in your browser. ||| 브라우저에서 GitHub의 릴리스 페이지를 엽니다.
+Restart now ||| 지금 다시 시작
+Starts the new version. Progress since your last save is lost. ||| 새 버전을 시작합니다. 마지막 저장 이후의 진행은 사라집니다.
+Up to date ||| 최신 버전
+Checking... ||| 확인 중...
+Didn't work ||| 실패
+Not set up ||| 설정 안 됨
+On: classic vsync - each frame waits for the screen's next refresh, no tearing (a late frame waits a whole refresh; with G-Sync / FreeSync the screen follows the game instead). Fast (Mailbox): no tearing and no waiting - the screen shows the newest finished frame at each refresh. Adaptive (Relaxed): as On, but a late frame goes out at once (tearing only then). Off (the default): frames go out the moment they're done - the lowest input delay, with tearing. Where the GPU or driver lacks one, the closest it has is used. ||| 켜기: 기본 수직 동기화 - 각 프레임이 화면의 다음 새로 고침을 기다리며 찢어짐이 없습니다(늦은 프레임은 새로 고침 한 번을 통째로 기다림, G-Sync / FreeSync에서는 화면이 게임을 따라감). 빠름(Mailbox): 찢어짐도 대기도 없음 - 화면이 새로 고침마다 가장 최근에 완성된 프레임을 보여줍니다. 적응형(Relaxed): 켜기와 같지만 늦은 프레임은 즉시 나갑니다(그때만 찢어짐). 끄기(기본값): 프레임이 완성되는 즉시 나갑니다 - 입력 지연이 가장 적고 찢어짐이 있습니다. GPU나 드라이버가 지원하지 않으면 가장 가까운 방식이 사용됩니다.
+Fast (Mailbox) ||| 빠름 (Mailbox)
+Adaptive (Relaxed) ||| 적응형 (Relaxed)
+Smooth color gradients ||| 부드러운 색상 그라데이션
+Fixes color banding: in night skies, fog, water and dark rooms the game's colors change in visible steps (bands or rings) instead of a smooth fade - on the Switch too. On: the game's picture is kept in more precise colors until it reaches the screen, with a fine, invisible grain there that hides the steps. Costs almost nothing. Off: the picture exactly as on the Switch. ||| 색상 띠(밴딩) 현상을 고칩니다: 밤하늘, 안개, 물, 어두운 방에서 게임의 색이 부드럽게 변하지 않고 눈에 보이는 계단(띠나 고리)으로 바뀝니다 - Switch에서도 마찬가지입니다. 켜기: 게임 화면이 화면에 도달할 때까지 더 정밀한 색으로 유지되고, 그곳에서 계단을 감추는 미세하고 보이지 않는 입자가 더해집니다. 부하는 거의 없습니다. 끄기: Switch와 똑같은 화면.
+Experimental ||| 실험적
+Optimizations ||| 최적화
+Shaders - advanced ||| 셰이더 - 고급
+Preload area shaders (more RAM) ||| 지역 셰이더 미리 불러오기 (RAM 더 사용)
+NVIDIA graphics cards only: not available with this one. ||| NVIDIA 그래픽 카드 전용: 이 카드에서는 사용할 수 없습니다.
+\n\nApplies when the game starts again. ||| \n\n게임을 다시 시작하면 적용됩니다.
+Less delay between your input and the picture: the game starts each frame as late as it can instead of queuing frames ahead. Boost also keeps the GPU clocks up. Always on with DLSS frame generation. Applies the next time the game starts. ||| 입력과 화면 사이의 지연이 줄어듭니다: 게임이 프레임을 미리 쌓아 두지 않고 각 프레임을 가능한 한 늦게 시작합니다. Boost는 GPU 클럭도 높게 유지합니다. DLSS 프레임 생성에서는 항상 켜집니다. 다음에 게임을 시작할 때 적용됩니다.
+Bindings apply to the game only. Menus keep a fixed layout (A / Cross or Enter selects, B / Circle or Esc goes back), and the in-game menu always opens with F1 or Esc, or the controller's Create + Options (View + Menu, - and +) pressed together - so this page can't be locked out. The game's button icons follow the controller bindings. ||| 바인딩은 게임에만 적용됩니다. 메뉴는 고정된 배치를 유지하며(A / Cross 또는 Enter로 선택, B / Circle 또는 Esc로 뒤로), 게임 내 메뉴는 항상 F1이나 Esc, 컨트롤러의 Create + Options(View + Menu, - 와 +) 동시 누르기로 열립니다 - 그래서 이 페이지에 갇힐 일이 없습니다. 게임의 버튼 아이콘은 컨트롤러 바인딩을 따릅니다.
+The game starts its next frame as soon as this one is handed to the graphics card, instead of waiting for the card to finish it - the game and the drawing run side by side. Busy places: about 10-15% more FPS on a PC (132 -> 148 at 240 FPS). On by default. If you see flickering or broken objects, turn it off. ||| 그래픽 카드가 프레임을 끝낼 때까지 기다리지 않고, 프레임을 그래픽 카드에 넘기는 즉시 게임이 다음 프레임을 시작합니다 - 게임과 그리기가 나란히 진행됩니다. 복잡한 장소: PC에서 약 10-15% 더 높은 FPS(240 FPS에서 132 -> 148). 기본값은 켜기입니다. 깜빡임이나 깨진 물체가 보이면 끄세요.
+Discord ||| Discord
+Discord activity ||| Discord 활동
+Shows CaptainRecomp and the time played on your Discord profile, while the Discord app is open on this computer. Off: nothing is shown. Changes at once. ||| 이 컴퓨터에서 Discord 앱이 열려 있는 동안 Discord 프로필에 CaptainRecomp와 플레이 시간을 표시합니다. 끄기: 아무것도 표시하지 않습니다. 즉시 바뀝니다.
+Which screen the game shows on. ||| 게임이 표시되는 화면입니다.
+Your main screen. ||| 주 화면.
+A window, borderless full screen, or exclusive full screen. ||| 창 모드, 테두리 없는 전체 화면 또는 전용 전체 화면입니다.
+Borderless (the default). ||| 테두리 없음(기본값).
+The size of the window, or of the screen mode in exclusive full screen. ||| 창의 크기, 또는 전용 전체 화면에서 화면 모드의 크기입니다.
+Desktop (the default). ||| 데스크톱(기본값).
+How many times a second the screen updates (exclusive full screen only). ||| 화면이 1초에 몇 번 갱신되는지입니다(전용 전체 화면에서만).
+Lines the frames up with the screen's refreshes, so the picture never tears (splits in two). ||| 프레임을 화면 갱신에 맞춰 화면이 찢어지지(둘로 갈라지지) 않게 합니다.
+Off for the lowest input delay (the default). Fast if you see tearing. On with a G-Sync / FreeSync screen. ||| 입력 지연이 가장 적은 끄기(기본값). 찢어짐이 보이면 빠름. G-Sync / FreeSync 화면에서는 켜기.
+The picture's shape. 16:9 is the Switch's. ||| 화면의 비율입니다. 16:9가 Switch의 비율입니다.
+16:9 for the Switch's picture; Fill on wide screens. ||| Switch 화면은 16:9, 넓은 화면에서는 채우기.
+Where the coin counters and other HUD go on a picture wider than 16:9. ||| 화면이 16:9보다 넓을 때 코인 카운터 같은 HUD가 놓이는 위치입니다.
+Edges when Aspect ratio is Fill on a wide screen; otherwise it changes nothing. ||| 넓은 화면에서 화면 비율이 채우기일 때는 가장자리. 그 외에는 아무것도 바뀌지 않습니다.
+Whether the game thinks the Switch is docked to a TV or held in the hands. ||| 게임이 Switch를 TV에 연결된 상태로 볼지, 손에 든 상태로 볼지입니다.
+Docked for the best picture (the default). Handheld for longer battery life on a handheld PC. ||| 가장 좋은 화질은 독 모드(기본값). 휴대용 PC에서 배터리를 오래 쓰려면 휴대 모드.
+Lets the game lower its resolution when a scene is busy, as the Switch does. ||| Switch처럼 장면이 복잡할 때 게임이 해상도를 낮추게 합니다.
+Off (the default): always sharp. ||| 끄기(기본값): 항상 선명합니다.
+How many pixels the game draws: more is sharper but more work for the graphics card. ||| 게임이 그리는 픽셀 수입니다: 많을수록 선명하지만 그래픽 카드의 부담이 커집니다.
+100% (the default): your screen's resolution. 75% on a slow graphics card. ||| 100%(기본값): 화면 해상도. 느린 그래픽 카드에서는 75%.
+How a lower resolution is stretched to the window. ||| 낮은 해상도를 창 크기로 늘리는 방법입니다.
+MetalFX. ||| MetalFX.
+Smooths jagged edges. ||| 계단 현상을 부드럽게 합니다.
+Off (the default). FXAA or SMAA for smoother edges. ||| 끄기(기본값). 더 부드러운 가장자리를 원하면 FXAA 또는 SMAA.
+Draws fewer pixels and rebuilds a sharp picture from them, for more FPS. ||| 픽셀을 적게 그리고 그것으로 선명한 화면을 다시 만들어 FPS를 높입니다.
+Off on a fast PC (the default). When you need more FPS: AMD FSR 1 for a sharper picture, Mitchell-Netravali for a softer one. ||| 빠른 PC에서는 끄기(기본값). FPS가 더 필요하면: 더 선명한 화면은 AMD FSR 1, 더 부드러운 화면은 Mitchell-Netravali.
+Adds a made-up frame between each two real ones, for smoother motion. ||| 진짜 프레임 두 개 사이마다 만들어 낸 프레임을 넣어 움직임을 더 부드럽게 합니다.
+Off (the default). Only with a 120 Hz or faster screen, at 60 FPS. ||| 끄기(기본값). 120 Hz 이상 화면에서 60 FPS일 때만.
+Shortens the delay between pressing a button and seeing it (NVIDIA cards). ||| 버튼을 누르고 화면에 보이기까지의 지연을 줄입니다(NVIDIA 카드).
+Off (the default). On if you want the lowest input delay. ||| 끄기(기본값). 입력 지연을 최소로 하려면 켜기.
+How much lower the game renders before the picture is rebuilt. ||| 화면을 다시 만들기 전에 게임이 얼마나 낮은 해상도로 렌더링할지입니다.
+Quality. ||| 품질.
+Quality, or DLAA on a fast card. ||| 품질, 또는 빠른 카드에서는 DLAA.
+Which DLSS model rebuilds the picture. ||| 화면을 다시 만드는 DLSS 모델입니다.
+Default. ||| 기본.
+How much the rebuilt picture is sharpened. ||| 다시 만든 화면을 얼마나 선명하게 할지입니다.
+20% (the default). ||| 20%(기본값).
+How much FSR 1 sharpens the picture. ||| FSR 1이 화면을 얼마나 선명하게 할지입니다.
+90% (the default). ||| 90%(기본값).
+An extra sharpening pass after the upscaler. ||| 업스케일러 뒤에 추가로 선명하게 하는 단계입니다.
+Off (the default). ||| 끄기(기본값).
+How strong that extra sharpening is. ||| 그 추가 선명화의 세기입니다.
+Keeps ground and walls sharp when seen at a shallow angle in the distance. ||| 멀리 비스듬히 보이는 바닥과 벽을 선명하게 유지합니다.
+Game (the default, as on the Switch). 16x for sharper ground at almost no cost. ||| 게임(기본값, Switch와 같음). 거의 부담 없이 바닥을 더 선명하게 하려면 16x.
+Sharper surface textures in the distance. ||| 멀리 있는 표면 텍스처를 더 선명하게 합니다.
+Switch (the default, as on the Switch). ||| Switch(기본값, Switch와 같음).
+Sharper, steadier shadow edges. ||| 그림자 가장자리를 더 선명하고 안정적으로 합니다.
+Switch (the default). High or Ultra on a fast graphics card. ||| Switch(기본값). 빠른 그래픽 카드에서는 높음 또는 최고.
+Removes the visible color bands in skies, fog and dark areas. ||| 하늘, 안개, 어두운 곳에 보이는 색 띠를 없앱니다.
+On (the default). ||| 켜기(기본값).
+Lets the game start its next frame while the graphics card finishes the last one, for more FPS. ||| 그래픽 카드가 이전 프레임을 마치는 동안 게임이 다음 프레임을 시작해 FPS를 높입니다.
+On (the default). Off if objects flicker. ||| 켜기(기본값). 물체가 깜빡이면 끄기.
+Uses one more CPU core to feed the graphics card, for more FPS. ||| CPU 코어를 하나 더 써서 그래픽 카드에 일을 넘겨 FPS를 높입니다.
+Off (the default). On with an NVIDIA card for more FPS in busy places. ||| 끄기(기본값). NVIDIA 카드에서 복잡한 장소의 FPS를 높이려면 켜기.
+How many frames a second the game draws. The Switch draws 60. ||| 게임이 1초에 그리는 프레임 수입니다. Switch는 60입니다.
+60 FPS (the default, as on the Switch). Your screen's rate if your PC holds it steadily. Above 60, the busiest places (New Donk City seen from high up) can drop frames on any PC. ||| 60 FPS(기본값, Switch와 같음). PC가 안정적으로 유지하면 화면의 주사율. 60을 넘으면 가장 복잡한 곳(높은 곳에서 본 뉴 동크 시티)에서는 어떤 PC에서도 프레임이 떨어질 수 있습니다.
+A small frame rate counter in the corner. ||| 구석에 작은 프레임 레이트 표시를 띄웁니다.
+Frame rate, frame times, and how busy the graphics card, CPU and memory are. ||| 프레임 레이트, 프레임 시간, 그리고 그래픽 카드·CPU·메모리 사용량입니다.
+Off (the default). On to find out why a scene is slow. ||| 끄기(기본값). 장면이 느린 이유를 찾을 때 켜기.
+Where the performance overlay sits. ||| 성능 오버레이의 위치입니다.
+As you like. ||| 원하는 대로.
+How big the performance overlay's text is. ||| 성능 오버레이 글자의 크기입니다.
+How solid the performance overlay's background is. ||| 성능 오버레이 배경의 불투명도입니다.
+A part of the performance overlay. ||| 성능 오버레이의 한 부분입니다.
+Shows the game and the time played on your Discord profile while Discord is open. ||| Discord가 열려 있는 동안 게임과 플레이 시간을 Discord 프로필에 표시합니다.
+Off (the default). On if you want your Discord friends to see what you're playing. ||| 끄기(기본값). Discord 친구들에게 플레이 중인 게임을 보여 주고 싶다면 켜기.
+Prepares all of the game's shaders again at the next start (a few minutes). ||| 다음 시작 때 게임의 모든 셰이더를 다시 준비합니다(몇 분).
+Only after a graphics driver update, or if stutter comes back. ||| 그래픽 드라이버를 업데이트했거나 끊김이 다시 생길 때만.
+Keeps the game running while a new effect's shader is being prepared, instead of pausing. ||| 새 효과의 셰이더를 준비하는 동안 멈추지 않고 게임을 계속 진행합니다.
+On (the default): no stutter. ||| 켜기(기본값): 끊김이 없습니다.
+How much memory is used to prepare shaders ahead of time. ||| 셰이더를 미리 준비하는 데 쓰는 메모리 양입니다.
+How long the game prepares the effects it has seen before, before you play. ||| 플레이 전에 게임이 이전에 본 효과를 준비하는 시간입니다.
+When an area loads, prepares only shaders the game has drawn before. ||| 지역을 불러올 때 게임이 이전에 그린 셰이더만 준비합니다.
+Off (the default). On with a slow CPU if the frame rate dips after loading. ||| 끄기(기본값). CPU가 느리고 로딩 후 프레임이 떨어지면 켜기.
+Prepares all of an area's shaders as soon as it loads. ||| 지역을 불러오자마자 그 지역의 모든 셰이더를 준비합니다.
+Off (the default): it uses a lot of memory. ||| 끄기(기본값): 메모리를 많이 씁니다.
+The game's volume. ||| 게임의 음량입니다.
+100% (the default). ||| 100%(기본값).
+Stereo or 5.1 surround sound. ||| 스테레오 또는 5.1 서라운드 사운드입니다.
+The echo in caves and big rooms, as on the Switch. ||| Switch처럼 동굴과 큰 방에서 울리는 메아리입니다.
+No sound while another window is in front. ||| 다른 창이 앞에 있는 동안 소리를 끕니다.
+As you like (off by default). ||| 원하는 대로(기본값은 끄기).
+Looks for a new version each time the game starts. ||| 게임을 시작할 때마다 새 버전을 확인합니다.
+On if your controller has motion sensors (the default). ||| 컨트롤러에 모션 센서가 있으면 켜기(기본값).
+Off, unless motion moves feel reversed. ||| 모션 동작이 반대로 느껴지지 않는 한 끄기.
+100% (the default), then to taste. ||| 100%(기본값), 그다음 취향에 맞게.
+Off (as on the Switch). ||| 끄기(Switch와 같음).
+On for keyboard and mouse (the default). ||| 키보드와 마우스로 할 때 켜기(기본값).
+Recommended: ||| 권장:
+Category ||| 카테고리
+Select ||| 선택
+Change ||| 변경
+Back ||| 뒤로
+Close ||| 닫기
+Move ||| 이동
+Settings ||| 설정
+YOUR SETTINGS ||| 내 설정
+Version ||| 버전
+Mouse in menus ||| 메뉴에서 마우스
+Touchpad moves the cursor ||| 터치패드로 커서 이동
+In the game's own menus: right click or the mouse's Back button goes back (B), the wheel moves up and down. Mouse buttons you bound to something else keep that binding. Not while you play. Left click always touches the screen where the pointer is, with this on or off. ||| 게임 자체 메뉴에서: 오른쪽 클릭이나 마우스의 뒤로 버튼은 뒤로(B), 휠은 위아래로 이동합니다. 다른 동작에 지정한 마우스 버튼은 그 지정을 유지합니다. 플레이 중에는 동작하지 않습니다. 왼쪽 클릭은 이 설정과 관계없이 항상 포인터가 있는 곳의 화면을 터치합니다.
+HUD and menu quality ||| HUD 및 메뉴 품질
+Clean, crisp edges on the game's HUD, text and menus on screens larger than the Switch's. ||| Switch보다 큰 화면에서 게임의 HUD, 글자와 메뉴의 가장자리가 깨끗하고 또렷해집니다.
+Switch (the default, as the game draws them). High on a 1080p or larger screen. ||| Switch(기본값, 게임이 그리는 그대로). 1080p 이상 화면에서는 높음.
+Frame rate counter ||| 프레임 레이트 표시
+Gyro sensitivity ||| 자이로 감도
+Sticks ||| 스틱
+Left stick deadzone ||| 왼쪽 스틱 데드존
+Right stick deadzone ||| 오른쪽 스틱 데드존
+Left stick range ||| 왼쪽 스틱 범위
+Right stick range ||| 오른쪽 스틱 범위
+Now: left %3.0f%%, right %3.0f%% of a full tilt ||| 현재: 왼쪽 %3.0f%%, 오른쪽 %3.0f%% (최대 기울기 기준)
+5% (the default). Higher if Toad moves on his own. ||| 5%(기본값). 키노피오가 저절로 움직이면 더 높게.
+5% (the default). Higher if the camera or the map pointer drifts on its own. ||| 5%(기본값). 카메라나 지도 포인터가 저절로 움직이면 더 높게.
+Compile shaders now ||| 지금 셰이더 컴파일
+The shaders need compiling (a new install or an update that changed them). Do it now and play later, or press Play and choose then. ||| 셰이더를 컴파일해야 합니다(새로 설치했거나 셰이더가 바뀐 업데이트). 지금 하고 나중에 플레이하거나, 플레이를 누른 뒤 선택하세요.
+Compile, play later ||| 컴파일하고 나중에 플레이
+What is compiled so far is kept; the rest is made while you play. When it is done you are back on the start page. ||| 지금까지 컴파일된 것은 유지되고, 나머지는 플레이하면서 만들어집니다. 끝나면 시작 화면으로 돌아갑니다.
+Bloom quality ||| 블룸 품질
+Smoother edges on the glow around bright sky and lights, and a smoother far horizon. ||| 밝은 하늘과 조명 주변 빛 번짐의 가장자리와 먼 지평선이 더 부드러워집니다.
+Switch (the default, as on the Switch). High at high resolutions. ||| Switch(기본값, Switch와 같음). 높은 해상도에서는 높음.
+Ambient occlusion ||| 앰비언트 오클루전
+Soft shading in corners and under characters and objects (not on the Switch). ||| 모서리와 캐릭터, 물체 아래의 부드러운 음영 (Switch에는 없음).
+Off (the default, as on the Switch). On with a fast graphics card. ||| 끄기 (기본값, Switch와 같음). 빠른 그래픽 카드라면 켜기.
+Normal (the default). Low on a PC with less than 12 GB of RAM. ||| 보통(기본값). RAM이 12GB 미만인 PC에서는 낮음.
+(Recommended) ||| (권장)
+Bottom left (the default), or as you like. ||| 왼쪽 아래(기본값), 또는 원하는 대로.
+Switch (the default, as on the Switch). High on a fast PC. Very high can halve the frame rate in busy levels. ||| Switch(기본값, Switch와 같음). 빠른 PC에서는 높음. 매우 높음은 복잡한 스테이지에서 프레임 레이트를 절반으로 줄일 수 있습니다.
+Low GPU memory mode ||| GPU 메모리 절약 모드
+For PCs with integrated graphics and 8 GB of RAM where the game crashes with "Out of graphics memory" a few seconds in. On: only the parts of the game's memory the graphics need are made visible to the GPU, instead of all of it (about 3 GB). Off (the default): all of it, as before. Applies at the next start. ||| 내장 그래픽과 8GB RAM을 쓰는 PC에서 게임이 몇 초 만에 "Out of graphics memory"(그래픽 메모리 부족)로 꺼질 때 쓰세요. 켜기: 게임 메모리 전체(약 3GB) 대신 그래픽에 필요한 부분만 GPU에 보이게 합니다. 끄기(기본값): 이전처럼 전체를 보이게 합니다. 다음 실행부터 적용됩니다.
+Makes only the parts of the game's memory the graphics need visible to the GPU (applies at the next start). ||| 게임 메모리 중 그래픽에 필요한 부분만 GPU에 보이게 합니다(다음 실행부터 적용).
+Off (the default). On if the game crashes with Out of graphics memory on a laptop with integrated graphics. ||| 끄기(기본값). 내장 그래픽 노트북에서 Out of graphics memory로 꺼지면 켜세요.
+Presets ||| 프리셋
+Apply low-end PC preset ||| 저사양 PC 프리셋 적용
+For slow PCs and integrated graphics: sets Internal resolution 75%, Dynamic resolution on, Memory use Low, Frame rate 60, and anti-aliasing, upscaling, frame generation and the higher-quality picture options off. Every one of them can be changed back in its own place. Memory use applies at the next start. ||| 느린 PC와 내장 그래픽용: 내부 해상도 75%, 다이내믹 해상도 켜기, 메모리 사용 낮음, 프레임 레이트 60으로 설정하고 안티앨리어싱, 업스케일링, 프레임 생성, 고품질 화면 옵션을 끕니다. 각 옵션은 원래 자리에서 다시 바꿀 수 있습니다. 메모리 사용은 다음 시작 시 적용됩니다.
+Sets the lightest settings in one step. ||| 가장 가벼운 설정을 한 번에 적용합니다.
+Only on a slow PC or integrated graphics. ||| 느린 PC나 내장 그래픽에서만.
+Mouse smoothing ||| 마우스 스무딩
+Evens out the camera's steps when the mouse moves: each update blends in the ones before. The camera still turns as far in total, slightly later. 0%: raw, as the mouse moves. ||| 마우스를 움직일 때 카메라의 끊김을 고르게 합니다: 매 갱신마다 이전 움직임을 섞습니다. 전체 회전량은 같고 조금 늦게 따라옵니다. 0%: 마우스 그대로.
+Shake ||| 흔들기
+Spin throw ||| 회전 던지기
+Up throw ||| 위로 던지기
+Down throw ||| 아래로 던지기
+Hold to walk (the default). ||| 누르면 걷기(기본값).
+30% (the default): a slow walk. Higher for a brisker one. ||| 30%(기본값): 천천히 걷기. 더 빠르게 걷고 싶으면 더 높게.
+Screenshot ||| 스크린샷
+Action ||| 동작
+Press a button or key (Delete clears)... ||| 버튼이나 키를 누르세요 (Delete: 지우기)...
+Switch 2 controllers (Bluetooth) ||| Switch 2 컨트롤러 (블루투스)
+The Switch 2 Pro Controller and Joy-Con 2 over Bluetooth, with their gyro and the game's HD rumble - no other program needed. Applies at the next start. Then hold the small Sync button on the controller until its lights sweep; after that any button reconnects it. Don't pair it in Windows' Bluetooth settings: the game connects it. ||| Switch 2 Pro 컨트롤러와 Joy-Con 2를 블루투스로 연결합니다. 자이로와 게임의 HD 진동까지 지원하며 다른 프로그램은 필요 없습니다. 다음 실행부터 적용됩니다. 그다음 컨트롤러의 작은 Sync 버튼을 표시등이 흐를 때까지 누르세요. 이후에는 아무 버튼이나 누르면 다시 연결됩니다. Windows 블루투스 설정에서 페어링하지 마세요: 게임이 직접 연결합니다.
+Off (the default). On to play with a Switch 2 Pro Controller or Joy-Con 2. ||| 꺼짐 (기본값). Switch 2 Pro 컨트롤러나 Joy-Con 2로 플레이하려면 켜세요.
+%s   %.0f%%   about %d min left ||| %s   %.0f%%   약 %d분 남음
+A second CPU thread hands the drawing commands to the graphics driver while the first prepares the next ones: more FPS in busy places (148 -> 179 at 240 FPS on a fast PC). Uses one more CPU core. Off by default: it has caused rare crashes. If you see flickering, missing objects, a frozen picture or crashes, set it to Off. ||| 두 번째 CPU 스레드가 그리기 명령을 그래픽 드라이버에 넘기는 동안 첫 번째 스레드는 다음 명령을 준비합니다. 복잡한 곳에서 FPS가 오릅니다 (빠른 PC, 240 FPS 기준 148 -> 179). CPU 코어를 하나 더 씁니다. 기본값은 꺼짐: 드물게 충돌을 일으켰습니다. 깜박임, 사라지는 물체, 멈춘 화면이나 충돌이 보이면 꺼짐으로 두세요.
+All set. The game is installed and its shaders are compiled. ||| 모두 준비되었습니다. 게임이 설치되었고 셰이더가 컴파일되었습니다.
+At next start ||| 다음 실행 시
+Calibrate ||| 보정
+Calibrating... ||| 보정 중...
+Cancel ||| 취소
+Copied: paste it into the bug report (Ctrl+V). ||| 복사되었습니다: 버그 신고에 붙여 넣으세요 (Ctrl+V).
+Copy last crash report ||| 마지막 충돌 보고서 복사
+Copying... ||| 복사 중...
+Could not copy. Attach the file instead: ||| 복사하지 못했습니다. 대신 파일을 첨부하세요:
+Creates one text file with the saved settings, log, hardware/driver and fault details, and copies its text: paste it into the bug report. Includes local paths; nothing is uploaded. ||| 저장된 설정, 로그, 하드웨어/드라이버, 오류 정보를 담은 텍스트 파일 하나를 만들고 그 내용을 복사합니다: 버그 신고에 붙여 넣으세요. 로컬 경로가 포함되며, 아무것도 업로드되지 않습니다.
+Defaults restored. ||| 기본값으로 되돌렸습니다.
+Delete ||| 삭제
+Done ||| 완료
+Enter your name ||| 이름을 입력하세요
+Every setting goes back to the default: the game looks and runs as on the Switch, fullscreen at your display's resolution. ||| 모든 설정이 기본값으로 돌아갑니다: 게임이 Switch처럼 보이고 동작하며, 디스플레이 해상도의 전체 화면으로 실행됩니다.
+F1 > Updates to install it ||| F1 > 업데이트에서 설치하세요
+FSR 1 RCAS sharpening. 0% bypasses the pass. ||| FSR 1 RCAS 선명화. 0%이면 이 단계를 건너뜁니다.
+FSR 2 mode ||| FSR 2 모드
+FSR 3.1 mode ||| FSR 3.1 모드
+FSR 4 mode ||| FSR 4 모드
+For a problem with the menu (a press acting twice, the cursor jumping): records every press of the controller, mouse, touch screen and keyboard, and what the menu did with it, to a text file. Choose it, do what shows the problem, then choose it again to stop, and attach the file to the bug report. It keeps recording with the menu closed, until you stop it or quit. Nothing is uploaded. ||| 메뉴 문제(한 번 눌렀는데 두 번 동작, 커서가 튐)를 위한 기능: 컨트롤러, 마우스, 터치스크린, 키보드의 모든 입력과 메뉴가 그것으로 한 일을 텍스트 파일에 기록합니다. 선택한 뒤 문제가 보이는 동작을 하고, 다시 선택해 멈춘 다음 그 파일을 버그 신고에 첨부하세요. 메뉴를 닫아도 멈추거나 종료할 때까지 계속 기록합니다. 아무것도 업로드되지 않습니다.
+Frame generation ||| 프레임 생성
+Getting the game code ready for this version. ||| 이 버전에 맞게 게임 코드를 준비하는 중입니다.
+Graphics card ||| 그래픽 카드
+Graphics memory ||| 그래픽 메모리
+Graphics memory for the picture: ||| 화면용 그래픽 메모리:
+Graphics memory for the shadow maps: ||| 그림자 맵용 그래픽 메모리:
+Guide ||| 가이드
+How far the camera turns left and right for a mouse movement. The camera turns as far as the mouse moves, at once - no easing as with a stick. ||| 마우스 움직임에 따라 카메라가 좌우로 도는 정도입니다. 카메라는 마우스가 움직인 만큼 바로 돕니다 - 스틱처럼 부드럽게 가속되지 않습니다.
+How far the camera turns up and down for a mouse movement. ||| 마우스 움직임에 따라 카메라가 위아래로 도는 정도입니다.
+How far the left stick moves before it counts. Raise it if Toad moves on his own. The default is 5%. ||| 왼쪽 스틱이 얼마나 움직여야 입력으로 인정되는지입니다. 키노피오가 저절로 움직이면 높이세요. 기본값은 5%입니다.
+How far the right stick moves before it counts. Raise it if the camera or the map pointer moves on its own (the map's pointer drifting away from what you select is a sign of it). The default is 5%. ||| 오른쪽 스틱이 얼마나 움직여야 입력으로 인정되는지입니다. 카메라나 지도 포인터가 저절로 움직이면 높이세요 (선택한 곳에서 지도 포인터가 벗어나는 것이 그 신호입니다). 기본값은 5%입니다.
+How long the game spends at start getting the pipelines it has seen ready, so effects don't stutter the first time they appear. Each one keeps some graphics driver memory. Short (the default): up to 1 GB, the first scene's and the most recent - as smooth as more in our tests, with the least memory. Normal: up to 15 s and 3 GB. Long: up to 30 s and 12 GB (at most half of this PC's memory). Applies at the next start. ||| 게임이 시작할 때 이전에 본 파이프라인을 준비하는 데 쓰는 시간입니다. 효과가 처음 나올 때 끊기지 않게 합니다. 하나마다 그래픽 드라이버 메모리를 조금씩 씁니다. 짧게 (기본값): 최대 1 GB, 첫 장면과 최근 것 - 우리 테스트에서는 더 많이 준비할 때만큼 부드러웠고 메모리는 가장 적게 씁니다. 보통: 최대 15초, 3 GB. 길게: 최대 30초, 12 GB (이 PC 메모리의 절반까지). 다음 실행부터 적용됩니다.
+How much of a full tilt the left stick's end gives. Above 100% a full tilt comes before the stick's end (a worn or small stick that doesn't reach it); below 100% the stick's end gives less. ||| 왼쪽 스틱을 끝까지 밀었을 때 최대 기울기의 몇 %가 되는지입니다. 100%보다 높으면 스틱 끝에 닿기 전에 최대 기울기가 됩니다 (닳았거나 작아서 끝까지 닿지 않는 스틱). 100%보다 낮으면 스틱 끝에서도 덜 기울어집니다.
+How much of a full tilt the right stick's end gives. Above 100% a full tilt comes before the stick's end; below 100% the stick's end gives less. ||| 오른쪽 스틱을 끝까지 밀었을 때 최대 기울기의 몇 %가 되는지입니다. 100%보다 높으면 스틱 끝에 닿기 전에 최대 기울기가 되고, 100%보다 낮으면 스틱 끝에서도 덜 기울어집니다.
+How sharp the 3D image is - each choice shows the size it renders at in this window and picture shape. Shown as your screen's resolution: that resolution (at least the Switch's 1600 x 900). 100% (the default): exactly your screen's pixels. 75% / 50% / 25%: a share of the display, for slower machines; the fixed sizes render at exactly that, above the screen's for a sharper picture (supersampling). ||| 3D 화면의 선명도입니다 - 각 선택지는 이 창과 화면 비율에서 렌더링되는 크기를 보여 줍니다. 화면 해상도로 표시된 것: 그 해상도 (최소 Switch의 1600 x 900). 100% (기본값): 화면의 픽셀 그대로. 75% / 50% / 25%: 디스플레이의 일부, 느린 기기용. 고정 크기는 정확히 그 크기로 렌더링하며, 화면보다 크면 더 선명한 화면이 됩니다 (슈퍼샘플링).
+How strong the controller's rumble is. ||| 컨트롤러 진동의 세기입니다.
+If a motion move goes the wrong way on your controller: X turns tilting forward / back the other way round. ||| 컨트롤러의 모션 동작이 반대로 움직인다면: X는 앞뒤 기울기를 반대로 바꿉니다.
+If a motion move goes the wrong way on your controller: Y turns turning left / right the other way round. ||| 컨트롤러의 모션 동작이 반대로 움직인다면: Y는 좌우 회전을 반대로 바꿉니다.
+Installing. ||| 설치 중.
+Its folder is open: attach the file ||| 폴더가 열렸습니다: 파일을 첨부하세요
+Kept: your controls, languages, graphics card and volume. Your current settings are saved as a backup file next to settings.ini. ||| 유지되는 것: 조작, 언어, 그래픽 카드, 음량. 현재 설정은 settings.ini 옆에 백업 파일로 저장됩니다.
+Left stick ||| 왼쪽 스틱
+Moving the mouse left turns the camera right instead. ||| 마우스를 왼쪽으로 움직이면 카메라가 오른쪽으로 돕니다.
+Native AA ||| 네이티브 AA
+Near the limit: the game may stutter or stop. Lower Internal resolution, Shadow quality, the upscaler or frame generation, or set Memory use to Low. ||| 한계에 가깝습니다: 게임이 끊기거나 멈출 수 있습니다. 내부 해상도, 그림자 품질, 업스케일러나 프레임 생성을 낮추거나, 메모리 사용을 낮음으로 설정하세요.
+Nothing of the game is included, and nothing is uploaded anywhere: your game files are only read on this PC. The install takes about the size of the game plus a few GB (the recompiled code and the compiled shaders). ||| 게임 데이터는 포함되어 있지 않으며 아무것도 업로드되지 않습니다: 게임 파일은 이 PC에서만 읽습니다. 설치에는 게임 크기에 몇 GB를 더한 공간이 필요합니다 (재컴파일된 코드와 컴파일된 셰이더).
+OK ||| 확인
+Press a button (or a key)... ||| 버튼(또는 키)을 누르세요...
+Press a key or mouse button... ||| 키나 마우스 버튼을 누르세요...
+Progress since your last save will be lost. ||| 마지막 저장 이후의 진행은 사라집니다.
+Record menu input ||| 메뉴 입력 기록
+Recording ||| 기록 중
+Reset controller to defaults ||| 컨트롤러를 기본값으로 초기화
+Reset keyboard to defaults ||| 키보드를 기본값으로 초기화
+Restore defaults ||| 기본값 복원
+Right stick ||| 오른쪽 스틱
+Show last crash report file ||| 마지막 충돌 보고서 파일 보기
+Show recording file ||| 기록 파일 보기
+Show report file ||| 보고서 파일 보기
+Space ||| 스페이스
+Start ||| 시작
+System memory ||| 시스템 메모리
+THE GAME CRASHED LAST TIME ||| 지난번에 게임이 충돌했습니다
+The backup couldn't be written: nothing was changed. ||| 백업을 쓸 수 없었습니다: 아무것도 바뀌지 않았습니다.
+The controller's rumble, as the game sends it (the Switch's HD rumble on the controller's motors). Off: no rumble at all. DualSense and Switch Pro controllers use their own motors through it. ||| 게임이 보내는 컨트롤러 진동입니다 (Switch의 HD 진동을 컨트롤러의 모터로). 꺼짐: 진동 없음. DualSense와 Switch Pro 컨트롤러는 자체 모터로 진동합니다.
+The monitor's refresh rate in exclusive fullscreen (windowed and borderless use the desktop's: change it in your system's display settings). Until you pick one: the highest rate your monitor offers that is a multiple of the frame rate (120 Hz on a 144 Hz monitor at 60 FPS), so every frame is shown for the same time - the smoothest picture. Other rates (144 Hz at 60 FPS) show frames for uneven times: judder. ||| 전용 전체 화면에서의 모니터 주사율입니다 (창 모드와 테두리 없는 창은 데스크톱의 주사율을 씁니다: 시스템 디스플레이 설정에서 바꾸세요). 고르기 전에는: 모니터가 제공하는 주사율 중 프레임 속도의 배수인 가장 높은 값 (60 FPS일 때 144 Hz 모니터에서는 120 Hz) - 모든 프레임이 같은 시간 동안 보여 가장 부드럽습니다. 다른 주사율(60 FPS에서 144 Hz)은 프레임이 고르지 않게 보입니다: 저더.
+The report file: ||| 보고서 파일:
+The shader preparation pass will run the next time the game starts (a window shows the progress; a few minutes). Quit and start the game again to do it now. Select again to cancel. ||| 다음에 게임을 시작할 때 셰이더 준비 단계가 실행됩니다 (창에 진행 상황이 표시되며 몇 분 걸립니다). 지금 하려면 게임을 종료하고 다시 시작하세요. 취소하려면 다시 선택하세요.
+This happens once: the game data is checked and written, the game code is recompiled for this PC, and every shader is compiled ahead so the game doesn't stutter later. You can keep using your PC meanwhile. ||| 한 번만 진행됩니다: 게임 데이터를 확인해 쓰고, 이 PC에 맞게 게임 코드를 재컴파일하고, 나중에 끊기지 않도록 모든 셰이더를 미리 컴파일합니다. 그동안 PC를 계속 사용할 수 있습니다.
+This install has none of the game's videos: they show black. To get them back, delete the extracted folder and start again with your game files. ||| 이 설치에는 게임 영상이 없어 검은 화면으로 나옵니다. 되찾으려면 extracted 폴더를 지우고 게임 파일로 다시 시작하세요.
+This takes a few minutes, once. ||| 한 번, 몇 분 걸립니다.
+To report it: copy the report's text and paste it into the bug report, or attach the file. ||| 신고하려면: 보고서 내용을 복사해 버그 신고에 붙여 넣거나, 파일을 첨부하세요.
+XeSS mode ||| XeSS 모드
+# 1.2.1: texts added since 1.0.9 (#171)
+now ||| 현재
+at this resolution ||| (이 해상도에서)
+The game uses ||| 게임 사용량:
+of this PC's ||| / 이 PC의
+The monitor's ||| 모니터 기본값
+Mode's render size ||| 모드의 렌더링 크기
+Not used: Resolution is fixed ||| 사용 안 함: 해상도가 고정됨
+Quality, Balanced and Performance pick the render size only with Graphics > Resolution set to 100% or Match display. With a fixed resolution the game renders at that size whatever the mode (and at or above the display's size the upscaler only anti-aliases), so the modes perform the same. ||| 품질, 균형, 성능 모드는 그래픽 > 해상도가 100% 또는 디스플레이에 맞춤일 때만 렌더링 크기를 정합니다. 해상도를 고정하면 모드와 상관없이 그 크기로 렌더링하며(디스플레이 크기 이상이면 업스케일러는 안티에일리어싱만 합니다), 그래서 모드 간 성능이 같습니다.
+ Dynamic: %.0f%% of the display right now. |||  동적: 현재 디스플레이의 %.0f%%.
+FSR 2 ||| FSR 2
+Normal builds the shaders of everything an area loads ahead of time, for fewer stutters (about 9 GB of RAM with an NVIDIA GPU; the default). Low builds each shader the first time it is drawn: a short stutter the first time, about 6.5 GB. Until you pick one: Low on a PC with less than 12 GB of RAM. The game itself needs about 3.5 GB, so 4 GB of RAM is not enough. Takes effect at the next start. ||| 보통: 지역이 불러오는 모든 것의 셰이더를 미리 만들어 끊김이 적습니다(NVIDIA GPU에서 RAM 약 9 GB, 기본값). 낮음: 각 셰이더를 처음 그릴 때 만듭니다. 처음에 잠깐 끊기며 약 6.5 GB입니다. 직접 고르기 전까지: RAM이 12 GB 미만인 PC에서는 낮음. 게임 자체에 약 3.5 GB가 필요하므로 RAM 4 GB로는 부족합니다. 다음 시작 시 적용됩니다.
+What the game mixes for. 5.1 surround: the game's own 5.1 mix (front, centre, subwoofer, rear) - needs a 5.1 or 7.1 speaker setup in your system's sound settings. Stereo: two channels. Until you pick one: 5.1 when your sound device is set up with 6 or more channels. Applies the next time the game starts. ||| 게임이 어떤 출력에 맞춰 믹싱할지입니다. 5.1 서라운드: 게임 자체의 5.1 믹스(전면, 센터, 서브우퍼, 후면) - 시스템 소리 설정에서 5.1 또는 7.1 스피커 구성이 필요합니다. 스테레오: 2채널. 직접 고르기 전까지: 사운드 장치가 6채널 이상으로 설정되어 있으면 5.1. 다음에 게임을 시작할 때 적용됩니다.
+Link ||| 링크
+Every setting goes back to the default: the game looks and runs as on the Switch, fullscreen at your display's resolution. Kept: your controls, languages, graphics card and volume. Asks first. ||| 모든 설정이 기본값으로 돌아갑니다: 게임이 Switch처럼 보이고 동작하며, 디스플레이 해상도의 전체 화면이 됩니다. 유지되는 것: 조작, 언어, 그래픽 카드, 볼륨. 먼저 확인을 묻습니다.
+Starts the game again so every restored setting applies (some only take effect at a start). Progress since your last save is lost. ||| 복원된 모든 설정이 적용되도록 게임을 다시 시작합니다(일부는 시작할 때만 적용됩니다). 마지막 저장 이후의 진행은 사라집니다.
+Restore defaults? ||| 기본값으로 복원할까요?
+This menu's own language, and the configuration screen's. Korean and Brazilian Portuguese have a translation; the others show the menu in English. Until you pick one: the game's language when the menu has a translation for it, else English. Applies the next time the game starts. The game's own text language is in Controls > System language. ||| 이 메뉴와 설정 화면의 언어입니다. 한국어와 브라질 포르투갈어는 번역이 있고, 그 밖의 언어는 메뉴를 영어로 표시합니다. 직접 고르기 전까지: 메뉴에 번역이 있으면 게임의 언어, 없으면 영어. 다음에 게임을 시작할 때 적용됩니다. 게임 자체의 텍스트 언어는 조작 > 시스템 언어에 있습니다.
+The game's text language. Until you pick one it follows your system's language. Applies the next time the game starts. ||| 게임의 텍스트 언어입니다. 직접 고르기 전까지는 시스템 언어를 따릅니다. 다음에 게임을 시작할 때 적용됩니다.
+Motion from a DSU server ||| DSU 서버의 모션
+Receiving motion from the DSU server. ||| DSU 서버에서 모션을 받는 중입니다.
+Waiting for a DSU server on this PC (127.0.0.1, port 26760; settings.ini dsu_host, dsu_port, dsu_slot change it). ||| 이 PC의 DSU 서버를 기다리는 중입니다(127.0.0.1, 포트 26760; settings.ini의 dsu_host, dsu_port, dsu_slot로 바꿀 수 있습니다).
+Gyro and accelerometer from a DSU (cemuhook) server - DS4Windows, BetterJoy, Handheld Companion - instead of the controller: for controllers whose motion the game can't read itself, such as with Steam Input on. When the server stops sending, the controller's own sensors are used again. ||| 컨트롤러 대신 DSU(cemuhook) 서버 - DS4Windows, BetterJoy, Handheld Companion - 의 자이로와 가속도계를 씁니다: Steam Input을 켠 경우처럼 게임이 모션을 직접 읽을 수 없는 컨트롤러용입니다. 서버가 보내기를 멈추면 컨트롤러 자체 센서를 다시 사용합니다.
+amiibo ||| amiibo
+Recompiling the game code... ||| 게임 코드를 다시 컴파일하는 중...
+Cross ||| X 버튼
+Circle ||| O 버튼
+Options ||| Options
+(none) ||| (없음)
+Captain Toad Configuration ||| Captain Toad 설정
+Select a binding, then press the new button, key, mouse button or wheel. Esc (or 5 seconds) cancels. A button that's already in use is taken from the other input, which is left unassigned. ||| 바꿀 항목을 선택한 다음 새 버튼, 키, 마우스 버튼 또는 휠을 입력하세요. Esc(또는 5초 경과)로 취소합니다. 이미 사용 중인 버튼은 원래 입력에서 빠지고, 그 입력은 할당되지 않은 상태가 됩니다.
+%s is now %s; %s is now unassigned. ||| %s: 이제 %s입니다. %s: 할당이 해제되었습니다.
+Press a key ||| 키를 누르세요
+Press a button ||| 버튼을 누르세요
+Keyboard / Mouse ||| 키보드 / 마우스
+Buttons ||| 버튼
+Shoulders and triggers ||| 숄더 버튼과 트리거
+Plus and Minus ||| 플러스와 마이너스
+D-pad ||| 방향 버튼
+The Switch's  ||| Switch: 
+The controller's stick moves it; set a key for each direction here. Select the binding and press A (or click it), then press the new key or mouse button. Esc, or 5 seconds without a press, cancels. A key already in use is taken from the other input, which is left unassigned. ||| 컨트롤러의 스틱으로 조작합니다. 여기서는 방향마다 키를 설정할 수 있습니다. 항목을 선택하고 A를 누르거나 클릭한 다음, 새 키나 마우스 버튼을 누르세요. Esc를 누르거나 5초 동안 입력이 없으면 취소됩니다. 이미 사용 중인 키는 원래 입력에서 빠지고, 그 입력은 할당되지 않은 상태가 됩니다.
+Left / right choose the controller or the keyboard; A (or a click) changes it: then press the new button, key or mouse button. Esc, or 5 seconds without a press, cancels. A button already in use is taken from the other input, which is left unassigned. ||| 왼쪽 / 오른쪽으로 컨트롤러나 키보드를 고르고, A(또는 클릭)로 변경합니다. 이어서 새 버튼, 키 또는 마우스 버튼을 누르세요. Esc를 누르거나 5초 동안 입력이 없으면 취소됩니다. 이미 사용 중인 버튼은 원래 입력에서 빠지고, 그 입력은 할당되지 않은 상태가 됩니다.
+Defaults ||| 기본값
+Every controller button back to its default. ||| 컨트롤러의 모든 버튼을 기본값으로 되돌립니다.
+Every key and mouse button back to its default. ||| 모든 키와 마우스 버튼을 기본값으로 되돌립니다.
+Move the camera ||| 카메라 이동
+Turn the camera ||| 카메라를 돌립니다
+Center the camera ||| 카메라 정면으로
+Line the view up behind Toad ||| 시점을 키노피오의 뒤로 맞춥니다
+Walk ||| 걷기
+Move Toad ||| 키노피오를 움직입니다
+Run ||| 달리기
+Move faster ||| 더 빠르게 움직입니다
+Aim the cursor ||| 커서로 조준
+Tilt the controller to move the pointer ||| 컨트롤러를 기울여 포인터를 움직입니다
+Center the cursor ||| 커서 중앙으로
+Bring the pointer back ||| 포인터를 제자리로 되돌립니다
+Use the cursor ||| 커서 사용
+Turn things on the screen on or off with the cursor ||| 커서로 화면 속 장치를 켜거나 끕니다
+Zoom in / out ||| 확대 / 축소
+Change the camera's zoom ||| 카메라의 확대 정도를 바꿉니다
+Pluck / Throw ||| 뽑기 / 던지기
+Pick up or throw things ||| 물건을 줍거나 던집니다
+Headlamp on / off ||| 헤드라이트 켜기 / 끄기
+Turn the headlamp on or off ||| 헤드라이트를 켜거나 끕니다
+Look around ||| 둘러보기
+Move the camera freely ||| 카메라를 자유롭게 움직입니다
+Hold it and move the right stick ||| 누른 채 오른쪽 스틱을 움직입니다
+Slide a finger on the touchpad ||| 터치패드를 손가락으로 문지릅니다
+Move the mouse ||| 마우스를 움직입니다
+Hold the right button and move the mouse ||| 오른쪽 버튼을 누른 채 마우스를 움직입니다
+Keyboard and Mouse ||| 키보드와 마우스
+Arrow keys ||| 방향키
+Right button + mouse ||| 오른쪽 버튼 + 마우스
+Gyro ||| 자이로
+Touchpad press ||| 터치패드 누르기
+Memory ||| 메모리
+Which graphics card draws the game. Until you pick one, a dedicated card is used over integrated graphics. Choose another for a laptop that starts on the wrong one, or to compare. In use: %s.%s ||| 게임을 그리는 그래픽 카드입니다. 선택하기 전에는 내장 그래픽보다 외장 카드를 먼저 사용합니다. 노트북이 잘못된 카드로 시작하거나 비교해 보고 싶을 때 다른 카드를 고르세요. 사용 중: %s.%s
+The window's size, or in exclusive fullscreen the monitor's mode - the sizes your monitor offers. The first choice: in a window, the window's current size (it keeps the size you give it); in exclusive fullscreen, the desktop's resolution. Borderless always uses the desktop resolution. ||| 창의 크기, 또는 전용 전체 화면에서는 모니터의 모드입니다(모니터가 지원하는 크기). 첫 번째 항목은 창 모드에서는 창의 현재 크기(조절한 크기를 유지합니다), 전용 전체 화면에서는 바탕화면 해상도입니다. 테두리 없는 창은 항상 바탕화면 해상도를 사용합니다.
+The picture's shape. 16:9: the Switch's. Match display: your screen's own, without black bars. 16:10 shows more above and below; 21:9 and 32:9 show more at the sides. Where your screen's shape is another, black bars fill the rest. Changes at once. ||| 화면의 모양입니다. 16:9: Switch와 같습니다. 디스플레이에 맞춤: 검은 띠 없이 사용 중인 화면의 모양에 맞춥니다. 16:10은 위아래가, 21:9와 32:9는 양옆이 더 보입니다. 화면의 모양이 다르면 나머지는 검은 띠로 채워집니다. 바로 적용됩니다.
+How many images a second the game draws. Above 60, each one is drawn by the game with the camera and the characters where they are in between; the game itself keeps its own speed. Your screen's refresh rate has to be as high for you to see them all. Match display: the rate that suits your screen. ||| 게임이 1초에 그리는 화면 수입니다. 60을 넘으면 카메라와 캐릭터를 중간 위치에 둔 화면도 게임이 직접 그립니다. 게임 자체의 속도는 그대로입니다. 모두 보려면 화면의 주사율도 그만큼 높아야 합니다. 디스플레이에 맞춤: 사용 중인 화면에 알맞은 값입니다.
+How the picture is upscaled to the window. Off: the game renders plainly at the internal resolution and is scaled with plain bilinear filtering. AMD FSR 1: edge-aware upscaling and sharpening of each frame. Mitchell-Netravali: a smooth bicubic filter, softer and without added sharpening. For either, set Internal resolution below your screen's (75% for example); at your screen's resolution there is nothing to scale. Changes during play. ||| 화면을 창 크기로 확대하는 방법입니다. 끄기: 내부 해상도로 그린 뒤 단순한 이중 선형 필터로 확대합니다. AMD FSR 1: 가장자리를 살려 확대하고 프레임마다 선명하게 합니다. Mitchell-Netravali: 매끄러운 바이큐빅 필터로, 더 부드럽고 선명도를 더하지 않습니다. 둘 다 내부 해상도를 화면보다 낮게(예: 75%) 설정하세요. 화면과 같은 해상도에서는 확대할 것이 없습니다. 플레이 중에 바로 바뀝니다.
+Keeps ground, roads and walls seen at a shallow angle sharp into the distance. Only surface textures are raised; shadows and screen effects keep the game's setting. Game: the level the game asks for, as on the Switch. ||| 비스듬히 보이는 바닥, 길, 벽을 멀리까지 선명하게 유지합니다. 표면 텍스처만 좋아지고 그림자와 화면 효과는 게임의 설정을 유지합니다. 게임: Switch와 같이 게임이 요청하는 수준입니다.
+Surface textures use a sharper level of detail: crisper ground, walls and clothing at a distance and at high resolutions. High: half a level sharper, Ultra: a full level. Fine patterns can shimmer a little more without anti-aliasing. Switch: as on the Switch. ||| 텍스처를 더 세밀한 단계로 표시합니다. 멀리 있거나 해상도가 높을 때 바닥, 벽, 옷이 더 선명합니다. 높음: 반 단계, 울트라: 한 단계 더 선명합니다. 안티앨리어싱이 없으면 촘촘한 무늬가 조금 더 어른거릴 수 있습니다. Switch: Switch와 같습니다.
+On + Boost ||| 켜기 + Boost
+No ||| 아니요
+At next start: the game's shader archives and the pipeline states recorded during play are compiled the next time the game starts (a window shows the progress; a few minutes). Use after a driver update or after visiting new areas. No: nothing extra at start. ||| 다음 시작 시: 게임의 셰이더와 플레이 중에 기록된 상태를 다음에 게임을 시작할 때 컴파일합니다(창에 진행 상황이 표시되며 몇 분 걸립니다). 드라이버를 업데이트했거나 새 지역을 방문한 뒤에 사용하세요. 아니요: 시작할 때 추가 작업을 하지 않습니다.
+The version of CaptainRecomp you're running. ||| 사용 중인 CaptainRecomp의 버전입니다.
+This build has no update source. ||| 이 빌드에는 업데이트 출처가 없습니다.
+Defaults restored. Your old settings: %s ||| 기본값을 복원했습니다. 이전 설정: %s
+This menu's own language, and the configuration screen's. Until you pick one: the game's language when the menu has a translation for it, else English. Changes at once. The game's own text language is System language, below. ||| 이 메뉴와 설정 화면의 언어입니다. 선택하기 전에는 메뉴에 게임 언어의 번역이 있으면 그 언어, 없으면 영어입니다. 바로 바뀝니다. 게임 자체의 언어는 아래의 시스템 언어입니다.
+The game's text language. Until you pick one it follows your system's language. The game reads it only as it starts: Restart now (below) applies it. ||| 게임 글자의 언어입니다. 선택하기 전에는 시스템의 언어를 따릅니다. 게임은 시작할 때만 이 값을 읽으므로, 아래의 지금 다시 시작으로 적용하세요.
+Press again to confirm ||| 확인하려면 한 번 더 누르세요
+Starts the game again at once, in the language chosen above - the window stays open. Progress since the game last saved is lost. Press twice: the first press asks. ||| 위에서 고른 언어로 게임을 바로 다시 시작합니다. 창은 열린 채로 있습니다. 마지막으로 저장한 이후의 진행은 사라집니다. 두 번 누르세요. 첫 번째는 확인입니다.
+Keyboard and mouse ||| 키보드와 마우스
+The game's button icons. Auto switches them as you play: the keys you bound after you use the keyboard or mouse, the controller's own buttons after you use a controller. Keyboard and mouse, Switch, Xbox and PlayStation always show those. ||| 게임의 버튼 아이콘입니다. 자동은 플레이하는 동안 바뀝니다. 키보드나 마우스를 쓰면 지정한 키, 컨트롤러를 쓰면 그 컨트롤러의 버튼이 표시됩니다. 키보드와 마우스, Switch, Xbox, PlayStation은 항상 해당 아이콘을 표시합니다.
+The controller's gyro and accelerometer for the game's motion moves: tilt or shake it where the game asks. Needs a controller with motion sensors (PlayStation, Switch Pro). ||| 게임의 모션 조작에 컨트롤러의 자이로와 가속도 센서를 사용합니다. 게임이 요구할 때 기울이거나 흔드세요. 모션 센서가 있는 컨트롤러(PlayStation, Switch Pro)가 필요합니다.
+Move the cursor with ||| 커서 조작 방법
+What moves the game's cursor. Gyro: tilt the controller. Right stick: hold L2 / ZL and move the right stick - L2 / ZL no longer centres the camera then: press the left stick (L3) to line the camera up behind Toad. Touchpad (PlayStation controllers): slide a finger on it, like a laptop's. A controller without the one chosen uses the right stick. Pressing or tapping the touchpad touches, except with the right stick (R2 / ZR touches). ||| 게임의 커서를 움직이는 방법입니다. 자이로: 컨트롤러를 기울입니다. 오른쪽 스틱: L2 / ZL을 누른 채 오른쪽 스틱을 움직입니다. 이때 L2 / ZL은 카메라를 되돌리지 않으므로, 왼쪽 스틱을 눌러(L3) 카메라를 키노피오의 뒤로 맞추세요. 터치패드(PlayStation 컨트롤러): 노트북처럼 손가락으로 문지릅니다. 선택한 기능이 없는 컨트롤러는 오른쪽 스틱을 사용합니다. 터치패드를 누르거나 두드리면 터치가 됩니다. 단, 오른쪽 스틱일 때는 R2 / ZR로 터치합니다.
+How far turning the controller turns what the game aims with motion. 100% is the controller's own movement. ||| 컨트롤러를 돌릴 때 게임이 모션으로 조준하는 방향이 얼마나 움직이는지입니다. 100%는 컨트롤러의 실제 움직임입니다.
+Adaptive triggers ||| 적응형 트리거
+DualSense controllers: R2 vibrates and resists with what the cursor touches - enemies, coins, switches. For each player with a DualSense who moves the cursor with the gyro or the right stick: not with the touchpad, the mouse or another controller. Needs Vibration on. Off: R2 stays loose. ||| DualSense 컨트롤러: 커서가 닿은 것(적, 코인, 스위치)에 따라 R2가 진동하고 저항이 생깁니다. DualSense의 커서를 자이로나 오른쪽 스틱으로 움직이는 플레이어에게만 적용되며, 터치패드, 마우스, 다른 컨트롤러에서는 작동하지 않습니다. 진동을 켜야 합니다. 끄기: R2에 저항이 없습니다.
+Restore control defaults ||| 조작 기본값 복원
+Vibration, motion (gyro), sticks and deadzones, the mouse and the controller type go back to their defaults - as on the Switch where the Switch has the setting. Your button bindings stay (the buttons above the table reset those). Press twice: the first press asks. ||| 진동, 모션(자이로), 스틱과 데드존, 마우스, 컨트롤러 종류가 기본값으로 돌아갑니다. Switch에 있는 설정은 Switch와 같아집니다. 버튼 할당은 그대로 유지됩니다. 두 번 누르세요. 첫 번째는 확인입니다.
+Enter  confirm      Esc  cancel      (%d / %d) ||| Enter  확인      Esc  취소      (%d / %d)
+Accessibility ||| 접근성
+Layout ||| 배치
+Enter ||| Enter
+Left ||| 왼쪽
+Right ||| 오른쪽
+Up ||| 위
+Down ||| 아래
+Left / Right ||| 왼쪽 / 오른쪽
+Up / Down ||| 위 / 아래
+Upscaler: %s | Anti-aliasing: %s ||| 업스케일러: %s | 안티앨리어싱: %s
+Update %s available ||| 업데이트 %s 사용 가능
+The one shown first (the default): the highest a multiple of the frame rate. ||| 맨 처음 표시되는 것(기본값): 프레임 레이트의 배수 중 가장 높은 값.
+16:9 for the Switch's picture; Match display to fill your screen. ||| Switch와 같은 화면은 16:9, 화면을 가득 채우려면 디스플레이에 맞춤.
+60 FPS (the default, as on the Switch). Your screen's rate if your PC holds it steadily. ||| 60 FPS(기본값, Switch와 같음). PC가 안정적으로 유지할 수 있으면 화면의 주사율.
+What your sound device has (the default). ||| 사용 중인 사운드 장치에 맞춤(기본값).
+Your system's language (the default). ||| 시스템의 언어(기본값).
+Auto (the default): they switch as you play. ||| 자동(기본값): 플레이하는 동안 바뀝니다.
+(Default: %s) ||| (기본값: %s)
+Enter text ||| 글자를 입력하세요
+A  type      B  delete      Start / +  OK      (%d / %d) ||| A  입력      B  삭제      Start / +  확인      (%d / %d)
+Compiling pipelines  %d / %d ||| 파이프라인 컴파일 중  %d / %d
+Compiling shaders  %d / %d ||| 셰이더 컴파일 중  %d / %d
+That isn't a folder ||| 폴더가 아닙니다
+Choose the folder that has exefs and romfs inside. NSP and XCI files can't be used. ||| exefs와 romfs가 들어 있는 폴더를 선택하세요. NSP와 XCI 파일은 사용할 수 없습니다.
+That folder has an NSP or XCI file ||| 그 폴더에 NSP 또는 XCI 파일이 있습니다
+Those can't be used. Choose a folder that has exefs and romfs inside. ||| 해당 파일은 사용할 수 없습니다. exefs와 romfs가 들어 있는 폴더를 선택하세요.
+That folder can't be read ||| 그 폴더를 읽을 수 없습니다
+Choose a folder you have access to. ||| 접근할 수 있는 폴더를 선택하세요.
+The romfs folder is missing ||| romfs 폴더가 없습니다
+Choose a folder that has both exefs and romfs inside. ||| exefs와 romfs가 모두 들어 있는 폴더를 선택하세요.
+The exefs folder is missing ||| exefs 폴더가 없습니다
+The game isn't in that folder ||| 그 폴더에 게임이 없습니다
+Choose the folder that has exefs and romfs inside. ||| exefs와 romfs가 들어 있는 폴더를 선택하세요.
+That is CaptainRecomp's own folder ||| CaptainRecomp 자체의 폴더입니다
+Choose the folder with your own copy of the game. ||| 가지고 있는 게임 사본이 들어 있는 폴더를 선택하세요.
+This isn't version 1.4.2 of Captain Toad ||| Captain Toad 1.4.2 버전이 아닙니다
+Choose a folder with version 1.4.2 of the game. ||| 게임의 1.4.2 버전이 들어 있는 폴더를 선택하세요.
+This copy is version %s ||| 이 사본의 버전은 %s입니다
+CaptainRecomp needs version 1.4.2 of the game. ||| CaptainRecomp에는 게임의 1.4.2 버전이 필요합니다.
+This copy is incomplete ||| 이 사본은 완전하지 않습니다
+The sdk file is missing from exefs. Choose a folder with the complete game. ||| exefs에 sdk 파일이 없습니다. 완전한 게임이 들어 있는 폴더를 선택하세요.
+Looking for the game files... ||| 게임 파일을 찾는 중...
+Installing needs about %.0f GB free on this drive. Free some space or choose another install folder. ||| 설치하려면 이 드라이브에 약 %.0f GB의 여유 공간이 필요합니다. 공간을 확보하거나 다른 설치 폴더를 선택하세요.
+Not enough free space ||| 여유 공간이 부족합니다
+Copying the game code... ||| 게임 코드를 복사하는 중...
+Setup didn't finish ||| 설치를 마치지 못했습니다
+Copying the game code failed. ||| 게임 코드를 복사하지 못했습니다.
+Copying the videos failed. ||| 동영상을 복사하지 못했습니다.
+Writing the game data... ||| 게임 데이터를 쓰는 중...
+Writing the game data failed:  ||| 게임 데이터를 쓰지 못했습니다: 
+The game code builder is missing ||| 게임 코드를 만드는 프로그램이 없습니다
+Download CaptainRecomp again and keep everything in its folder together (the zig and ctoadgen folders). ||| CaptainRecomp를 다시 다운로드하고 폴더의 모든 내용(zig와 ctoadgen 폴더)을 함께 두세요.
+(the zig folder) doesn't run ||| (zig 폴더) 실행되지 않습니다
+The game code builder can't run ||| 게임 코드를 만드는 프로그램을 실행할 수 없습니다
+Its compiler (zig\\zig.exe) is probably damaged. Download the release again, extract all of it, and check that your antivirus didn't change the zig folder. ||| 컴파일러(zig\\zig.exe)가 손상된 것 같습니다. 다시 다운로드하여 모두 압축을 풀고, 백신이 zig 폴더를 변경하지 않았는지 확인하세요.
+The game code couldn't be converted ||| 게임 코드를 변환하지 못했습니다
+Make sure there's about 2 GB free and try again. ||| 약 2 GB의 여유 공간을 확보한 뒤 다시 시도하세요.
+Game files incomplete ||| 게임 파일이 완전하지 않습니다
+Choose your game again. ||| 게임을 다시 선택하세요.
+Compiling shaders... ||| 셰이더를 컴파일하는 중...
+not here ||| 여기에 없음
+No game files yet: choose your extracted game (the folder with exefs and romfs). ||| 아직 게임 파일이 없습니다. 추출한 게임(exefs와 romfs가 있는 폴더)을 선택하세요.
+Ready to play ||| 플레이할 준비가 되었습니다
+Setup didn't start ||| 설치를 시작하지 못했습니다
+Try again. ||| 다시 시도하세요.
+Your game ||| 내 게임
+Invalid game ||| 사용할 수 없는 게임
+Confirm ||| 확인
+Install ||| 설치
+Install error ||| 설치 오류
+Starts without compiling. The shaders are made while you play, which shows as short stutters, and you are asked again at the next start. ||| 컴파일하지 않고 시작합니다. 셰이더가 플레이 중에 만들어져 짧은 끊김이 생기며, 다음에 시작할 때 다시 묻습니다.
+%d:%02d so far, about %d:%02d left in this step ||| %d:%02d 경과, 이 단계는 약 %d:%02d 남음
+%d:%02d so far ||| %d:%02d 경과
+The game closed unexpectedly last time ||| 지난번에 게임이 예기치 않게 종료되었습니다
+Continue to the game ||| 게임으로 계속
+Could not copy it. Attach the file instead. ||| 복사할 수 없습니다. 대신 파일을 첨부하세요.
+To report it: paste its text into the bug report. ||| 신고하려면 내용을 버그 보고서에 붙여 넣으세요.
+Copy the crash report ||| 오류 보고서 복사
+Copy ||| 복사
+Show the report file ||| 보고서 파일 표시
+Open ||| 열기
+Save and close ||| 저장하고 닫기
+Choose another folder ||| 다른 폴더 선택
+Captain Toad: Treasure Tracker, %s %s. ||| Captain Toad: Treasure Tracker, %s %s.
+No usable game in %s ||| %s에 사용할 수 있는 게임이 없습니다
+What we found ||| 찾은 것
+What is needed ||| 필요한 것
+Your own copy of the game, version 1.4.2, in a folder with exefs and romfs. ||| exefs와 romfs가 있는 폴더에 든, 직접 소유한 게임 사본(1.4.2 버전).
+Your files ||| 내 파일
+Nothing was changed. You can choose another folder at any time. ||| 아무것도 변경하지 않았습니다. 언제든지 다른 폴더를 선택할 수 있습니다.
+Checking your game... ||| 게임을 확인하는 중...
+Drop your game's folder here ||| 게임 폴더를 여기에 놓으세요
+This takes a moment ||| 잠시만 기다리세요
+or select to browse for it ||| 또는 선택하여 찾아보기
+What happens ||| 진행되는 일
+The game is checked, copied and prepared for your PC. Only once, and it takes several minutes. ||| 게임을 확인하고 복사하여 이 PC에 맞게 준비합니다. 한 번만 하며 몇 분 걸립니다.
+They are only read on this PC. Nothing is changed or uploaded. ||| 이 PC에서 읽기만 합니다. 아무것도 변경하거나 업로드하지 않습니다.
+Needs %.0f GB. Your saves are kept here too. ||| %.0f GB가 필요합니다. 저장 데이터도 여기에 보관됩니다.
+Needs %.0f GB and only %.0f GB are free. Choose a folder on another drive. ||| %.0f GB가 필요하지만 여유 공간은 %.0f GB뿐입니다. 다른 드라이브의 폴더를 선택하세요.
+Needs %.0f GB, %.0f GB are free. Your saves are kept here too. ||| %.0f GB가 필요하며 여유 공간은 %.0f GB입니다. 저장 데이터도 여기에 보관됩니다.
+Installs to ||| 설치 위치
+It takes several minutes and is done only once. ||| 몇 분 걸리며 한 번만 진행됩니다.
+You can keep using your PC. ||| PC를 계속 사용할 수 있습니다.
+Getting the game ready for this version. A few minutes, only once. ||| 이 버전에 맞게 게임을 준비하는 중입니다. 몇 분 걸리며 한 번만 합니다.
+About %d min left. You can keep using your PC. ||| 약 %d분 남았습니다. PC를 계속 사용할 수 있습니다.
+Game data ||| 게임 데이터
+Game code ||| 게임 코드
+Copying the levels, music and textures ||| 스테이지, 음악, 텍스처를 복사하는 중
+Converting it for your PC ||| 이 PC에 맞게 변환하는 중
+Preparing them for your graphics card, so the game doesn't stutter ||| 게임이 끊기지 않도록 그래픽 카드에 맞게 준비하는 중
+Waiting ||| 대기 중
+Try again ||| 다시 시도
+How far it got ||| 진행된 단계
+If it happens again ||| 다시 발생하면
+Report the problem with CaptainToadRecomp.log, from the install folder. ||| 설치 폴더의 CaptainToadRecomp.log를 첨부하여 문제를 신고하세요.
+Your copy of the game was not changed. ||| 게임 사본은 변경되지 않았습니다.
+not started ||| 시작 안 함
+In the game, Esc opens the menu. On a controller, press its two middle buttons together. ||| 게임에서는 Esc로 메뉴를 엽니다. 컨트롤러에서는 가운데의 두 버튼을 함께 누르세요.
+Open the game's folder ||| 게임 폴더 열기
+If you close this window, the installation stops. ||| 이 창을 닫으면 설치가 중단됩니다.
+That folder can't be used. Choose one you own, in Documents or on another drive. ||| 그 폴더는 사용할 수 없습니다. 문서 폴더나 다른 드라이브에서 본인 소유의 폴더를 선택하세요.
+Window size ||| 창 크기
+Plus ||| 플러스
+Minus ||| 마이너스
+D-pad Up ||| 방향 버튼 위
+D-pad Down ||| 방향 버튼 아래
+D-pad Left ||| 방향 버튼 왼쪽
+D-pad Right ||| 방향 버튼 오른쪽
+Left stick Up ||| 왼쪽 스틱 위
+Left stick Down ||| 왼쪽 스틱 아래
+Left stick Left ||| 왼쪽 스틱 왼쪽
+Left stick Right ||| 왼쪽 스틱 오른쪽
+Right stick Up ||| 오른쪽 스틱 위
+Right stick Down ||| 오른쪽 스틱 아래
+Right stick Left ||| 오른쪽 스틱 왼쪽
+Right stick Right ||| 오른쪽 스틱 오른쪽
+done ||| 완료
+failed ||| 실패
+DLC: Special Episode ||| DLC: 스페셜 에피소드
+DLC Special Episode ||| DLC 스페셜 에피소드
+Special Episode ||| 스페셜 에피소드
+Optional: if you have it, choose its folder ||| 선택 사항: 있다면 폴더를 선택하세요
+Select to change it ||| 선택하여 변경
+Select to remove it ||| 선택하여 제거
+That folder isn't the DLC ||| DLC 폴더가 아닙니다
+Choose another one or go on without it ||| 다른 폴더를 선택하거나 DLC 없이 계속하세요
+Continue ||| 계속
+Choose your game first ||| 먼저 게임을 선택하세요
+Which folders ||| 필요한 폴더
+The ones with your own copy: the game, version 1.4.2, with exefs and romfs, and the DLC if you have it. ||| 본인이 소유한 사본의 폴더: exefs와 romfs가 있는 1.4.2 버전 게임과, 있다면 DLC.
+Copying the DLC... ||| DLC 복사 중...
+The DLC couldn't be copied ||| DLC를 복사하지 못했습니다
+Add ||| 추가
+Preparing %.0f%% ||| 준비 중 %.0f%%
+Ready after a restart ||| 다시 시작하면 적용
+Added ||| 추가됨
+Adds the DLC Special Episode from your own copy: choose its folder.\n\nThe game isn't installed or converted again. Your saves and settings stay as they are. ||| 본인이 소유한 DLC 스페셜 에피소드를 추가합니다. 폴더를 선택하세요.\n\n게임을 다시 설치하거나 변환하지 않습니다. 저장 데이터와 설정은 그대로 유지됩니다.
+The DLC's levels are being copied.\n\nYou can keep playing meanwhile. ||| DLC의 스테이지를 복사하고 있습니다.\n\n그동안 계속 플레이할 수 있습니다.
+That folder isn't the DLC Special Episode.\n\nNothing was changed. You can choose another one. ||| DLC 스페셜 에피소드의 폴더가 아닙니다.\n\n변경된 것은 없습니다. 다른 폴더를 선택할 수 있습니다.
+The DLC couldn't be copied. Make sure there's about 1 GB free and try again. ||| DLC를 복사하지 못했습니다. 약 1 GB의 여유 공간을 확보하고 다시 시도하세요.
+The DLC Special Episode is copied. It will be in the title menu the next time you open the game. ||| DLC 스페셜 에피소드를 복사했습니다. 다음에 게임을 열면 타이틀 메뉴에 나타납니다.
+The DLC Special Episode is added. You'll find it in the title menu. ||| DLC 스페셜 에피소드가 추가되었습니다. 타이틀 메뉴에 있습니다.
+Closes the game and opens it again, with the DLC.\n\nProgress since your last save will be lost. ||| 게임을 종료하고 DLC가 적용된 상태로 다시 엽니다.\n\n마지막 저장 이후의 진행 상황은 사라집니다.
+Controller speaker ||| 컨트롤러 스피커
+Some of the game's sounds - the level book, the touch panels, items, power-ups, damage - come from the DualSense's speaker instead of the PC's. Player 1's controller only. ||| 게임의 일부 소리(코스 북, 터치 패널, 아이템, 파워업, 대미지)가 PC 대신 DualSense의 스피커에서 나옵니다. 1P 컨트롤러만 해당됩니다.
+Speaker volume ||| 스피커 음량
+How loud the DualSense's speaker plays those sounds. ||| DualSense의 스피커가 그 소리들을 재생하는 크기입니다.

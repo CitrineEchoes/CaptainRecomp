@@ -1,0 +1,569 @@
+# Japanese (日本語) for the in-game menu and the installer - runtime/ui/i18n.mm.
+# One per line: English ||| translation (keep the English exactly as the menu shows it).
+Close ||| 閉じる
+Show report file ||| レポートファイルを表示
+Recompiling the game code... ||| ゲームのコードを再コンパイル中...
+Left stick press ||| Lスティック押し込み
+Right stick press ||| Rスティック押し込み
+Right paddle 1 ||| 右パドル1
+Left paddle 1 ||| 左パドル1
+Right paddle 2 ||| 右パドル2
+Left paddle 2 ||| 左パドル2
+Touchpad ||| タッチパッド
+Menu ||| メニュー
+Cross ||| ×ボタン
+Circle ||| ○ボタン
+Options ||| Options
+(none) ||| (なし)
+Shake ||| 振る
+Screenshot ||| スクリーンショット
+connected ||| 接続済み
+None ||| なし
+Space ||| スペース
+Off ||| オフ
+Quality ||| 品質
+Balanced ||| バランス
+Performance ||| パフォーマンス
+Sharpness ||| シャープネス
+Captain Toad Configuration ||| Captain Toad 設定
+Auto ||| 自動
+Press a button (or a key)... ||| ボタン(またはキー)を押してください...
+Press a key or mouse button... ||| キーかマウスボタンを押してください...
+%s is now %s. ||| %s を %s に設定しました。
+Cancelled: %s unchanged. ||| キャンセル: %s は変更されません。
+Nothing pressed: %s unchanged. ||| 入力なし: %s は変更されません。
+Action ||| 操作
+Controller ||| コントローラー
+Keyboard ||| キーボード
+Press a button or key (Delete clears)... ||| ボタンかキーを押してください (Deleteで解除)...
+Controller: %s  (%s button names) ||| コントローラー: %s  (ボタン名: %s)
+No controller connected  (%s button names shown) ||| コントローラー未接続  (ボタン名: %s)
+Not assigned ||| 未割り当て
+Select a binding, then press the new button, key, mouse button or wheel. Esc (or 5 seconds) cancels. A button that's already in use is taken from the other input, which is left unassigned. ||| 割り当てを選び、新しいボタン、キー、マウスボタン、ホイールのどれかを入力します。Esc(または5秒経過)でキャンセル。使用中のボタンは元の割り当てから外れ、そちらは未割り当てになります。
+Controller bindings reset to the defaults. ||| コントローラーの割り当てを初期設定に戻しました。
+Keyboard bindings reset to the defaults. ||| キーボードの割り当てを初期設定に戻しました。
+%s is now %s; %s is now unassigned. ||| %s を %s に設定しました。%s は未割り当てになりました。
+Left stick ||| Lスティック
+Right stick ||| Rスティック
+Reset controller to defaults ||| コントローラーを初期設定に戻す
+Reset keyboard to defaults ||| キーボードを初期設定に戻す
+Bindings apply to the game only. Menus keep a fixed layout (A / Cross or Enter selects, B / Circle or Esc goes back), and the in-game menu always opens with F1 or Esc, or the controller's Create + Options (View + Menu, - and +) pressed together - so this page can't be locked out. The game's button icons follow the controller bindings. ||| 割り当てはゲーム中だけ有効です。メニューのボタンは固定で(A / ×ボタンかEnterで決定、B / ○ボタンかEscで戻る)、このメニューはF1かEsc、またはコントローラーのCreate + Options (View + Menu、- と +) の同時押しでいつでも開けます。ゲーム内のボタンアイコンはコントローラーの割り当てに合わせて変わります。
+Press a key ||| キーを押してください
+Press a button ||| ボタンを押してください
+Keyboard / Mouse ||| キーボード / マウス
+Buttons ||| ボタン
+Shoulders and triggers ||| L / R / ZL / ZR ボタン
+Plus and Minus ||| ＋ / － ボタン
+D-pad ||| 方向ボタン
+The Switch's  ||| Switch: 
+The controller's stick moves it; set a key for each direction here. Select the binding and press A (or click it), then press the new key or mouse button. Esc, or 5 seconds without a press, cancels. A key already in use is taken from the other input, which is left unassigned. ||| コントローラーのスティックで操作します。ここでは各方向のキーを設定できます。割り当てを選んでA(またはクリック)を押し、新しいキーかマウスボタンを押してください。Escか、5秒間入力がないとキャンセルします。使用中のキーは元の割り当てから外れ、そちらは未割り当てになります。
+Left / right choose the controller or the keyboard; A (or a click) changes it: then press the new button, key or mouse button. Esc, or 5 seconds without a press, cancels. A button already in use is taken from the other input, which is left unassigned. ||| 左 / 右でコントローラーかキーボードを選び、A(またはクリック)で変更します。続けて新しいボタン、キー、マウスボタンを押してください。Escか、5秒間入力がないとキャンセルします。使用中のボタンは元の割り当てから外れ、そちらは未割り当てになります。
+Defaults ||| 初期設定
+Every controller button back to its default. ||| コントローラーのボタンをすべて初期設定に戻します。
+Every key and mouse button back to its default. ||| キーとマウスボタンをすべて初期設定に戻します。
+Move the camera ||| カメラを動かす
+Turn the camera ||| カメラを回します
+Center the camera ||| カメラを正面に戻す
+Line the view up behind Toad ||| 視点をキノピオ隊長の後ろに合わせます
+Walk ||| 歩く
+Move Toad ||| キノピオ隊長を動かします
+Run ||| 走る
+Move faster ||| 速く移動します
+Aim the cursor ||| カーソルでねらう
+Tilt the controller to move the pointer ||| コントローラーを傾けてポインターを動かします
+Center the cursor ||| カーソルを中央に戻す
+Bring the pointer back ||| ポインターを元の位置に戻します
+Use the cursor ||| カーソルを使う
+Turn things on the screen on or off with the cursor ||| カーソルで画面上のしかけを動かします
+Zoom in / out ||| ズームイン / アウト
+Change the camera's zoom ||| カメラのズームを変えます
+Pluck / Throw ||| 引っこ抜く / 投げる
+Pick up or throw things ||| ものを拾ったり投げたりします
+Headlamp on / off ||| ヘッドライト オン / オフ
+Turn the headlamp on or off ||| ヘッドライトをつけたり消したりします
+Look around ||| 見回す
+Move the camera freely ||| カメラを自由に動かします
+Hold it and move the right stick ||| 押したままRスティックを動かします
+Slide a finger on the touchpad ||| タッチパッドを指でなぞります
+Move the mouse ||| マウスを動かします
+Hold the right button and move the mouse ||| 右ボタンを押したままマウスを動かします
+Keyboard and Mouse ||| キーボードとマウス
+Arrow keys ||| 矢印キー
+Mouse ||| マウス
+Right button + mouse ||| 右ボタン + マウス
+Gyro ||| ジャイロ
+Touchpad press ||| タッチパッドを押す
+Current display ||| 現在のディスプレイ
+Display ||| ディスプレイ
+Back ||| 戻る
+Start ||| Start
+Recommended: ||| おすすめ:
+Memory ||| メモリ
+Graphics memory ||| グラフィックメモリ
+System memory ||| システムメモリ
+Near the limit: the game may stutter or stop. Lower Internal resolution, Shadow quality, the upscaler or frame generation, or set Memory use to Low. ||| 上限に近づいています。ゲームがカクついたり停止したりするおそれがあります。内部解像度、影の品質、アップスケール、フレーム生成を下げるか、メモリ使用量を「低」にしてください。
+Graphics memory for the picture: ||| 画面用のグラフィックメモリ:
+now ||| 現在
+Graphics memory for the shadow maps: ||| 影用のグラフィックメモリ:
+at this resolution ||| この解像度の場合
+Monitor ||| モニター
+Moves the game to the selected display. Works in windowed, borderless and exclusive fullscreen. Current display leaves window placement to you. Display numbers follow the connected display list; select again if that list changes. An unavailable display falls back to the primary display. ||| 選んだディスプレイにゲームを移動します。ウィンドウ、ボーダーレス、排他的フルスクリーンのどれでも使えます。「現在のディスプレイ」ではウィンドウの位置を自由に決められます。番号は接続中のディスプレイの順です。変わったときは選び直してください。使えないディスプレイの場合はメインのディスプレイになります。
+Which graphics card draws the game. Until you pick one, a dedicated card is used over integrated graphics. Choose another for a laptop that starts on the wrong one, or to compare. In use: %s.%s ||| ゲームを描画するグラフィックカードです。選ぶまでは、内蔵グラフィックより専用カードが優先されます。ノートPCで違うほうが使われるときや、比べたいときに変更してください。使用中: %s。%s
+\n\nApplies when the game starts again. ||| \n\nゲームを次に起動したときに反映されます。
+Graphics card ||| グラフィックカード
+Windowed ||| ウィンドウ
+Borderless ||| ボーダーレス
+Exclusive fullscreen ||| 排他的フルスクリーン
+Display mode ||| 画面モード
+Borderless uses the desktop's resolution. Exclusive fullscreen requests a monitor display mode. F11 and Alt+Enter toggle between the window and your last fullscreen mode. ||| ボーダーレスはデスクトップの解像度を使います。排他的フルスクリーンはモニターに画面モードを要求します。F11とAlt+Enterで、ウィンドウと最後に使ったフルスクリーンを切り替えます。
+Desktop ||| デスクトップ
+Display resolution ||| 画面の解像度
+The window's size, or in exclusive fullscreen the monitor's mode - the sizes your monitor offers. The first choice: in a window, the window's current size (it keeps the size you give it); in exclusive fullscreen, the desktop's resolution. Borderless always uses the desktop resolution. ||| ウィンドウのサイズ、または排他的フルスクリーンでのモニターのモードです(モニターが対応するサイズ)。最初の項目は、ウィンドウでは現在のサイズ(変更したサイズを保ちます)、排他的フルスクリーンではデスクトップの解像度です。ボーダーレスは常にデスクトップの解像度を使います。
+The monitor's ||| モニターの設定
+Refresh rate ||| リフレッシュレート
+The monitor's refresh rate in exclusive fullscreen (windowed and borderless use the desktop's: change it in your system's display settings). Until you pick one: the highest rate your monitor offers that is a multiple of the frame rate (120 Hz on a 144 Hz monitor at 60 FPS), so every frame is shown for the same time - the smoothest picture. Other rates (144 Hz at 60 FPS) show frames for uneven times: judder. ||| 排他的フルスクリーンでのモニターのリフレッシュレートです(ウィンドウとボーダーレスはデスクトップの設定に従います。システムの画面設定で変更してください)。選ぶまでは、フレームレートの倍数のうちモニターで最も高いものを使います(144 Hzのモニターで60 FPSなら120 Hz)。すべてのフレームが同じ時間だけ表示され、最もなめらかになります。それ以外(60 FPSで144 Hzなど)では表示時間がばらつき、動きが少しぎこちなくなります。
+Match display ||| 画面に合わせる
+Aspect ratio ||| アスペクト比
+The picture's shape. 16:9: the Switch's. Match display: your screen's own, without black bars. 16:10 shows more above and below; 21:9 and 32:9 show more at the sides. Where your screen's shape is another, black bars fill the rest. Changes at once. ||| 画面の形です。16:9はSwitchと同じです。「画面に合わせる」は黒帯なしでお使いの画面の形になります。16:10は上下が、21:9と32:9は左右が広く見えます。画面の形が違うときは、余った部分が黒帯になります。すぐに反映されます。
+Frame rate ||| フレームレート
+How many images a second the game draws. Above 60, each one is drawn by the game with the camera and the characters where they are in between; the game itself keeps its own speed. Your screen's refresh rate has to be as high for you to see them all. Match display: the rate that suits your screen. ||| ゲームが1秒間に描画する枚数です。60を超えると、カメラとキャラクターを中間の位置に置いた画面もゲームが描画します。ゲーム自体の速さは変わりません。すべて表示するには、画面のリフレッシュレートも同じだけ必要です。「画面に合わせる」はお使いの画面に合った値になります。
+Fast (Mailbox) ||| 高速 (Mailbox)
+Adaptive (Relaxed) ||| 適応 (Relaxed)
+VSync ||| VSync
+On: classic vsync - each frame waits for the screen's next refresh, no tearing (a late frame waits a whole refresh; with G-Sync / FreeSync the screen follows the game instead). Fast (Mailbox): no tearing and no waiting - the screen shows the newest finished frame at each refresh. Adaptive (Relaxed): as On, but a late frame goes out at once (tearing only then). Off (the default): frames go out the moment they're done - the lowest input delay, with tearing. Where the GPU or driver lacks one, the closest it has is used. ||| オン: 通常の垂直同期です。各フレームが画面の次の更新を待つので、画面の乱れ(ティアリング)が出ません(遅れたフレームは更新をまる1回待ちます。G-Sync / FreeSyncでは画面がゲームに合わせます)。高速 (Mailbox): 乱れも待ち時間もなく、更新のたびに最新のフレームを表示します。適応 (Relaxed): オンと同じですが、遅れたフレームはすぐに表示します(そのときだけ乱れが出ます)。オフ(初期設定): できたフレームをすぐに表示します。入力の遅れは最小ですが、乱れが出ます。グラフィックカードやドライバーが対応していない場合は、最も近いものを使います。
+Resolution ||| 解像度
+Rendering at %.0f x %.0f. ||| %.0f x %.0f で描画中。
+How sharp the 3D image is - each choice shows the size it renders at in this window and picture shape. Shown as your screen's resolution: that resolution (at least the Switch's 1600 x 900). 100% (the default): exactly your screen's pixels. 75% / 50% / 25%: a share of the display, for slower machines; the fixed sizes render at exactly that, above the screen's for a sharper picture (supersampling). ||| 3D画面の細かさです。各項目には、現在のウィンドウと画面の形で描画するサイズが表示されます。100%(初期設定)は画面のピクセル数と同じです(最低でもSwitchの1600 x 900)。75% / 50% / 25%は画面に対する割合で、遅いPC向けです。固定サイズはそのままのサイズで描画し、画面より大きければよりくっきりします(スーパーサンプリング)。
+Internal resolution ||| 内部解像度
+Bilinear ||| バイリニア
+Anti-aliasing ||| アンチエイリアス
+Smooths jagged edges of the game image before it is scaled to the window. SMAA: finds the edges and blends only along them, so textures stay sharp (the better look). FXAA: one quick pass that softens every high-contrast edge - the lightest on the GPU, a little softer. Most useful at a lower internal resolution. (MSAA isn't offered: the game lights its scene in several full-screen passes after the geometry, where MSAA has nothing to work on - a higher internal resolution, 2x and up, is the supersampling that works.) ||| ウィンドウに拡大する前に、ゲーム画面のギザギザをなめらかにします。SMAA: 輪郭を見つけてそこだけをなじませるので、テクスチャはくっきりしたままです(最もきれい)。FXAA: コントラストの強い輪郭を一度にやわらげます。最も軽く、少しぼやけます。内部解像度が低いときに特に効果があります。(MSAAはありません。このゲームは形を描いたあとに画面全体で何度も照明を計算するため、MSAAが働きません。代わりに内部解像度を2x以上にすると効果があります。)
+Upscaling ||| アップスケール
+Upscale method ||| アップスケール方式
+How the picture is upscaled to the window. Off: the game renders plainly at the internal resolution and is scaled with plain bilinear filtering. AMD FSR 1: edge-aware upscaling and sharpening of each frame. Mitchell-Netravali: a smooth bicubic filter, softer and without added sharpening. For either, set Internal resolution below your screen's (75% for example); at your screen's resolution there is nothing to scale. Changes during play. ||| 画面をウィンドウのサイズに拡大する方法です。オフ: 内部解像度で描画し、単純なバイリニアで拡大します。AMD FSR 1: 輪郭を保ちながら拡大し、各フレームをくっきりさせます。Mitchell-Netravali: なめらかなバイキュービックで、よりやわらかく、シャープ処理はしません。どちらも、内部解像度を画面より低く(75%など)してください。画面と同じ解像度では拡大するものがありません。プレイ中に反映されます。
+FSR 1 RCAS sharpening. 0% bypasses the pass. ||| FSR 1のRCASシャープネスです。0%では使いません。
+Image ||| 画質
+Game ||| ゲーム
+Keeps ground, roads and walls seen at a shallow angle sharp into the distance. Only surface textures are raised; shadows and screen effects keep the game's setting. Game: the level the game asks for, as on the Switch. ||| 斜めから見た地面、道、壁を遠くまでくっきり保ちます。変わるのは表面のテクスチャだけで、影や画面効果はゲームの設定のままです。ゲーム: Switchと同じく、ゲームが指定する値です。
+Anisotropic filtering ||| 異方性フィルタリング
+High ||| 高
+Ultra ||| 最高
+Surface textures use a sharper level of detail: crisper ground, walls and clothing at a distance and at high resolutions. High: half a level sharper, Ultra: a full level. Fine patterns can shimmer a little more without anti-aliasing. Switch: as on the Switch. ||| テクスチャをより細かい段階で表示します。遠くや高解像度で、地面、壁、服がくっきりします。高は半段階、最高は1段階細かくなります。アンチエイリアスなしでは、細かい模様が少しちらつくことがあります。Switch: Switchと同じです。
+Texture detail ||| テクスチャの細かさ
+High (2x) ||| 高 (2x)
+Ultra (4x) ||| 最高 (4x)
+Shadow quality ||| 影の品質
+Draws the game's shadow maps at 2x or 4x their size: sharper, steadier shadow edges without the stair steps. Costs some GPU time and video memory (Ultra: about 300 MB more). Switch: as on the Switch. Applies from the next area loaded. ||| 影を2倍または4倍のサイズで描画します。影の輪郭が段差なくくっきりして安定します。グラフィックの処理時間とメモリを少し使います(最高は約300 MB増)。Switch: Switchと同じです。次に読み込むエリアから反映されます。
+Smooth color gradients ||| なめらかな色の変化
+Fixes color banding: in night skies, fog, water and dark rooms the game's colors change in visible steps (bands or rings) instead of a smooth fade - on the Switch too. On: the game's picture is kept in more precise colors until it reaches the screen, with a fine, invisible grain there that hides the steps. Costs almost nothing. Off: the picture exactly as on the Switch. ||| 色の段差を直します。夜空、霧、水、暗い部屋では、Switchでもゲームの色がなめらかに変わらず、帯や輪のような段差が見えます。オン: 画面に出るまで色をより正確に保ち、目に見えない細かな粒子で段差を隠します。負荷はほとんどありません。オフ: Switchとまったく同じ画面です。
+Frame rate counter ||| FPSカウンター
+Show FPS ||| FPSを表示
+Shows the frame rate in the top right corner. ||| 画面右上にフレームレートを表示します。
+Performance overlay ||| パフォーマンス表示
+Shows the frame rate and frame times with a graph, GPU / CPU / memory use, temperatures and power where your PC reports them, and the upscaler and resolution. Hidden while this menu is open. Choose its parts below. ||| フレームレートとフレーム時間のグラフ、GPU / CPU / メモリの使用量、PCが対応していれば温度と消費電力、アップスケールと解像度を表示します。このメニューを開いている間は隠れます。表示する項目は下で選べます。
+Top right ||| 右上
+Top left ||| 左上
+Bottom right ||| 右下
+Bottom left ||| 左下
+Small ||| 小
+Medium ||| 中
+Large ||| 大
+Overlay position ||| 表示の位置
+The corner of the picture the performance overlay sits in. ||| パフォーマンス表示を置く画面の隅です。
+Overlay size ||| 表示のサイズ
+The size of the performance overlay's text. ||| パフォーマンス表示の文字の大きさです。
+Overlay background ||| 表示の背景
+How solid the overlay's background is. 0% shows only the text. ||| 表示の背景の濃さです。0%では文字だけになります。
+Show GPU ||| GPUを表示
+GPU use, temperature, power draw, video memory and clock speed. Temperature, power and clock need an NVIDIA card, or Linux with an AMD or Intel one. ||| GPUの使用率、温度、消費電力、ビデオメモリ、クロックです。温度、電力、クロックにはNVIDIAのカード、またはLinuxとAMDかIntelのカードが必要です。
+Show CPU ||| CPUを表示
+CPU use, the game's own share of it, and on Linux the CPU's temperature. ||| CPUの使用率、そのうちゲームの分、Linuxでは温度も表示します。
+Show memory ||| メモリを表示
+The PC's memory in use, and the game's own. ||| PCで使用中のメモリと、ゲームが使っている分です。
+Show frame time graph ||| フレーム時間のグラフを表示
+A line of the last frames' times: flat when the game runs evenly, a spike at each hitch. ||| 直近のフレーム時間の線です。安定していれば平らで、カクつくたびに山ができます。
+Show hardware names ||| ハードウェア名を表示
+The names of the graphics card and the processor. ||| グラフィックカードとプロセッサの名前です。
+Show upscaler and resolution ||| アップスケールと解像度を表示
+The upscaler and anti-aliasing in use, and the game's internal resolution next to its size on screen. ||| 使用中のアップスケールとアンチエイリアス、内部解像度と画面上のサイズです。
+Optimizations ||| 最適化
+On + Boost ||| オン + Boost
+Low latency (NVIDIA Reflex) ||| 低遅延 (NVIDIA Reflex)
+Less delay between your input and the picture: the game starts each frame as late as it can instead of queuing frames ahead. Boost also keeps the GPU clocks up. Always on with DLSS frame generation. Applies the next time the game starts. ||| 入力から画面までの遅れを減らします。フレームをため込まず、できるだけ遅く始めます。BoostはGPUのクロックも高く保ちます。DLSSのフレーム生成では常にオンです。ゲームを次に起動したときに反映されます。
+NVIDIA graphics cards only: not available with this one. ||| NVIDIAのグラフィックカード専用です。このカードでは使えません。
+Shaders ||| シェーダー
+No ||| いいえ
+At next start ||| 次回起動時
+Compile shaders ||| シェーダーをコンパイル
+At next start: the game's shader archives and the pipeline states recorded during play are compiled the next time the game starts (a window shows the progress; a few minutes). Use after a driver update or after visiting new areas. No: nothing extra at start. ||| 次回起動時: ゲームのシェーダーと、プレイ中に記録した状態を、次の起動時にコンパイルします(進み具合がウィンドウに出ます。数分かかります)。ドライバーの更新後や、新しいエリアに行ったあとに使ってください。いいえ: 起動時に何も追加しません。
+Asynchronous shader building ||| シェーダーの非同期コンパイル
+On: when something is drawn before its shader is ready, the game keeps running and the object appears a moment later (or the picture is held for a frame) - no stutter. Off: nothing is ever missing, but the game pauses while the shader builds (a short hitch). ||| オン: シェーダーの準備ができていなくてもゲームは止まらず、少し遅れて表示されます(または画面が一瞬そのままになります)。カクつきはありません。オフ: 表示が欠けることはありませんが、シェーダーができるまでゲームが短く止まります。
+Sound ||| サウンド
+Volume ||| 音量
+The game's volume. 100% is the game's own level; above it, louder. ||| ゲームの音量です。100%がゲーム本来の音量で、それより上は大きくなります。
+Stereo ||| ステレオ
+5.1 surround ||| 5.1サラウンド
+Audio output ||| 音声出力
+What the game mixes for. 5.1 surround: the game's own 5.1 mix (front, centre, subwoofer, rear) - needs a 5.1 or 7.1 speaker setup in your system's sound settings. Stereo: two channels. Until you pick one: 5.1 when your sound device is set up with 6 or more channels. Applies the next time the game starts. ||| ゲームの音のミックス方法です。5.1サラウンド: ゲーム本来の5.1ミックス(前、中央、サブウーファー、後ろ)です。システムのサウンド設定で5.1か7.1のスピーカーが必要です。ステレオ: 2チャンネルです。選ぶまでは、サウンド機器が6チャンネル以上なら5.1になります。ゲームを次に起動したときに反映されます。
+Mute in background ||| バックグラウンドで消音
+No sound while the game's window isn't in front (another window is active). The sound comes back as soon as you switch back. ||| ゲームのウィンドウが手前にないとき(ほかのウィンドウを使用中)は音を消します。戻るとすぐに音が出ます。
+Updates ||| アップデート
+This version ||| このバージョン
+The version of CaptainRecomp you're running. ||| 使用中のCaptainRecompのバージョンです。
+Looks for a newer release on the project's GitHub page. ||| プロジェクトのGitHubページで新しいバージョンを探します。
+Not set up ||| 未設定
+This build has no update source. ||| このビルドには更新元がありません。
+Check now ||| 今すぐ確認
+Checking... ||| 確認中...
+Up to date ||| 最新です
+%s available ||| %s があります
+Downloading %.0f%% ||| ダウンロード中 %.0f%%
+%s installed ||| %s をインストールしました
+Didn't work ||| 失敗しました
+Check for updates ||| アップデートを確認
+Downloads %s from GitHub and puts it over this install's program files. Your game files, saves and settings stay. After the restart the game code is rebuilt for the new version if it needs to be (a few minutes, once). ||| GitHubから%sをダウンロードし、このインストールのプログラムファイルを置き換えます。ゲームのファイル、セーブデータ、設定はそのまま残ります。再起動後、必要なら新しいバージョン用にゲームのコードを作り直します(数分、1回だけ)。
+Download and install ||| ダウンロードしてインストール
+Restart now ||| 今すぐ再起動
+Starts the new version. Progress since your last save is lost. ||| 新しいバージョンを起動します。最後のセーブからの進行は失われます。
+What's new ||| 変更点
+Opens the release's page on GitHub in your browser. ||| このバージョンのGitHubページをブラウザーで開きます。
+Project page ||| プロジェクトのページ
+Opens the project's GitHub page in your browser. ||| プロジェクトのGitHubページをブラウザーで開きます。
+Check at start ||| 起動時に確認
+Looks for a new release each time the game starts (in the background; only GitHub is contacted, and nothing about you or your game is sent). ||| ゲームを起動するたびに新しいバージョンを探します(バックグラウンドで。接続先はGitHubだけで、あなたやゲームの情報は送りません)。
+Quit ||| 終了
+Quit to Desktop ||| デスクトップに戻る
+Progress since your last save will be lost. ||| 最後のセーブからの進行は失われます。
+Restore defaults? ||| 設定を初期化しますか?
+Every setting goes back to the default: the game looks and runs as on the Switch, fullscreen at your display's resolution. ||| すべての設定が初期設定に戻ります。ゲームはSwitchと同じ見た目と動きになり、画面の解像度でフルスクリーン表示されます。
+Kept: your controls, languages, graphics card and volume. Your current settings are saved as a backup file next to settings.ini. ||| 操作、言語、グラフィックカード、音量は残ります。現在の設定はsettings.iniと同じ場所にバックアップされます。
+Cancel ||| キャンセル
+Restore defaults ||| 設定を初期化
+The backup couldn't be written: nothing was changed. ||| バックアップを保存できませんでした。何も変更していません。
+Defaults restored. Your old settings: %s ||| 設定を初期化しました。以前の設定: %s
+Defaults restored. ||| 設定を初期化しました。
+Menu language ||| メニューの言語
+This menu's own language, and the configuration screen's. Until you pick one: the game's language when the menu has a translation for it, else English. Changes at once. The game's own text language is System language, below. ||| このメニューと設定画面の言語です。選ぶまでは、翻訳があればゲームの言語、なければ英語になります。すぐに反映されます。ゲーム自体の言語は、下の「システムの言語」です。
+System language ||| システムの言語
+Language ||| 言語
+The game's text language. Until you pick one it follows your system's language. The game reads it only as it starts: Restart now (below) applies it. ||| ゲームの文章の言語です。選ぶまではシステムの言語に従います。ゲームは起動時にだけ読み込むので、下の「今すぐ再起動」で反映されます。
+Press again to confirm ||| もう一度押すと決定
+Starts the game again at once, in the language chosen above - the window stays open. Progress since the game last saved is lost. Press twice: the first press asks. ||| 上で選んだ言語でゲームをすぐに起動し直します。ウィンドウは開いたままです。最後のセーブからの進行は失われます。1回目で確認、2回目で実行します。
+Controls ||| 操作
+Camera ||| カメラ
+Invert camera left / right ||| カメラの左右を反転
+Moving the right stick left turns the camera right instead. ||| Rスティックを左に倒すと、カメラが右に回ります。
+Invert camera up / down ||| カメラの上下を反転
+Moving the right stick up turns the camera down instead. ||| Rスティックを上に倒すと、カメラが下に回ります。
+Invert first person up / down ||| 主観視点の上下を反転
+The same for up and down while you look through Toad's eyes. ||| キノピオ隊長の目線で見ているときの上下を反転します。
+Keyboard and mouse ||| キーボードとマウス
+Button prompts ||| ボタンアイコン
+The game's button icons. Auto switches them as you play: the keys you bound after you use the keyboard or mouse, the controller's own buttons after you use a controller. Keyboard and mouse, Switch, Xbox and PlayStation always show those. ||| ゲーム内のボタンアイコンです。自動ではプレイ中に切り替わり、キーボードやマウスを使うと割り当てたキー、コントローラーを使うとそのボタンになります。キーボードとマウス、Switch、Xbox、PlayStationは常にそのアイコンを表示します。
+Motion controls ||| モーション操作
+The controller's gyro and accelerometer for the game's motion moves: tilt or shake it where the game asks. Needs a controller with motion sensors (PlayStation, Switch Pro). ||| コントローラーのジャイロと加速度センサーを、ゲームのモーション操作に使います。ゲームの指示に合わせて傾けたり振ったりしてください。モーションセンサー付きのコントローラー(PlayStation、Switch Pro)が必要です。
+Move the cursor with ||| カーソルの操作方法
+What moves the game's cursor. Gyro: tilt the controller. Right stick: hold L2 / ZL and move the right stick - L2 / ZL no longer centres the camera then: press the left stick (L3) to line the camera up behind Toad. Touchpad (PlayStation controllers): slide a finger on it, like a laptop's. A controller without the one chosen uses the right stick. Pressing or tapping the touchpad touches, except with the right stick (R2 / ZR touches). ||| ゲームのカーソルを動かす方法です。ジャイロ: コントローラーを傾けます。Rスティック: L2 / ZLを押したままRスティックを動かします。このときL2 / ZLではカメラが戻らないので、Lスティックを押し込んで(L3)カメラをキノピオ隊長の後ろに合わせます。タッチパッド(PlayStationのコントローラー): ノートPCのように指でなぞります。選んだ機能がないコントローラーではRスティックを使います。タッチパッドを押すかたたくとタッチになります。Rスティックの場合はR2 / ZRでタッチします。
+Invert gyro X ||| ジャイロXを反転
+If a motion move goes the wrong way on your controller: X turns tilting forward / back the other way round. ||| モーション操作が逆に動くとき: Xは前後の傾きを反転します。
+Invert gyro Y ||| ジャイロYを反転
+If a motion move goes the wrong way on your controller: Y turns turning left / right the other way round. ||| モーション操作が逆に動くとき: Yは左右の回転を反転します。
+Gyro sensitivity ||| ジャイロの感度
+How far turning the controller turns what the game aims with motion. 100% is the controller's own movement. ||| コントローラーを回したとき、モーションでねらう向きがどれだけ動くかです。100%はコントローラーの動きと同じです。
+Gyro calibration ||| ジャイロの補正
+Calibrating... ||| 補正中...
+Done ||| 完了
+Calibrate ||| 補正する
+No controller with a gyro is connected. ||| ジャイロ付きのコントローラーが接続されていません。
+Calibrating: keep the controller still... ||| 補正中: コントローラーを動かさないでください...
+Done: the offset is saved and used from now on. ||| 完了: 補正値を保存しました。今から使われます。
+Lay the controller flat and still, then press it: its gyro's offset at rest is measured (2 seconds) and saved. Use it if the game sees motion while the controller lies still. ||| コントローラーを平らな場所に置き、動かさずにここを押してください。静止時のジャイロのずれを測り(2秒)、保存します。置いたままなのにゲームが動きを感知するときに使ってください。
+Motion from a DSU server ||| DSUサーバーのモーション
+Receiving motion from the DSU server. ||| DSUサーバーからモーションを受信中です。
+Waiting for a DSU server on this PC (127.0.0.1, port 26760; settings.ini dsu_host, dsu_port, dsu_slot change it). ||| このPCのDSUサーバーを待っています (127.0.0.1、ポート26760。settings.iniのdsu_host、dsu_port、dsu_slotで変更できます)。
+Gyro and accelerometer from a DSU (cemuhook) server - DS4Windows, BetterJoy, Handheld Companion - instead of the controller: for controllers whose motion the game can't read itself, such as with Steam Input on. When the server stops sending, the controller's own sensors are used again. ||| コントローラーの代わりに、DSU (cemuhook) サーバー(DS4Windows、BetterJoy、Handheld Companionなど)のジャイロと加速度を使います。Steam Inputがオンのときなど、ゲームがモーションを直接読めないコントローラー向けです。サーバーからの送信が止まると、コントローラー自身のセンサーに戻ります。
+Vibration ||| 振動
+The controller's rumble, as the game sends it (the Switch's HD rumble on the controller's motors). Off: no rumble at all. DualSense and Switch Pro controllers use their own motors through it. ||| ゲームが送るとおりのコントローラーの振動です(SwitchのHD振動をコントローラーのモーターで再現します)。オフ: 振動しません。DualSenseとSwitch Proのコントローラーは本体のモーターを使います。
+Vibration strength ||| 振動の強さ
+How strong the controller's rumble is. ||| コントローラーの振動の強さです。
+Switch 2 controllers (Bluetooth) ||| Switch 2のコントローラー (Bluetooth)
+The Switch 2 Pro Controller and Joy-Con 2 over Bluetooth, with their gyro and the game's HD rumble - no other program needed. Applies at the next start. Then hold the small Sync button on the controller until its lights sweep; after that any button reconnects it. Don't pair it in Windows' Bluetooth settings: the game connects it. ||| Switch 2 ProコントローラーとJoy-Con 2をBluetoothで使います。ジャイロとゲームのHD振動に対応し、ほかのソフトは必要ありません。次回起動時に反映されます。起動後、コントローラーの小さなシンクロボタンを、ランプが流れるまで長押ししてください。次からはどのボタンでも再接続します。WindowsのBluetooth設定ではペアリングしないでください。ゲームが接続します。
+Adaptive triggers ||| アダプティブトリガー
+DualSense controllers: R2 vibrates and resists with what the cursor touches - enemies, coins, switches. For each player with a DualSense who moves the cursor with the gyro or the right stick: not with the touchpad, the mouse or another controller. Needs Vibration on. Off: R2 stays loose. ||| DualSenseのコントローラー: カーソルが触れているもの(敵、コイン、スイッチ)に合わせてR2が振動し、重くなります。DualSenseのカーソルをジャイロかRスティックで動かす場合だけで、タッチパッド、マウス、ほかのコントローラーでは働きません。振動をオンにしてください。オフ: R2は軽いままです。
+Sticks ||| スティック
+Left stick deadzone ||| Lスティックの遊び
+How far the left stick moves before it counts. Raise it if Toad moves on his own. The default is 5%. ||| Lスティックがどれだけ動いたら反応するかです。キノピオ隊長が勝手に動くときは上げてください。初期設定は5%です。
+Right stick deadzone ||| Rスティックの遊び
+How far the right stick moves before it counts. Raise it if the camera or the map pointer moves on its own (the map's pointer drifting away from what you select is a sign of it). The default is 5%. ||| Rスティックがどれだけ動いたら反応するかです。カメラやマップのポインターが勝手に動くときは上げてください。初期設定は5%です。
+Now: left %3.0f%%, right %3.0f%% of a full tilt ||| 現在: 左 %3.0f%%、右 %3.0f%% (最大の傾きに対して)
+Left stick range ||| Lスティックの範囲
+How much of a full tilt the left stick's end gives. Above 100% a full tilt comes before the stick's end (a worn or small stick that doesn't reach it); below 100% the stick's end gives less. ||| Lスティックを端まで倒したときの傾きの大きさです。100%より上では端の手前で最大になります(すり減ったり小さかったりして届かないスティック向け)。100%より下では端でも小さくなります。
+Right stick range ||| Rスティックの範囲
+How much of a full tilt the right stick's end gives. Above 100% a full tilt comes before the stick's end; below 100% the stick's end gives less. ||| Rスティックを端まで倒したときの傾きの大きさです。100%より上では端の手前で最大になり、100%より下では端でも小さくなります。
+Mouse horizontal speed ||| マウスの左右の速さ
+How far the camera turns left and right for a mouse movement. The camera turns as far as the mouse moves, at once - no easing as with a stick. ||| マウスを動かしたときにカメラが左右に回る量です。スティックのような緩やかさはなく、マウスの動きの分だけすぐに回ります。
+Mouse vertical speed ||| マウスの上下の速さ
+How far the camera turns up and down for a mouse movement. ||| マウスを動かしたときにカメラが上下に回る量です。
+Mouse smoothing ||| マウスのなめらかさ
+Evens out the camera's steps when the mouse moves: each update blends in the ones before. The camera still turns as far in total, slightly later. 0%: raw, as the mouse moves. ||| マウスを動かしたときのカメラの動きをならします。それまでの動きを少しずつ混ぜます。回る量の合計は同じで、少し遅れます。0%: マウスの動きそのままです。
+Invert mouse left / right ||| マウスの左右を反転
+Moving the mouse left turns the camera right instead. ||| マウスを左に動かすと、カメラが右に回ります。
+Invert mouse up / down ||| マウスの上下を反転
+Moving the mouse up turns the camera down instead. ||| マウスを上に動かすと、カメラが下に回ります。
+Mouse in menus ||| メニューでのマウス
+In the game's own menus: right click or the mouse's Back button goes back (B), the wheel moves up and down. Mouse buttons you bound to something else keep that binding. Not while you play. Left click always touches the screen where the pointer is, with this on or off. ||| ゲーム自体のメニューで、右クリックかマウスの戻るボタンで戻り(B)、ホイールで上下に動きます。ほかの操作に割り当てたマウスボタンは、その割り当てのままです。プレイ中は働きません。左クリックは、この設定に関係なく、常にポインターの位置をタッチします。
+Restore control defaults ||| 操作の設定を初期化
+Vibration, motion (gyro), sticks and deadzones, the mouse and the controller type go back to their defaults - as on the Switch where the Switch has the setting. Your button bindings stay (the buttons above the table reset those). Press twice: the first press asks. ||| 振動、モーション(ジャイロ)、スティックと遊び、マウス、コントローラーの種類が初期設定に戻ります。Switchに同じ設定があるものはSwitchと同じです。ボタンの割り当ては残ります。1回目で確認、2回目で実行します。
+Enter your name ||| 名前を入力してください
+Enter  confirm      Esc  cancel      (%d / %d) ||| Enter  決定      Esc  キャンセル      (%d / %d)
+OK ||| OK
+Audio ||| オーディオ
+Graphics ||| グラフィック
+Accessibility ||| アクセシビリティ
+Layout ||| 操作図
+Enter ||| Enter
+Left ||| 左
+Right ||| 右
+Up ||| 上
+Down ||| 下
+Select ||| 選択
+Play ||| プレイ
+Left / Right ||| 左 / 右
+Up / Down ||| 上 / 下
+Move ||| 移動
+Category ||| カテゴリー
+Change ||| 変更
+Native AA ||| ネイティブAA
+Upscaler: %s | Anti-aliasing: %s ||| アップスケール: %s | アンチエイリアス: %s
+Update %s available ||| アップデート %s があります
+F1 > Updates to install it ||| F1 > アップデート でインストールできます
+Which screen the game shows on. ||| ゲームを表示する画面です。
+Your main screen. ||| メインの画面。
+A window, borderless full screen, or exclusive full screen. ||| ウィンドウ、ボーダーレス、排他的フルスクリーンから選びます。
+Borderless (the default). ||| ボーダーレス(初期設定)。
+The size of the window, or of the screen mode in exclusive full screen. ||| ウィンドウのサイズ、または排他的フルスクリーンの画面モードのサイズです。
+Desktop (the default). ||| デスクトップ(初期設定)。
+How many times a second the screen updates (exclusive full screen only). ||| 画面が1秒間に更新される回数です(排他的フルスクリーンのみ)。
+The one shown first (the default): the highest a multiple of the frame rate. ||| 最初に表示されているもの(初期設定)。フレームレートの倍数で最も高い値です。
+Lines the frames up with the screen's refreshes, so the picture never tears (splits in two). ||| フレームを画面の更新に合わせ、画面が上下にずれて見えるのを防ぎます。
+Off for the lowest input delay (the default). Fast if you see tearing. On with a G-Sync / FreeSync screen. ||| 入力の遅れを最小にするならオフ(初期設定)。画面の乱れが見えるなら高速。G-Sync / FreeSyncの画面ならオン。
+The picture's shape. 16:9 is the Switch's. ||| 画面の形です。16:9はSwitchと同じです。
+16:9 for the Switch's picture; Match display to fill your screen. ||| Switchと同じ画面なら16:9。画面いっぱいに表示するなら「画面に合わせる」。
+How many pixels the game draws: more is sharper but more work for the graphics card. ||| ゲームが描画するピクセル数です。多いほどくっきりしますが、グラフィックカードの負荷も増えます。
+100% (the default): your screen's resolution. 75% on a slow graphics card. ||| 100%(初期設定): 画面の解像度です。遅いグラフィックカードでは75%。
+How a lower resolution is stretched to the window. ||| 低い解像度をウィンドウに引き伸ばす方法です。
+Smooths jagged edges. ||| ギザギザをなめらかにします。
+Off (the default). FXAA or SMAA for smoother edges. ||| オフ(初期設定)。輪郭をなめらかにするならFXAAかSMAA。
+Draws fewer pixels and rebuilds a sharp picture from them, for more FPS. ||| 少ないピクセルで描画し、そこからくっきりした画面を作ってFPSを上げます。
+Off on a fast PC (the default). When you need more FPS: AMD FSR 1 for a sharper picture, Mitchell-Netravali for a softer one. ||| 速いPCではオフ(初期設定)。FPSを上げたいとき、くっきりした画面ならAMD FSR 1、やわらかい画面ならMitchell-Netravali。
+Shortens the delay between pressing a button and seeing it (NVIDIA cards). ||| ボタンを押してから画面に出るまでの時間を短くします(NVIDIAのカード)。
+Off (the default). On if you want the lowest input delay. ||| オフ(初期設定)。入力の遅れを最小にしたいならオン。
+How much FSR 1 sharpens the picture. ||| FSR 1が画面をくっきりさせる強さです。
+90% (the default). ||| 90%(初期設定)。
+Off (the default). ||| オフ(初期設定)。
+Keeps ground and walls sharp when seen at a shallow angle in the distance. ||| 斜めから見た地面や壁を遠くまでくっきり保ちます。
+Game (the default, as on the Switch). 16x for sharper ground at almost no cost. ||| ゲーム(初期設定、Switchと同じ)。16xなら、ほとんど負荷なしで地面がくっきりします。
+Sharper surface textures in the distance. ||| 遠くのテクスチャがくっきりします。
+Switch (the default, as on the Switch). ||| Switch(初期設定、Switchと同じ)。
+Sharper, steadier shadow edges. ||| 影の輪郭がくっきりして安定します。
+Switch (the default). High or Ultra on a fast graphics card. ||| Switch(初期設定)。速いグラフィックカードなら高か最高。
+Removes the visible color bands in skies, fog and dark areas. ||| 空、霧、暗い場所に見える色の段差をなくします。
+On (the default). ||| オン(初期設定)。
+How many frames a second the game draws. The Switch draws 60. ||| ゲームが1秒間に描画するフレーム数です。Switchは60です。
+60 FPS (the default, as on the Switch). Your screen's rate if your PC holds it steadily. ||| 60 FPS(初期設定、Switchと同じ)。PCが安定して出せるなら画面のリフレッシュレート。
+A small frame rate counter in the corner. ||| 画面の隅に小さなFPSカウンターを表示します。
+Frame rate, frame times, and how busy the graphics card, CPU and memory are. ||| フレームレート、フレーム時間、グラフィックカード、CPU、メモリの負荷を表示します。
+Off (the default). On to find out why a scene is slow. ||| オフ(初期設定)。場面が重い理由を調べたいときはオン。
+Where the performance overlay sits. ||| パフォーマンス表示の位置です。
+Bottom left (the default), or as you like. ||| 左下(初期設定)、またはお好みで。
+How big the performance overlay's text is. ||| パフォーマンス表示の文字の大きさです。
+As you like. ||| お好みで。
+How solid the performance overlay's background is. ||| パフォーマンス表示の背景の濃さです。
+A part of the performance overlay. ||| パフォーマンス表示の項目の一つです。
+Prepares all of the game's shaders again at the next start (a few minutes). ||| 次回起動時に、ゲームのシェーダーをすべて準備し直します(数分)。
+Only after a graphics driver update, or if stutter comes back. ||| グラフィックドライバーの更新後か、またカクつくようになったときだけ。
+Keeps the game running while a new effect's shader is being prepared, instead of pausing. ||| 新しい効果のシェーダーを準備する間も、ゲームを止めずに続けます。
+On (the default): no stutter. ||| オン(初期設定): カクつきません。
+The game's volume. ||| ゲームの音量です。
+100% (the default). ||| 100%(初期設定)。
+Stereo or 5.1 surround sound. ||| ステレオか5.1サラウンドです。
+What your sound device has (the default). ||| お使いのサウンド機器に合わせます(初期設定)。
+No sound while another window is in front. ||| ほかのウィンドウが手前にある間は音を消します。
+As you like (off by default). ||| お好みで(初期設定はオフ)。
+Looks for a new version each time the game starts. ||| ゲームを起動するたびに新しいバージョンを探します。
+Your system's language (the default). ||| システムの言語(初期設定)。
+On if your controller has motion sensors (the default). ||| コントローラーにモーションセンサーがあればオン(初期設定)。
+Off, unless motion moves feel reversed. ||| オフ。モーションが逆に感じるときだけオン。
+Off (the default). On to play with a Switch 2 Pro Controller or Joy-Con 2. ||| オフ(初期設定)。Switch 2 ProコントローラーかJoy-Con 2で遊ぶならオン。
+5% (the default). Higher if Toad moves on his own. ||| 5%(初期設定)。キノピオ隊長が勝手に動くなら高くします。
+5% (the default). Higher if the camera or the map pointer drifts on its own. ||| 5%(初期設定)。カメラやマップのポインターが勝手に動くなら高くします。
+100% (the default), then to taste. ||| 100%(初期設定)から、お好みで。
+Auto (the default): they switch as you play. ||| 自動(初期設定): プレイ中に切り替わります。
+(Recommended) ||| (おすすめ)
+Not available on this PC (greyed out): ||| このPCでは使えません(灰色):
+(Default: %s) ||| (初期設定: %s)
+Enter text ||| 文字を入力
+Delete ||| Delete
+A  type      B  delete      Start / +  OK      (%d / %d) ||| A  入力      B  削除      Start / +  OK      (%d / %d)
+Compiling pipelines  %d / %d ||| パイプラインをコンパイル中  %d / %d
+Compiling shaders  %d / %d ||| シェーダーをコンパイル中  %d / %d
+That isn't a folder ||| フォルダーではありません
+Choose the folder that has exefs and romfs inside. NSP and XCI files can't be used. ||| exefsとromfsが入ったフォルダーを選んでください。NSPとXCIのファイルは使えません。
+That folder has an NSP or XCI file ||| そのフォルダーにはNSPかXCIのファイルがあります
+Those can't be used. Choose a folder that has exefs and romfs inside. ||| それらは使えません。exefsとromfsが入ったフォルダーを選んでください。
+That folder can't be read ||| そのフォルダーを読み込めません
+Choose a folder you have access to. ||| アクセスできるフォルダーを選んでください。
+The romfs folder is missing ||| romfsフォルダーがありません
+Choose a folder that has both exefs and romfs inside. ||| exefsとromfsの両方が入ったフォルダーを選んでください。
+The exefs folder is missing ||| exefsフォルダーがありません
+The game isn't in that folder ||| そのフォルダーにゲームがありません
+Choose the folder that has exefs and romfs inside. ||| exefsとromfsが入ったフォルダーを選んでください。
+That is CaptainRecomp's own folder ||| それはCaptainRecomp自身のフォルダーです
+Choose the folder with your own copy of the game. ||| お持ちのゲームのコピーが入ったフォルダーを選んでください。
+This isn't version 1.4.2 of Captain Toad ||| Captain Toadのバージョン1.4.2ではありません
+Choose a folder with version 1.4.2 of the game. ||| ゲームのバージョン1.4.2が入ったフォルダーを選んでください。
+This copy is version %s ||| このコピーはバージョン %s です
+CaptainRecomp needs version 1.4.2 of the game. ||| CaptainRecompにはゲームのバージョン1.4.2が必要です。
+This copy is incomplete ||| このコピーは不完全です
+The sdk file is missing from exefs. Choose a folder with the complete game. ||| exefsにsdkファイルがありません。すべてそろったゲームのフォルダーを選んでください。
+Looking for the game files... ||| ゲームのファイルを探しています...
+Installing needs about %.0f GB free on this drive. Free some space or choose another install folder. ||| インストールには、このドライブに約%.0f GBの空きが必要です。空きを増やすか、別のインストール先を選んでください。
+Not enough free space ||| 空き容量が足りません
+Copying the game code... ||| ゲームのコードをコピー中...
+Setup didn't finish ||| セットアップが完了しませんでした
+Copying the game code failed. ||| ゲームのコードをコピーできませんでした。
+Copying the videos failed. ||| ムービーをコピーできませんでした。
+Writing the game data... ||| ゲームのデータを書き込み中...
+Writing the game data failed:  ||| ゲームのデータを書き込めませんでした: 
+The game code builder is missing ||| ゲームのコードを作るプログラムがありません
+Download CaptainRecomp again and keep everything in its folder together (the zig and ctoadgen folders). ||| CaptainRecompをもう一度ダウンロードし、フォルダーの中身(zigとctoadgenのフォルダー)をまとめて置いてください。
+(the zig folder) doesn't run ||| (zigフォルダー) が動きません
+The game code builder can't run ||| ゲームのコードを作るプログラムが動きません
+Its compiler (zig\\zig.exe) is probably damaged. Download the release again, extract all of it, and check that your antivirus didn't change the zig folder. ||| コンパイラー(zig\\zig.exe)が壊れているようです。もう一度ダウンロードしてすべて展開し、ウイルス対策ソフトがzigフォルダーを変更していないか確認してください。
+The game code couldn't be converted ||| ゲームのコードを変換できませんでした
+Make sure there's about 2 GB free and try again. ||| 約2 GBの空きを確保して、もう一度試してください。
+Game files incomplete ||| ゲームのファイルが足りません
+Choose your game again. ||| ゲームをもう一度選んでください。
+Compiling shaders... ||| シェーダーをコンパイル中...
+not here ||| ありません
+No game files yet: choose your extracted game (the folder with exefs and romfs). ||| ゲームのファイルがまだありません。展開したゲーム(exefsとromfsが入ったフォルダー)を選んでください。
+Ready to play ||| プレイできます
+Setup didn't start ||| セットアップを開始できませんでした
+Try again. ||| もう一度試してください。
+Version ||| バージョン
+Your game ||| お持ちのゲーム
+Invalid game ||| 使えないゲーム
+Confirm ||| 確認
+Install ||| インストール
+Install error ||| インストールエラー
+The game's shaders are turned into ones your GPU runs, once, before playing. Without it they are made the first time each one is needed, which shows as short stutters for a while. It takes a few minutes and is only needed again after an update that changes them, or when you ask for it in the menu. ||| プレイ前に1回だけ、ゲームのシェーダーをお使いのGPU用に変換します。変換しない場合は、必要になるたびに作るため、しばらく短いカクつきが出ます。数分かかり、シェーダーが変わるアップデートのあとか、メニューで指定したときだけもう一度必要になります。
+Compile the shaders now? ||| 今シェーダーをコンパイルしますか?
+Compile now ||| 今すぐコンパイル
+Later ||| あとで
+Starts without compiling. The shaders are made while you play, which shows as short stutters, and you are asked again at the next start. ||| コンパイルせずに始めます。シェーダーはプレイ中に作られるため短いカクつきが出ます。次回起動時にもう一度確認します。
+Step 1 of 3: translating the game's shaders ||| ステップ 1 / 3: ゲームのシェーダーを変換中
+Step 2 of 3: compiling them for your GPU ||| ステップ 2 / 3: お使いのGPU用にコンパイル中
+Step 3 of 3: compiling the recorded pipelines ||| ステップ 3 / 3: 記録したパイプラインをコンパイル中
+finding the game's shaders... ||| ゲームのシェーダーを探しています...
+%d:%02d so far, about %d:%02d left in this step ||| 経過 %d:%02d、このステップは残り約 %d:%02d
+%d:%02d so far ||| 経過 %d:%02d
+Compiling the shaders ||| シェーダーをコンパイル中
+Stop and play ||| 中止してプレイ
+What is compiled so far is kept; the rest is made while you play. ||| ここまでのコンパイル結果は残ります。残りはプレイ中に作られます。
+The game closed unexpectedly last time ||| 前回、ゲームが予期せず終了しました
+Continue to the game ||| ゲームに進む
+Copied: paste it into the bug report (Ctrl+V). ||| コピーしました。不具合報告に貼り付けてください (Ctrl+V)。
+Copying... ||| コピー中...
+Could not copy it. Attach the file instead. ||| コピーできませんでした。代わりにファイルを添付してください。
+To report it: paste its text into the bug report. ||| 報告するには、内容を不具合報告に貼り付けてください。
+Copy the crash report ||| クラッシュレポートをコピー
+Copy ||| コピー
+Show the report file ||| レポートファイルを表示
+Open ||| 開く
+Save and close ||| 保存して閉じる
+Choose another folder ||| 別のフォルダーを選ぶ
+Captain Toad: Treasure Tracker, %s %s. ||| Captain Toad: Treasure Tracker、%s %s。
+No usable game in %s ||| %s に使えるゲームがありません
+What we found ||| 見つかったもの
+What is needed ||| 必要なもの
+Your own copy of the game, version 1.4.2, in a folder with exefs and romfs. ||| exefsとromfsが入ったフォルダーにある、お持ちのゲームのコピー(バージョン1.4.2)。
+Your files ||| お持ちのファイル
+Nothing was changed. You can choose another folder at any time. ||| 何も変更していません。いつでも別のフォルダーを選べます。
+Checking your game... ||| ゲームを確認中...
+Drop your game's folder here ||| ゲームのフォルダーをここにドロップ
+This takes a moment ||| 少しお待ちください
+or select to browse for it ||| または選択してフォルダーを探す
+What happens ||| これから行うこと
+The game is checked, copied and prepared for your PC. Only once, and it takes several minutes. ||| ゲームを確認してコピーし、お使いのPC用に準備します。1回だけで、数分以上かかります。
+They are only read on this PC. Nothing is changed or uploaded. ||| このPCで読み込むだけです。変更やアップロードはしません。
+Needs %.0f GB. Your saves are kept here too. ||| %.0f GB必要です。セーブデータもここに保存されます。
+Needs %.0f GB and only %.0f GB are free. Choose a folder on another drive. ||| %.0f GB必要ですが、空きは%.0f GBだけです。別のドライブのフォルダーを選んでください。
+Needs %.0f GB, %.0f GB are free. Your saves are kept here too. ||| %.0f GB必要で、空きは%.0f GBです。セーブデータもここに保存されます。
+Installs to ||| インストール先
+It takes several minutes and is done only once. ||| 数分以上かかりますが、1回だけです。
+You can keep using your PC. ||| その間もPCを使えます。
+Getting the game ready for this version. A few minutes, only once. ||| このバージョン用にゲームを準備中です。数分、1回だけです。
+About %d min left. You can keep using your PC. ||| 残り約%d分です。その間もPCを使えます。
+Game data ||| ゲームのデータ
+Game code ||| ゲームのコード
+Copying the levels, music and textures ||| ステージ、音楽、テクスチャをコピー中
+Converting it for your PC ||| お使いのPC用に変換中
+Preparing them for your graphics card, so the game doesn't stutter ||| ゲームがカクつかないよう、グラフィックカード用に準備中
+Waiting ||| 待機中
+Try again ||| もう一度試す
+How far it got ||| どこまで進んだか
+If it happens again ||| また起きる場合
+Report the problem with CaptainToadRecomp.log, from the install folder. ||| インストール先にあるCaptainToadRecomp.logを添えて報告してください。
+Your copy of the game was not changed. ||| お持ちのゲームのコピーは変更していません。
+not started ||| 未開始
+In the game, Esc opens the menu. On a controller, press its two middle buttons together. ||| ゲーム中はEscでメニューが開きます。コントローラーでは中央の2つのボタンを同時に押します。
+Open the game's folder ||| ゲームのフォルダーを開く
+If you close this window, the installation stops. ||| このウィンドウを閉じるとインストールが止まります。
+That folder can't be used. Choose one you own, in Documents or on another drive. ||| そのフォルダーは使えません。ドキュメントか別のドライブにある、自分のフォルダーを選んでください。
+Window size ||| ウィンドウのサイズ
+On ||| オン
+Plus ||| ＋ボタン
+Minus ||| －ボタン
+D-pad Up ||| 方向ボタン 上
+D-pad Down ||| 方向ボタン 下
+D-pad Left ||| 方向ボタン 左
+D-pad Right ||| 方向ボタン 右
+Left stick Up ||| Lスティック 上
+Left stick Down ||| Lスティック 下
+Left stick Left ||| Lスティック 左
+Left stick Right ||| Lスティック 右
+Right stick Up ||| Rスティック 上
+Right stick Down ||| Rスティック 下
+Right stick Left ||| Rスティック 左
+Right stick Right ||| Rスティック 右
+done ||| 完了
+failed ||| 失敗
+DLC: Special Episode ||| DLC：特別編
+DLC Special Episode ||| DLC「特別編」
+Special Episode ||| 特別編
+Optional: if you have it, choose its folder ||| 任意：お持ちの場合はフォルダーを選択
+Select to change it ||| 選択して変更
+Select to remove it ||| 選択して外す
+That folder isn't the DLC ||| DLCのフォルダーではありません
+Choose another one or go on without it ||| 別のフォルダーを選ぶか、DLCなしで続行
+Continue ||| 続ける
+Choose your game first ||| 先にゲームを選んでください
+Which folders ||| 必要なフォルダー
+The ones with your own copy: the game, version 1.4.2, with exefs and romfs, and the DLC if you have it. ||| お持ちのゲームのもの：exefsとromfsが入ったバージョン1.4.2と、あればDLC。
+Copying the DLC... ||| DLCをコピー中...
+The DLC couldn't be copied ||| DLCをコピーできませんでした
+Add ||| 追加
+Preparing %.0f%% ||| 準備中 %.0f%%
+Ready after a restart ||| 再起動後に有効
+Added ||| 追加済み
+Adds the DLC Special Episode from your own copy: choose its folder.\n\nThe game isn't installed or converted again. Your saves and settings stay as they are. ||| お持ちのDLC「特別編」を追加します。フォルダーを選んでください。\n\nゲームの再インストールや再変換は行いません。セーブデータと設定はそのままです。
+The DLC's levels are being copied.\n\nYou can keep playing meanwhile. ||| DLCのコースをコピーしています。\n\nその間もプレイを続けられます。
+That folder isn't the DLC Special Episode.\n\nNothing was changed. You can choose another one. ||| DLC「特別編」のフォルダーではありません。\n\n何も変更していません。別のフォルダーを選べます。
+The DLC couldn't be copied. Make sure there's about 1 GB free and try again. ||| DLCをコピーできませんでした。約1 GBの空き容量を確保して、もう一度お試しください。
+The DLC Special Episode is copied. It will be in the title menu the next time you open the game. ||| DLC「特別編」をコピーしました。次にゲームを起動すると、タイトルメニューに表示されます。
+The DLC Special Episode is added. You'll find it in the title menu. ||| DLC「特別編」は追加済みです。タイトルメニューにあります。
+Closes the game and opens it again, with the DLC.\n\nProgress since your last save will be lost. ||| ゲームを終了し、DLCを入れた状態で起動し直します。\n\n最後のセーブ以降の進行は失われます。
+Controller speaker ||| コントローラーのスピーカー
+Some of the game's sounds - the level book, the touch panels, items, power-ups, damage - come from the DualSense's speaker instead of the PC's. Player 1's controller only. ||| ゲームの一部の音（コースブック、タッチパネル、アイテム、パワーアップ、ダメージ）を、PCではなくDualSenseのスピーカーから鳴らします。1Pのコントローラーのみです。
+Speaker volume ||| スピーカーの音量
+How loud the DualSense's speaker plays those sounds. ||| DualSenseのスピーカーでそれらの音を鳴らす音量です。

@@ -1,0 +1,135 @@
+# The Windows zip and the Linux AppImage, built from a clean checkout on GitHub's machines, kept as downloadable
+# artifacts of each run (Actions > the run > Artifacts). Nothing is published: releases stay a manual step
+# (by the owner), after testing these packages. No game files or game code are involved: the packages
+# hold the app and the setup's tools only, and players build the game code from their own copy.
+name: build
+
+on:
+  push:
+    branches: [main, 'ci/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: LF line endings (the build's bash tools need them)
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      # python.org's own CPython: the release ships its signed interpreter as the generator's (tools/pyembed.py)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          path-type: inherit
+          update: true
+          install: >-
+            make diffutils unzip
+            mingw-w64-ucrt-x86_64-clang mingw-w64-ucrt-x86_64-lld mingw-w64-ucrt-x86_64-binutils
+            mingw-w64-ucrt-x86_64-sdl3 mingw-w64-ucrt-x86_64-vulkan-devel mingw-w64-ucrt-x86_64-vulkan-memory-allocator
+            mingw-w64-ucrt-x86_64-shaderc mingw-w64-ucrt-x86_64-spirv-tools mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-nasm mingw-w64-ucrt-x86_64-curl
+      # MSYS2 UCRT64's clang.exe, clang++.exe, clang-cl.exe and clang-cpp.exe are one hard-linked file, and on Windows
+      # the name clang comes up as can be another link's: the driver takes its mode from that name (clang++'s C++), and
+      # a C build then stops at "error: invalid argument '-std=c11' not allowed with 'C++'" (run 46704930641). The
+      # Makefile's C compiler says its mode (--driver-mode=gcc); this compiles one C file with exactly that command, so a
+      # compiler line that loses the flag fails here in seconds, before anything else runs.
+      - name: C compiler comes up in C mode (make -s print-cc)
+        run: |
+          mkdir -p build
+          printf 'int main(void) { return 0; }\n' > build/cc-mode-probe.c
+          $(make -s print-cc) -std=c11 -c build/cc-mode-probe.c -o build/cc-mode-probe.o
+      - name: Cache the LGPL FFmpeg build
+        uses: actions/cache@v4
+        with:
+          path: build/deps-win
+          key: deps-win-${{ hashFiles('tools/build_deps_windows.sh') }}
+      - name: LGPL FFmpeg (make deps-windows)
+        run: make deps-windows
+      - name: Game code generator (make gen-helper)
+        run: make gen-helper PY312=python
+      - name: Compiler for the setup (tools/fetch_zig.sh)
+        run: tools/fetch_zig.sh
+      - name: Upscaler runtimes (tools/fetch_upscalers.sh)
+        run: tools/fetch_upscalers.sh
+      # The Windows-specific runtime parts, natively on this real Windows machine (no GPU, no game files): the guest
+      # window's aliases and reboot reset, sockets woken by a reboot, files deletable after a close and a reboot, and
+      # Wine detection being off (make test-win-native). Before the package: a broken one fails the run in minutes.
+      - name: Native Windows runtime tests (make test-win-native)
+        run: make test-win-native
+      - name: Package (make dist)
+        run: make -j4 dist
+      - name: Contents
+        run: |
+          cd "build/dist/CaptainRecomp"
+          ls -la
+          ls licenses
+          du -sh .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-zip
+          path: build/dist/*.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      # The sources and the appimagetool / type2-runtime tools that tools/linux/build_deps.sh and package.sh fetch:
+      # pinned URLs and sha256s in those two scripts, checked before a file gets its final name, so only verified
+      # files are in build/linux/src (no .part: the shared tools/fetch.sh removes it on failure). Rootless podman
+      # maps the container's root to the runner user, so the files it writes into the mounted checkout are readable
+      # here. A run after one good run needs no download at all. (Ubuntu 22.04 containers, podman:
+      # tools/linux/appimage.sh; the same steps as on any Linux PC)
+      - name: Cache the AppImage downloads
+        uses: actions/cache@v4
+        with:
+          path: build/linux/src
+          key: linux-src-${{ hashFiles('tools/linux/build_deps.sh', 'tools/linux/package.sh') }}
+      # The build container (Ubuntu 22.04 with clang-21: several GB) is reused across runs. appimage.sh tags it with
+      # the first 12 hex of the Containerfile's sha256 and builds it only when that tag is missing, so a changed
+      # Containerfile still rebuilds. The archive is saved only by a run that had to build the image, therefore a
+      # cache entry is always a complete image. actions/cache zstd-compresses it; one entry per Containerfile
+      # content, under the 10 GB per-repository limit.
+      - name: Build container tag
+        id: container-image
+        run: echo "tag=localhost/captaintoadrecomp-build:amd64-$(sha256sum tools/linux/Containerfile | cut -c1-12)" >> "$GITHUB_OUTPUT"
+      - name: Cache the build container image
+        id: container-cache
+        uses: actions/cache@v4
+        with:
+          path: build/linux/image-amd64.tar
+          key: linux-image-amd64-${{ hashFiles('tools/linux/Containerfile') }}
+      - name: Load the build container image
+        if: steps.container-cache.outputs.cache-hit == 'true'
+        run: podman load -i build/linux/image-amd64.tar && rm -f build/linux/image-amd64.tar
+      - name: AppImage (tools/linux/appimage.sh)
+        run: tools/linux/appimage.sh x86_64
+      - name: Save the build container image
+        if: steps.container-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p build/linux
+          podman save -o build/linux/image-amd64.tar "${{ steps.container-image.outputs.tag }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-appimage
+          path: build/dist/*.AppImage
+          if-no-files-found: error
+          retention-days: 30

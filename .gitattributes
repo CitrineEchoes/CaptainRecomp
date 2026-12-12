@@ -1,0 +1,5 @@
+# Text is stored with LF line endings. Edits on Windows saved some files as CRLF by accident (runtime/loader.c and
+# runtime/mods.c in 1.1.1): every line then differed, and merging a pull request conflicted on all of them.
+* text=auto eol=lf
+# Third-party files stay byte for byte as their authors ship them.
+third_party/** -text

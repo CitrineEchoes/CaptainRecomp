@@ -567,3 +567,49 @@ Controller speaker ||| Luidspreker van de controller
 Some of the game's sounds - the level book, the touch panels, items, power-ups, damage - come from the DualSense's speaker instead of the PC's. Player 1's controller only. ||| Sommige geluiden van het spel (het levelboek, de aanraakpanelen, voorwerpen, power-ups, schade) komen uit de luidspreker van de DualSense in plaats van die van de pc. Alleen de controller van speler 1.
 Speaker volume ||| Volume van de luidspreker
 How loud the DualSense's speaker plays those sounds. ||| Hoe luid de luidspreker van de DualSense die geluiden afspeelt.
+Shows the game in HDR on an HDR display: the sun, lava, gems, coins and lit skies go brighter than the game's white, as the game's own lighting has them, instead of being flattened into it. Below the highlights the picture stays the game's. Changes at once. ||| Toont het spel in HDR op een HDR-scherm: de zon, lava, edelstenen, munten en verlichte luchten worden feller dan het wit van het spel, zoals de eigen belichting van het spel ze heeft, in plaats van erin platgedrukt te worden. Onder de hoge lichten blijft het beeld dat van het spel. Werkt meteen.
+This display offers no HDR right now: turn HDR on in the system's display settings (Windows: Settings > Display > Use HDR), then here. ||| Dit scherm biedt nu geen HDR: zet HDR aan in de scherminstellingen van het systeem (Windows: Instellingen > Beeldscherm > HDR gebruiken), daarna hier.
+Graphics memory for HDR: ||| Grafisch geheugen voor HDR:
+Tone mapper ||| Tone mapper
+Vanilla ||| Origineel
+HDR: the game's tone curve up to its highlights, then on up to Peak brightness - the highlights the Switch flattens into white keep their detail and color. Vanilla: the game's own curve, nothing above its white (the SDR picture shown on an HDR display). ||| HDR: de toonkromme van het spel tot aan de hoge lichten, daarna door tot de piekhelderheid – de hoge lichten die de Switch tot wit plat maakt houden hun detail en kleur. Origineel: de eigen kromme van het spel, niets boven zijn wit (het SDR-beeld op een HDR-scherm).
+Peak brightness ||| Piekhelderheid
+Your display's brightest, in nits (its HDR peak; Windows' HDR Calibration app measures it). The brightest highlights roll off to it instead of clipping. ||| Het felste van je scherm, in nits (zijn HDR-piek; de Windows-app HDR-kalibratie meet het). De felste hoge lichten lopen er zacht naartoe in plaats van af te kappen.
+Game brightness ||| Spelhelderheid
+How bright the game's white is in the 3D picture ("paper white"). 203: the HDR reference; higher for a bright room. ||| Hoe fel het wit van het spel is in het 3D-beeld ("papierwit"). 203: de HDR-referentie; hoger voor een lichte kamer.
+UI brightness ||| UI-helderheid
+How bright the HUD, the game's menus and this menu are. Lower it if they glare next to the scene. ||| Hoe fel de HUD, de menu's van het spel en dit menu zijn. Verlaag het als ze naast de scène verblinden.
+SDR gamma emulation ||| SDR-gamma nabootsen
+On: the game's colors as an SDR display shows them (gamma 2.2) - its intended contrast, deeper shadows. Off: the sRGB curve - lifted, grayer shadows. ||| Aan: de kleuren van het spel zoals een SDR-scherm ze toont (gamma 2,2) – het bedoelde contrast, diepere schaduwen. Uit: de sRGB-kromme – opgetilde, grijzere schaduwen.
+Color grading ||| Kleurcorrectie
+Exposure ||| Belichting
+The scene's light before the game's tone curve, as a camera's exposure. 100%: as the game. Changes the 3D picture only (the HUD stays), in SDR and HDR. ||| Het licht van de scène vóór de toonkromme van het spel, zoals de belichting van een camera. 100%: zoals het spel. Verandert alleen het 3D-beeld (de HUD blijft), in SDR en HDR.
+Highlights ||| Hoge lichten
+Brighter (higher) or softer (lower) bright parts. 50: as the game. ||| Fellere (hoger) of zachtere (lager) heldere delen. 50: zoals het spel.
+Shadows ||| Schaduwen
+Lifts (higher) or deepens (lower) the dark parts. 50: as the game. ||| Maakt de donkere delen lichter (hoger) of dieper (lager). 50: zoals het spel.
+Contrast ||| Contrast
+Steeper (higher) or flatter (lower) around mid gray. 50: as the game. ||| Steiler (hoger) of vlakker (lager) rond middengrijs. 50: zoals het spel.
+Saturation ||| Verzadiging
+How colorful the scene is: 0 black and white, 100 twice as vivid. 50: as the game. ||| Hoe kleurrijk de scène is: 0 zwart-wit, 100 twee keer zo levendig. 50: zoals het spel.
+Highlight saturation ||| Verzadiging hoge lichten
+HDR: the color of the restored highlights - higher keeps more of the light's own color, lower turns them toward white. 50: as the game's curve has them. ||| HDR: de kleur van de herstelde hoge lichten – hoger houdt meer van de eigen kleur van het licht, lager trekt ze naar wit. 50: zoals de kromme van het spel ze heeft.
+Blowout ||| Uitbranden
+HDR: the brightest colors fade to white, as overexposed film. 0: off. ||| HDR: de felste kleuren lopen over in wit, zoals overbelichte film. 0: uit.
+Flare ||| Flare
+Deepens the darkest shades toward black, against a washed-out look. 0: off. ||| Maakt de donkerste tinten dieper richting zwart, tegen een flets beeld. 0: uit.
+Bloom ||| Bloom
+The game's glow around bright things: 0 none, 100 twice as strong. 50: as the game. ||| De gloed van het spel rond felle dingen: 0 geen, 100 twee keer zo sterk. 50: zoals het spel.
+Reset color grading ||| Kleurcorrectie herstellen
+Every color grading setting back to the game's own picture. ||| Alle instellingen van de kleurcorrectie terug naar het eigen beeld van het spel.
+Calibrate HDR ||| HDR kalibreren
+Three steps that set HDR for your display: how bright it goes, how bright the game is and how bright the menus are. ||| Drie stappen die HDR op je scherm afstemmen: hoe fel het wordt, hoe fel het spel is en hoe fel de menu's zijn.
+Raise the value bit by bit and stop just as the star disappears into the square: the game then knows how bright your display goes. ||| Verhoog de waarde stap voor stap en stop precies wanneer de ster in het vierkant verdwijnt: zo weet het spel hoe fel je scherm wordt.
+Adjust until the white card looks like a sheet of white paper in your room: bright, but not dazzling. The game's whites are this bright. ||| Stel in tot de witte kaart eruitziet als een vel wit papier in je kamer: helder, maar niet verblindend. Zo fel is het wit van het spel.
+The HUD, the game's menus and this menu. Adjust until they read well without glaring next to the game. ||| De HUD, de menu's van het spel en dit menu. Stel in tot ze goed leesbaar zijn zonder te verblinden naast het spel.
+You can change these values at any time in Display > HDR, or calibrate again from there. ||| Je kunt deze waarden altijd wijzigen bij Beeld > HDR, of daar opnieuw kalibreren.
+If the star never disappears, leave the highest value: your display goes brighter. ||| Verdwijnt de ster nooit, laat dan de hoogste waarde staan: je scherm wordt feller.
+Start over ||| Opnieuw beginnen
+Adjust ||| Instellen
+Next ||| Volgende
+Skip ||| Overslaan

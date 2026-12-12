@@ -696,3 +696,49 @@ Controller speaker ||| 手柄扬声器
 Some of the game's sounds - the level book, the touch panels, items, power-ups, damage - come from the DualSense's speaker instead of the PC's. Player 1's controller only. ||| 游戏的部分声音（关卡书、触控面板、道具、强化、受伤）从DualSense的扬声器发出，而不是电脑的扬声器。仅限1P的手柄。
 Speaker volume ||| 扬声器音量
 How loud the DualSense's speaker plays those sounds. ||| DualSense扬声器播放这些声音的音量。
+Shows the game in HDR on an HDR display: the sun, lava, gems, coins and lit skies go brighter than the game's white, as the game's own lighting has them, instead of being flattened into it. Below the highlights the picture stays the game's. Changes at once. ||| 在 HDR 显示器上以 HDR 显示游戏：太阳、熔岩、宝石、金币和明亮的天空会比游戏的白色更亮，与游戏自身的光照一致，而不是被压平成白色。高光以下的画面仍是游戏原样。立即生效。
+This display offers no HDR right now: turn HDR on in the system's display settings (Windows: Settings > Display > Use HDR), then here. ||| 此显示器目前不提供 HDR：先在系统的显示设置中打开 HDR（Windows：设置 > 显示 > 使用 HDR），再在这里打开。
+Graphics memory for HDR: ||| HDR 使用的显存：
+Tone mapper ||| 色调映射
+Vanilla ||| 原版
+HDR: the game's tone curve up to its highlights, then on up to Peak brightness - the highlights the Switch flattens into white keep their detail and color. Vanilla: the game's own curve, nothing above its white (the SDR picture shown on an HDR display). ||| HDR：高光以下使用游戏的色调曲线，之上一直延伸到峰值亮度——Switch 压成白色的高光会保留细节和颜色。原版：游戏自身的曲线，白色以上没有内容（在 HDR 显示器上显示的 SDR 画面）。
+Peak brightness ||| 峰值亮度
+Your display's brightest, in nits (its HDR peak; Windows' HDR Calibration app measures it). The brightest highlights roll off to it instead of clipping. ||| 显示器的最高亮度，单位为尼特（HDR 峰值；Windows 的“HDR 校准”应用可以测量）。最亮的高光会平滑地收拢到这里，而不是被截断。
+Game brightness ||| 游戏亮度
+How bright the game's white is in the 3D picture ("paper white"). 203: the HDR reference; higher for a bright room. ||| 3D 画面中游戏白色的亮度（“纸白”）。203：HDR 参考值；明亮的房间可以调高。
+UI brightness ||| 界面亮度
+How bright the HUD, the game's menus and this menu are. Lower it if they glare next to the scene. ||| HUD、游戏菜单和本菜单的亮度。如果它们在场景旁边刺眼，就调低。
+SDR gamma emulation ||| 模拟 SDR 伽马
+On: the game's colors as an SDR display shows them (gamma 2.2) - its intended contrast, deeper shadows. Off: the sRGB curve - lifted, grayer shadows. ||| 开：按 SDR 显示器的显示方式呈现游戏颜色（伽马 2.2）——原本的对比度，更深的阴影。关：sRGB 曲线——阴影偏亮、偏灰。
+Color grading ||| 色彩分级
+Exposure ||| 曝光
+The scene's light before the game's tone curve, as a camera's exposure. 100%: as the game. Changes the 3D picture only (the HUD stays), in SDR and HDR. ||| 游戏色调曲线之前的场景光线，相当于相机的曝光。100%：与游戏相同。只改变 3D 画面（HUD 不变），SDR 和 HDR 下都有效。
+Highlights ||| 高光
+Brighter (higher) or softer (lower) bright parts. 50: as the game. ||| 让明亮部分更强（调高）或更柔和（调低）。50：与游戏相同。
+Shadows ||| 阴影
+Lifts (higher) or deepens (lower) the dark parts. 50: as the game. ||| 提亮（调高）或加深（调低）暗部。50：与游戏相同。
+Contrast ||| 对比度
+Steeper (higher) or flatter (lower) around mid gray. 50: as the game. ||| 中灰附近更陡（调高）或更平（调低）。50：与游戏相同。
+Saturation ||| 饱和度
+How colorful the scene is: 0 black and white, 100 twice as vivid. 50: as the game. ||| 场景的鲜艳程度：0 为黑白，100 为两倍鲜艳。50：与游戏相同。
+Highlight saturation ||| 高光饱和度
+HDR: the color of the restored highlights - higher keeps more of the light's own color, lower turns them toward white. 50: as the game's curve has them. ||| HDR：恢复出的高光的颜色——调高保留更多光源本身的颜色，调低使其偏向白色。50：与游戏曲线相同。
+Blowout ||| 过曝
+HDR: the brightest colors fade to white, as overexposed film. 0: off. ||| HDR：最亮的颜色像过曝的胶片一样褪成白色。0：关。
+Flare ||| 眩光
+Deepens the darkest shades toward black, against a washed-out look. 0: off. ||| 把最暗的色调压向黑色，避免画面发灰。0：关。
+Bloom ||| 泛光
+The game's glow around bright things: 0 none, 100 twice as strong. 50: as the game. ||| 游戏在明亮物体周围的光晕：0 为无，100 为两倍强。50：与游戏相同。
+Reset color grading ||| 重置色彩分级
+Every color grading setting back to the game's own picture. ||| 所有色彩分级设置恢复为游戏原本的画面。
+Calibrate HDR ||| 校准 HDR
+Three steps that set HDR for your display: how bright it goes, how bright the game is and how bright the menus are. ||| 三个步骤，让 HDR 适配你的显示器：它最亮能到多少、游戏的亮度和菜单的亮度。
+Raise the value bit by bit and stop just as the star disappears into the square: the game then knows how bright your display goes. ||| 一点一点调高数值，在星星消失在方块中的那一刻停下：这样游戏就知道你的显示器能有多亮。
+Adjust until the white card looks like a sheet of white paper in your room: bright, but not dazzling. The game's whites are this bright. ||| 调整到白色卡片看起来像你房间里的一张白纸：明亮，但不刺眼。游戏中的白色就是这个亮度。
+The HUD, the game's menus and this menu. Adjust until they read well without glaring next to the game. ||| HUD、游戏菜单和本菜单。调整到它们在游戏旁边清晰易读且不刺眼。
+You can change these values at any time in Display > HDR, or calibrate again from there. ||| 你可以随时在 显示 > HDR 中更改这些值，或从那里重新校准。
+If the star never disappears, leave the highest value: your display goes brighter. ||| 如果星星始终不消失，就保留最高值：你的显示器还能更亮。
+Start over ||| 重新开始
+Adjust ||| 调整
+Next ||| 下一步
+Skip ||| 跳过

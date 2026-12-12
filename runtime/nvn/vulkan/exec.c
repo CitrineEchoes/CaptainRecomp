@@ -2319,15 +2319,20 @@ static uint64_t g_light_inputs;  // (draw_) its inputs of scene light (the R11G1
 
 // The HDR composite's settings (translate.c comp_main, HDRC_BUFFER_INDEX): native HDR highlights and the scene grading.
 // Off (mode 0: the game's own result, one run of its code) in SDR with every grading slider where the game has it.
+static bool comp_grade_on(void) {  // (a grading slider away from the game's)
+    const Settings *s = &g_settings;
+    return s->grade_exposure != 100 || s->grade_highlights != 50 || s->grade_shadows != 50 || s->grade_contrast != 50 ||
+           s->grade_saturation != 50 || s->grade_highlight_sat != 50 || s->grade_blowout || s->grade_flare ||
+           s->grade_bloom != 50;
+}
 static void comp_hdr_params(float k[20]) {
     const Settings *s = &g_settings;
     bool hdr = g_vk.sc_hdr && s->hdr_tonemap;
-    bool grade = s->grade_exposure != 100 || s->grade_highlights != 50 || s->grade_shadows != 50 || s->grade_contrast != 50 ||
-                 s->grade_saturation != 50 || s->grade_highlight_sat != 50 || s->grade_blowout || s->grade_flare ||
-                 s->grade_bloom != 50;
+    bool grade = comp_grade_on();
     float game = (float)s->hdr_game_white, ui = (float)s->hdr_ui_white;
     memset(k, 0, 20 * sizeof *k);
-    k[0] = hdr || grade ? 1.0f : 0.0f;
+    // (no scene light read - not the tone mapping after all: the game's result, one run)
+    k[0] = (hdr || grade) && g_light_inputs ? 1.0f : 0.0f;
     k[1] = hdr ? fmaxf((float)s->hdr_peak / game, 1.0f) : 1.0f;     // (P: the peak in units of the game's white)
     k[2] = g_vk.sc_hdr ? game / ui : 1.0f;                          // (the scene against the HUD's white)
     k[3] = s->grade_exposure / 100.0f;
@@ -9713,6 +9718,16 @@ static void draw_(CmdRec *r, bool indexed) {
         if (comp_on && g_dbg_exp != 2 && c0 && c1 && c0->format == 0x3d && c1->format == 0x1 && c0->width == c1->width &&
             c0->height == c1->height && g_draw_fullscreen)
             vkey.glow_comp = fkey.glow_comp = 1;
+        // Captain Toad's (1.1.0, owner 2026-12-11): one full-screen draw, not blended, into the picture alone (RGB10A2,
+        // 0x3d) - the scene (R11G11B10F) and its glow (a quarter of it) times the auto exposure (a 1x1 texture its
+        // vertex shader reads), each channel through 1 - a^-x, some levels then through a 3D grading map. The draws
+        // after it into the same picture blend (screen effects) and the HUD's are layouts. Its inputs: draw_ below.
+        // Only while HDR or a grading slider is on: otherwise the game's own shaders, as in 1.0 (a switch compiles the
+        // variants once).
+        NvnTexture *p0 = st.rt.ncolor == 1 ? st.rt.color[0] : NULL;
+        if (comp_on && g_dbg_exp != 2 && game_is_captain_toad() && p0 && p0->format == 0x3d && g_draw_fullscreen &&
+            !(st.color_state[0] & 1) && !ui_mark && ((g_vk.sc_hdr && g_settings.hdr_tonemap) || comp_grade_on()))
+            vkey.glow_comp = fkey.glow_comp = 1;
     }
     bool want_soft = false;  // (picked below, once the program's own shadow textures are known)
     {   // Shadow edges Soft (settings shadow_soft; CTOAD_SOFT_SHADOW=0/1 overrides, tests): the variant whose shadow-map
@@ -11766,7 +11781,7 @@ static VkPipeline post_pipeline_fmt(const char *fs, VkFormat fmt, bool flush) {
             b[i] = (VkDescriptorSetLayoutBinding){i, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1, VK_SHADER_STAGE_FRAGMENT_BIT, NULL};
         VkDescriptorSetLayoutCreateInfo li = {.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO, .bindingCount = 3, .pBindings = b};
         VK_CHECK(vkCreateDescriptorSetLayout(g_vk.dev, &li, NULL, &post_set_layout));
-        VkPushConstantRange r = {VK_SHADER_STAGE_FRAGMENT_BIT, 0, 32};
+        VkPushConstantRange r = {VK_SHADER_STAGE_FRAGMENT_BIT, 0, 64};  // (ui_hdr.frag's: 64; the others 32)
         VkPipelineLayoutCreateInfo ci = {.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO, .setLayoutCount = 1,
                                          .pSetLayouts = &post_set_layout, .pushConstantRangeCount = 1, .pPushConstantRanges = &r};
         VK_CHECK(vkCreatePipelineLayout(g_vk.dev, &ci, NULL, &post_layout));
@@ -12116,6 +12131,16 @@ void vk_present_draw(VkCommandBuffer cb, TexBackend *b, float vx, float vy, floa
     if (!g_present_hidden) present_view(cb, src, vx, vy, vw, vh, pv);
 }
 
+// The menu's HDR calibration (menu.mm hdr_cal), this frame: r[0..3] its pattern's rectangle (window pixels: x0 y0 x1
+// y1) and r[4..7] the card's (x1 <= x0: none); r[8] the pattern's white in nits, r[9] its black, r[10] the card's white.
+// Called each frame the calibration is drawn, before the menu goes over the window; NULL: off.
+static float g_hdr_cal[11];
+static bool g_hdr_cal_on;
+void vk_hdr_cal(const float r[11]) {
+    g_hdr_cal_on = r != NULL;
+    if (r) memcpy(g_hdr_cal, r, sizeof g_hdr_cal);
+}
+
 // HDR output: the menu and overlays, drawn into an SDR image of their own (device.c overlay_draw), over the HDR10
 // window inside its rendering (ui_hdr.frag). vk_ui_hdr_prepare first, outside any rendering (the pipeline is made there).
 void vk_ui_hdr_prepare(void) { (void)post_pipeline_fmt("ui_hdr.frag", g_vk.sc_format, true); }
@@ -12132,8 +12157,12 @@ void vk_ui_hdr_draw(VkCommandBuffer cb, VkImageView ui, uint32_t w, uint32_t h) 
     VkRect2D sc = {{0, 0}, {w, h}};
     vkCmdSetViewport(cb, 0, 1, &vp);
     vkCmdSetScissor(cb, 0, 1, &sc);
-    float pc[8] = {(float)g_settings.hdr_ui_white, 0, 0, 0, g_settings.hdr_eotf22 ? 1.0f : 0.0f};
-    vkCmdPushConstants(cb, post_layout, VK_SHADER_STAGE_FRAGMENT_BIT, 0, 32, pc);
+    float pc[16] = {(float)g_settings.hdr_ui_white, 0, 0, 0, g_settings.hdr_eotf22 ? 1.0f : 0.0f};
+    if (g_hdr_cal_on) {  // (the menu's HDR calibration: vk_hdr_cal)
+        pc[1] = g_hdr_cal[8], pc[2] = g_hdr_cal[9], pc[3] = g_hdr_cal[10];
+        memcpy(pc + 8, g_hdr_cal, 8 * sizeof *pc);
+    }
+    vkCmdPushConstants(cb, post_layout, VK_SHADER_STAGE_FRAGMENT_BIT, 0, 64, pc);
     vkCmdDraw(cb, 3, 1, 0, 0);
 }
 

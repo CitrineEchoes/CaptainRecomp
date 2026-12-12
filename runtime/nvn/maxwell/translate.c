@@ -2895,7 +2895,9 @@ static void comp_main(Str *s, uint32_t omap) {
           "  float Y = dot(y, W), L = max(dot(lin, W), Y), P = hdrc[0].y;\n"
           "  vec3 o = y;\n"
           "  if (P > 1.001f && Y > 1e-6f) {\n"
-          "    const float K = 0.5f;\n"
+          // (K: where the highlights start, in the game's white. 0.8 since 1.1.0 - owner 2026-12-11: from 0.5, Captain
+          // Toad's bright pastel scenes lit up nearly whole, "plastic"; only the light near its white is expanded now)
+          "    const float K = 0.8f;\n"
           "    float roll = L <= K ? L : K + (P - K) * (1.0f - exp(-(L - K) / (P - K)));\n"
           "    float w = smoothstep(K, 1.0f, Y);\n"
           "    float T = Y + w * max(roll - Y, 0.0f);\n"

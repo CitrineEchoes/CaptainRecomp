@@ -478,6 +478,7 @@ void settings_load(void) {
         else if (!strcmp(key, "hdr_peak")) g_settings.hdr_peak = clampi(atoi(val), 400, 10000);
         else if (!strcmp(key, "hdr_game_white")) g_settings.hdr_game_white = clampi(atoi(val), 80, 500);
         else if (!strcmp(key, "hdr_ui_white")) g_settings.hdr_ui_white = clampi(atoi(val), 80, 500);
+        else if (!strcmp(key, "hdr_calibrated")) g_settings.hdr_calibrated = atoi(val) != 0;
         else if (!strcmp(key, "hdr_eotf22")) g_settings.hdr_eotf22 = atoi(val) != 0;
         else if (!strcmp(key, "hdr_tonemap")) g_settings.hdr_tonemap = !strcmp(val, "vanilla") ? 0 : 1;
         else if (!strcmp(key, "grade_exposure")) g_settings.grade_exposure = clampi(atoi(val), 0, 200);
@@ -656,6 +657,7 @@ void settings_save(void) {
     fprintf(f, "hdr_peak = %d\n", g_settings.hdr_peak);
     fprintf(f, "hdr_game_white = %d\n", g_settings.hdr_game_white);
     fprintf(f, "hdr_ui_white = %d\n", g_settings.hdr_ui_white);
+    fprintf(f, "hdr_calibrated = %d\n", g_settings.hdr_calibrated);
     fprintf(f, "hdr_eotf22 = %d\n", g_settings.hdr_eotf22);
     fprintf(f, "hdr_tonemap = %s\n", g_settings.hdr_tonemap ? "hdr" : "vanilla");
     fprintf(f, "grade_exposure = %d\n", g_settings.grade_exposure);

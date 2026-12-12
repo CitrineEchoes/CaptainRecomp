@@ -694,13 +694,21 @@ static const char *builtin_src(const char *name, int *stage) {
         *stage = STAGE_FRAGMENT;
         return "#version 450\n"
                "layout(binding=0) uniform sampler2D ui;\n"
-               "layout(push_constant) uniform P { vec4 a; vec4 b; } pc;\n"
+               "layout(push_constant) uniform P { vec4 a; vec4 b; vec4 r0; vec4 r1; } pc;\n"
                "layout(location=0) out vec4 o;\n"
                "vec3 dec(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c)); }\n"
+               "bool inside(vec4 r, vec2 p) { return r.z > r.x && p.x >= r.x && p.y >= r.y && p.x < r.z && p.y < r.w; }\n"
                "void main() {\n"
                "  vec4 u = texelFetch(ui, ivec2(gl_FragCoord.xy), 0);\n"
                "  if (u.a <= 0.0) discard;\n"
                "  vec3 n = (pc.b.x > 0.5 ? pow(clamp(u.rgb / u.a, 0.0, 1.0), vec3(2.2)) : dec(clamp(u.rgb / u.a, 0.0, 1.0))) * pc.a.x;\n"
+               // (the HDR calibration, menu.mm hdr_cal: in r0 its pattern - white at a.y nits, black at a.z, grey
+               // between; in r1 a card - white at a.w nits: the game's white. Elsewhere the menu at UI brightness)
+               "  bool i0 = inside(pc.r0, gl_FragCoord.xy), i1 = inside(pc.r1, gl_FragCoord.xy);\n"
+               "  if (i0 || i1) {\n"
+               "    float g = clamp(dot(u.rgb / u.a, vec3(1.0 / 3.0)), 0.0, 1.0);\n"
+               "    n = vec3(i0 ? mix(pc.a.z, pc.a.y, g) : pc.a.w * g);\n"
+               "  }\n"
                "  n = mat3(0.6274040, 0.0690970, 0.0163916, 0.3292820, 0.9195400, 0.0880132, 0.0433136, 0.0113612, 0.8955950) * n;\n"
                "  vec3 y = pow(clamp(n / 10000.0, 0.0, 1.0), vec3(0.1593017578125));\n"
                "  o = vec4(pow((0.8359375 + 18.8515625 * y) / (1.0 + 18.6875 * y), vec3(78.84375)) * u.a, 1.0 - u.a);\n"

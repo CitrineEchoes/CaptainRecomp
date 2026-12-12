@@ -568,3 +568,49 @@ Controller speaker ||| Altavoz del mando
 Some of the game's sounds - the level book, the touch panels, items, power-ups, damage - come from the DualSense's speaker instead of the PC's. Player 1's controller only. ||| Algunos sonidos del juego (el libro de niveles, los paneles táctiles, los objetos, los potenciadores, el daño) salen por el altavoz del DualSense en vez de por los del PC. Solo el mando del jugador 1.
 Speaker volume ||| Volumen del altavoz
 How loud the DualSense's speaker plays those sounds. ||| El volumen con el que el altavoz del DualSense reproduce esos sonidos.
+Shows the game in HDR on an HDR display: the sun, lava, gems, coins and lit skies go brighter than the game's white, as the game's own lighting has them, instead of being flattened into it. Below the highlights the picture stays the game's. Changes at once. ||| Muestra el juego en HDR en una pantalla HDR: el sol, la lava, las gemas, las monedas y los cielos iluminados brillan más que el blanco del juego, como los tiene su propia iluminación, en vez de quedar aplastados en él. Por debajo de las luces, la imagen sigue siendo la del juego. Cambia al momento.
+This display offers no HDR right now: turn HDR on in the system's display settings (Windows: Settings > Display > Use HDR), then here. ||| Esta pantalla no ofrece HDR ahora mismo: activa el HDR en los ajustes de pantalla del sistema (Windows: Configuración > Pantalla > Usar HDR) y luego aquí.
+Graphics memory for HDR: ||| Memoria gráfica para el HDR:
+Tone mapper ||| Mapeo de tonos
+Vanilla ||| Original
+HDR: the game's tone curve up to its highlights, then on up to Peak brightness - the highlights the Switch flattens into white keep their detail and color. Vanilla: the game's own curve, nothing above its white (the SDR picture shown on an HDR display). ||| HDR: la curva de tonos del juego hasta sus luces y, a partir de ahí, hasta el brillo máximo: las luces que la Switch aplasta en blanco conservan su detalle y su color. Original: la curva del propio juego, nada por encima de su blanco (la imagen SDR vista en una pantalla HDR).
+Peak brightness ||| Brillo máximo
+Your display's brightest, in nits (its HDR peak; Windows' HDR Calibration app measures it). The brightest highlights roll off to it instead of clipping. ||| Lo más brillante de tu pantalla, en nits (su pico HDR; la aplicación Calibración HDR de Windows lo mide). Las luces más intensas se suavizan hasta él en vez de recortarse.
+Game brightness ||| Brillo del juego
+How bright the game's white is in the 3D picture ("paper white"). 203: the HDR reference; higher for a bright room. ||| El brillo del blanco del juego en la imagen 3D («blanco de papel»). 203: la referencia del HDR; más alto para una habitación con mucha luz.
+UI brightness ||| Brillo de la interfaz
+How bright the HUD, the game's menus and this menu are. Lower it if they glare next to the scene. ||| El brillo del HUD, de los menús del juego y de este menú. Bájalo si deslumbran al lado de la escena.
+SDR gamma emulation ||| Emular la gamma SDR
+On: the game's colors as an SDR display shows them (gamma 2.2) - its intended contrast, deeper shadows. Off: the sRGB curve - lifted, grayer shadows. ||| Activado: los colores del juego como los muestra una pantalla SDR (gamma 2,2), con el contraste que buscaba y sombras más profundas. Desactivado: la curva sRGB, con sombras más claras y grises.
+Color grading ||| Gradación de color
+Exposure ||| Exposición
+The scene's light before the game's tone curve, as a camera's exposure. 100%: as the game. Changes the 3D picture only (the HUD stays), in SDR and HDR. ||| La luz de la escena antes de la curva de tonos del juego, como la exposición de una cámara. 100 %: como el juego. Solo cambia la imagen 3D (el HUD se queda igual), en SDR y en HDR.
+Highlights ||| Luces
+Brighter (higher) or softer (lower) bright parts. 50: as the game. ||| Partes brillantes más intensas (más alto) o más suaves (más bajo). 50: como el juego.
+Shadows ||| Sombras
+Lifts (higher) or deepens (lower) the dark parts. 50: as the game. ||| Aclara (más alto) u oscurece (más bajo) las partes oscuras. 50: como el juego.
+Contrast ||| Contraste
+Steeper (higher) or flatter (lower) around mid gray. 50: as the game. ||| Más marcado (más alto) o más plano (más bajo) alrededor del gris medio. 50: como el juego.
+Saturation ||| Saturación
+How colorful the scene is: 0 black and white, 100 twice as vivid. 50: as the game. ||| Lo colorida que es la escena: 0 en blanco y negro, 100 el doble de viva. 50: como el juego.
+Highlight saturation ||| Saturación de las luces
+HDR: the color of the restored highlights - higher keeps more of the light's own color, lower turns them toward white. 50: as the game's curve has them. ||| HDR: el color de las luces recuperadas; más alto conserva más el color de la propia luz, más bajo las lleva hacia el blanco. 50: como las deja la curva del juego.
+Blowout ||| Quemado
+HDR: the brightest colors fade to white, as overexposed film. 0: off. ||| HDR: los colores más brillantes se funden en blanco, como una película sobreexpuesta. 0: desactivado.
+Flare ||| Destello
+Deepens the darkest shades toward black, against a washed-out look. 0: off. ||| Lleva las sombras más oscuras hacia el negro, contra un aspecto lavado. 0: desactivado.
+Bloom ||| Resplandor
+The game's glow around bright things: 0 none, 100 twice as strong. 50: as the game. ||| El resplandor del juego alrededor de las cosas brillantes: 0 nada, 100 el doble de fuerte. 50: como el juego.
+Reset color grading ||| Restablecer la gradación de color
+Every color grading setting back to the game's own picture. ||| Todos los ajustes de gradación de color vuelven a la imagen del propio juego.
+Calibrate HDR ||| Calibrar HDR
+Three steps that set HDR for your display: how bright it goes, how bright the game is and how bright the menus are. ||| Tres pasos que ajustan el HDR a tu pantalla: hasta dónde llega su brillo, el brillo del juego y el de los menús.
+Raise the value bit by bit and stop just as the star disappears into the square: the game then knows how bright your display goes. ||| Sube el valor poco a poco y detente justo cuando la estrella desaparezca dentro del cuadro: así el juego sabe hasta dónde llega el brillo de tu pantalla.
+Adjust until the white card looks like a sheet of white paper in your room: bright, but not dazzling. The game's whites are this bright. ||| Ajusta hasta que la tarjeta blanca se vea como una hoja de papel blanca en tu habitación: clara, pero sin deslumbrar. Los blancos del juego tienen este brillo.
+The HUD, the game's menus and this menu. Adjust until they read well without glaring next to the game. ||| El HUD, los menús del juego y este menú. Ajusta hasta que se lean bien sin deslumbrar al lado del juego.
+You can change these values at any time in Display > HDR, or calibrate again from there. ||| Puedes cambiar estos valores cuando quieras en Pantalla > HDR, o volver a calibrar desde allí.
+If the star never disappears, leave the highest value: your display goes brighter. ||| Si la estrella no desaparece nunca, deja el valor más alto: tu pantalla da más brillo.
+Start over ||| Volver a empezar
+Adjust ||| Ajustar
+Next ||| Siguiente
+Skip ||| Omitir

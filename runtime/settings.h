@@ -215,6 +215,7 @@ typedef struct {
     int hdr_peak;        // 400..10000 nits: the display's brightest (the highlights roll off to it)
     int hdr_game_white;  // 80..500 nits: the game's SDR white in the scene ("paper white"; 203 = the BT.2408 reference)
     int hdr_ui_white;    // 80..500 nits: the HUD's and the menus' white
+    bool hdr_calibrated; // the HDR calibration done or skipped once (menu.mm hdr_cal: it opens by itself only before)
     bool hdr_eotf22;     // the game's sRGB values shown as an SDR display shows them (gamma 2.2): deeper shadows
     int hdr_tonemap;     // 0 the game's own curve (vanilla, SDR range), 1 HDR: vanilla up to the highlights, then on
     // Scene colour grading (the 3D picture only, before the HUD: translate.c comp_hdr; SDR and HDR). 50 = as the game.

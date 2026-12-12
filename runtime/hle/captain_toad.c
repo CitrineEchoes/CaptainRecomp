@@ -1153,6 +1153,19 @@ static void quiet_touch_check(void) {
         (unsigned long long)(vt && ct_main_base ? vt - ct_main_base : 0));
 }
 
+// Native HDR, its calibration and the color grading (1.1.0, owner 2026-12-11): written and tried, then turned off -
+// the game's SDR art looked "plastic" in HDR on the owner's display. The code stays (exec.c glow_comp finds the game's
+// tone mapping draw, translate.c comp_main, menu.mm's HDR / Color grading rows and hdr_cal_draw); the menu hides them
+// and ct_settings keeps them off. CTOAD_HDR_MENU=1 shows them again, for development.
+bool ct_hdr_offered(void) {
+    static int on = -1;
+    if (on < 0) {
+        const char *e = getenv("CTOAD_HDR_MENU");
+        on = e && *e == '1';
+    }
+    return on;
+}
+
 // The settings Captain Toad's menu doesn't show (runtime/ui/menu.mm: Odyssey's own code, or effects found by how
 // Odyssey draws them) kept at the Switch's, whatever a settings file says: none of them is tested on this game.
 void ct_settings(void) {  // (also after the menu's Restore defaults)
@@ -1175,11 +1188,13 @@ void ct_settings(void) {  // (also after the menu's Restore defaults)
                              !strcmp(e, "playstation") ? PROMPTS_PLAYSTATION : !strcmp(e, "keyboard") ? PROMPTS_KEYBOARD : PROMPTS_AUTO;
     }
     g_settings.amiibo = 0;
-    g_settings.hdr = false;                // (HDR and colour grading: Odyssey's composite pass, exec.c glow_comp)
-    g_settings.grade_exposure = 100;
-    g_settings.grade_highlights = g_settings.grade_shadows = g_settings.grade_contrast = 50;
-    g_settings.grade_saturation = g_settings.grade_highlight_sat = g_settings.grade_bloom = 50;
-    g_settings.grade_blowout = g_settings.grade_flare = 0;
+    if (!ct_hdr_offered()) {  // (HDR and color grading: off and hidden - ct_hdr_offered)
+        g_settings.hdr = false;
+        g_settings.grade_exposure = 100;
+        g_settings.grade_highlights = g_settings.grade_shadows = g_settings.grade_contrast = 50;
+        g_settings.grade_saturation = g_settings.grade_highlight_sat = g_settings.grade_bloom = 50;
+        g_settings.grade_blowout = g_settings.grade_flare = 0;
+    }
     // (owner 2026-12-06: not in the menu - Discord, and the Performance tab's experimental options, at their defaults)
     g_settings.discord_presence = false;
     g_settings.early_fences = 1;           // (Early frame hand-off: always on)

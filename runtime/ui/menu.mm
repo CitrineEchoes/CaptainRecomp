@@ -57,7 +57,13 @@ void rt_request_reboot(int kind);  // (rt.h: Language > Restart now)
 static std::atomic<bool> g_open{false};
 extern "C" bool ct_two_players_offered(void);  // (runtime/hle/captain_toad.c)
 extern "C" void ct_settings(void);  // (runtime/hle/captain_toad.c: its fixed settings, again after a restore)
+extern "C" bool ct_hdr_offered(void);  // (runtime/hle/captain_toad.c: HDR and color grading in the menu - off in 1.1.0)
 static bool g_restore_prompt, g_restore_ok;  // (Quit tab: Restore defaults - restore_dialog_ingame)
+// (the HDR calibration - hdr_cal_draw: the step shown, -1 off; the summary's button; HDR just turned on, waiting for
+// the HDR10 window to open it; the values before it, for Skip)
+static int g_cal = -1, g_cal_btn, g_cal_wait, g_cal_saved[3];
+static bool g_cal_pending;
+static void hdr_cal_start(void);
 static char g_restore_note[640];
 static std::atomic<bool> g_setup{false};  // the first-start setup page (setup.mm) instead of the menu
 // The live picture (option_rows.mm opt_end): the rectangle of the menu left open onto the game, this frame's and the
@@ -1546,8 +1552,76 @@ static void tab_display(void) {
 #ifndef __APPLE__
     // HDR (nvn/vulkan/device.c: an HDR10 window; maxwell/translate.c comp_main: the game's highlights kept above its
     // white, native - not an expansion of the finished picture) and the scene's colour grading (the same pass: the 3D
-    // picture only, the HUD after it; SDR too). Settings as RenoDX names them. (Captain Toad: neither - that pass is
-    // found by how Odyssey composes its picture, exec.c glow_comp; captain_toad.c ct_settings keeps them off)
+    // picture only, the HUD after it; SDR too). Settings as RenoDX names them. (Captain Toad since 1.1.0, owner
+    // 2026-12-11: its tone mapping draw is found by exec.c glow_comp - one full-screen draw into the RGB10A2 picture)
+    if (ct_hdr_offered()) {  // (hidden: captain_toad.c ct_hdr_offered)
+    opt_section("HDR");
+    {
+        int st = vk_hdr_state();  // (0: no HDR10 from this display, 1: offered, 2: the window is HDR10)
+        char d[1400];  // (translated in parts: the lang files hold each)
+        snprintf(d, sizeof d, "%s%s%s",
+                 tr("Shows the game in HDR on an HDR display: the sun, lava, gems, coins and lit skies go brighter than "
+                    "the game's white, as the game's own lighting has them, instead of being flattened into it. Below the "
+                    "highlights the picture stays the game's. Changes at once."), st == 0 ? "\n\n" : "",
+                 st == 0 ? tr("This display offers no HDR right now: turn HDR on in the system's display settings "
+                              "(Windows: Settings > Display > Use HDR), then here.") : "");
+        mem_note_pixels("Graphics memory for HDR:", 16, false);
+        if (opt_toggle("HDR", &g_settings.hdr, false, d)) {
+            vk_request_swapchain_remake();
+            if (g_settings.hdr && !g_settings.hdr_calibrated) g_cal_pending = true, g_cal_wait = 120;
+        }
+    }
+    if (vk_hdr_state() != 2) opt_disable_next();
+    if (opt_button("Calibrate HDR", "Three steps that set HDR for your display: how bright it goes, how bright the game "
+                                    "is and how bright the menus are."))
+        hdr_cal_start();
+    {
+        static const char *tm[] = {"Vanilla", "HDR"};
+        opt_choice("Tone mapper", &g_settings.hdr_tonemap, tm, 2, 1,
+                   "HDR: the game's tone curve up to its highlights, then on up to Peak brightness - the highlights "
+                   "the Switch flattens into white keep their detail and color. Vanilla: the game's own curve, nothing "
+                   "above its white (the SDR picture shown on an HDR display).", false);
+    }
+    opt_int_slider("Peak brightness", &g_settings.hdr_peak, 400, 10000, 50, 1000, "%d nits",
+            "Your display's brightest, in nits (its HDR peak; Windows' HDR Calibration app measures it). The "
+            "brightest highlights roll off to it instead of clipping.");
+    opt_int_slider("Game brightness", &g_settings.hdr_game_white, 80, 500, 1, 203, "%d nits",
+            "How bright the game's white is in the 3D picture (\"paper white\"). 203: the HDR reference; higher for a "
+            "bright room.");
+    opt_int_slider("UI brightness", &g_settings.hdr_ui_white, 80, 500, 1, 203, "%d nits",
+            "How bright the HUD, the game's menus and this menu are. Lower it if they glare next to the scene.");
+    opt_toggle("SDR gamma emulation", &g_settings.hdr_eotf22, true,
+               "On: the game's colors as an SDR display shows them (gamma 2.2) - its intended contrast, deeper "
+               "shadows. Off: the sRGB curve - lifted, grayer shadows.");
+    opt_section("Color grading");
+    opt_int_slider("Exposure", &g_settings.grade_exposure, 0, 200, 5, 100, "%d%%",
+            "The scene's light before the game's tone curve, as a camera's exposure. 100%: as the game. Changes the "
+            "3D picture only (the HUD stays), in SDR and HDR.");
+    opt_int_slider("Highlights", &g_settings.grade_highlights, 0, 100, 1, 50, "%d",
+            "Brighter (higher) or softer (lower) bright parts. 50: as the game.");
+    opt_int_slider("Shadows", &g_settings.grade_shadows, 0, 100, 1, 50, "%d",
+            "Lifts (higher) or deepens (lower) the dark parts. 50: as the game.");
+    opt_int_slider("Contrast", &g_settings.grade_contrast, 0, 100, 1, 50, "%d",
+            "Steeper (higher) or flatter (lower) around mid gray. 50: as the game.");
+    opt_int_slider("Saturation", &g_settings.grade_saturation, 0, 100, 1, 50, "%d",
+            "How colorful the scene is: 0 black and white, 100 twice as vivid. 50: as the game.");
+    opt_int_slider("Highlight saturation", &g_settings.grade_highlight_sat, 0, 100, 1, 50, "%d",
+            "HDR: the color of the restored highlights - higher keeps more of the light's own color, lower turns "
+            "them toward white. 50: as the game's curve has them.");
+    opt_int_slider("Blowout", &g_settings.grade_blowout, 0, 100, 1, 0, "%d",
+            "HDR: the brightest colors fade to white, as overexposed film. 0: off.");
+    opt_int_slider("Flare", &g_settings.grade_flare, 0, 100, 1, 0, "%d",
+            "Deepens the darkest shades toward black, against a washed-out look. 0: off.");
+    opt_int_slider("Bloom", &g_settings.grade_bloom, 0, 100, 1, 50, "%d",
+            "The game's glow around bright things: 0 none, 100 twice as strong. 50: as the game.");
+    if (opt_button("Reset color grading", "Every color grading setting back to the game's own picture.")) {
+        g_settings.grade_exposure = 100;
+        g_settings.grade_highlights = g_settings.grade_shadows = g_settings.grade_contrast = 50;
+        g_settings.grade_saturation = g_settings.grade_highlight_sat = g_settings.grade_bloom = 50;
+        g_settings.grade_blowout = g_settings.grade_flare = 0;
+        settings_save();
+    }
+    }
 #endif
     memory_bars(ImGui::GetFontSize() / 34);  // (its own section under Display: owner 2026-12-06)
     opt_end();
@@ -2749,6 +2823,11 @@ static const char *prompt_file(const char *tok, int fam) {
         for (auto &e : k) if (!strcmp(tok, e[0])) return e[1];
         return NULL;
     }
+    if (!strcmp(tok, "DLeft") || !strcmp(tok, "DRight")) {  // (the d-pad: the HDR calibration's hints - hdr_cal)
+        static const char *const d[3][2] = {{"switch_dpad_left", "switch_dpad_right"}, {"xbox_dpad_left", "xbox_dpad_right"},
+                                            {"playstation_dpad_left", "playstation_dpad_right"}};
+        return d[fam >= 0 && fam <= 2 ? fam : 0][tok[1] == 'R'];
+    }
     bool ok = !strcmp(tok, "A") || !strcmp(tok, "Cross"), no = !strcmp(tok, "B") || !strcmp(tok, "Circle");
     bool lb = !strcmp(tok, "L") || !strcmp(tok, "LB") || !strcmp(tok, "L1");
     bool rb = !strcmp(tok, "R") || !strcmp(tok, "RB") || !strcmp(tok, "R1");
@@ -2976,7 +3055,12 @@ static void hint_bar_ov(float scale, int mode = 0) {
     const char *items[5][2];
     int n = 0;
     bool layout = g_tab == 14 && mode < 2;  // (the Layout page: its own tabs, the controllers' drawings - controls_ui.mm)
-    if (mode >= 2) {  // (the start pages: setup.mm)
+    if (mode >= 6) {  // (the HDR calibration: 6 its steps with a slider, 7 the first of them, 8 its summary - hdr_cal)
+        const char *ok = !pad ? "Enter" : fam == 2 ? "Cross" : "A", *no = !pad ? "Esc" : fam == 2 ? "Circle" : "B";
+        items[n][0] = pad ? "DLeft / DRight" : "Left / Right", items[n++][1] = mode == 8 ? "Move" : "Adjust";
+        items[n][0] = ok, items[n++][1] = mode == 8 ? "Select" : "Next";
+        items[n][0] = no, items[n++][1] = mode == 7 ? "Skip" : "Back";
+    } else if (mode >= 2) {  // (the start pages: setup.mm)
         if (pad) {
             items[n][0] = fam == 2 ? "Cross" : "A", items[n++][1] = "Select";
             if (mode == 2) items[n][0] = fam == 2 ? "Options" : fam == 1 ? "Menu" : "Plus", items[n++][1] = "Play";
@@ -3062,6 +3146,266 @@ void menu_tabs_draw(float scale, ImFont *font, ImFont *font_big, bool, void (*pr
     restore_dialog_ingame(scale);  // (the configuration page before the game shows the Quit tab too - #133)
     ImGui::GetStyle() = saved;
     g_font = f0, g_font_big = f1;
+}
+
+// ---- HDR calibration (1.1.0, owner 2026-12-11: the mockup overlay-menu/hdr-calibration-mockup.html): three steps in
+// the menu window, then a summary - 1 Peak brightness: a white square at the display's brightest (10000 nits: the
+// display clips it to its own), a star in it at the value chosen, raised until the star disappears; 2 Game brightness:
+// the live game through the menu (its HDR picture, as in play) with a card at the game's white beside it; 3 UI
+// brightness: the menu itself, with a few of its rows over the game. ui_hdr.frag draws the square and the card in nits
+// (exec.c vk_hdr_cal), the rest of the menu at UI brightness. It opens by itself the first time HDR is turned on
+// (settings hdr_calibrated), and from Display > HDR. B / Esc: back a step; on the first, skipped (the values as before).
+#ifndef __APPLE__
+extern "C" void vk_hdr_cal(const float r[11]);  // (nvn/vulkan/exec.c)
+#else
+static void vk_hdr_cal(const float *) {}
+#endif
+extern "C" float renderer_picture_aspect(void);
+static void hdr_cal_end(bool keep) {
+    if (!keep) g_settings.hdr_peak = g_cal_saved[0], g_settings.hdr_game_white = g_cal_saved[1], g_settings.hdr_ui_white = g_cal_saved[2];
+    g_settings.hdr_calibrated = true;
+    settings_save();
+    g_cal = -1;
+    vk_hdr_cal(NULL);
+    LOG("[hdr] calibration %s: peak %d, game %d, UI %d nits\n", keep ? "done" : "skipped", g_settings.hdr_peak,
+        g_settings.hdr_game_white, g_settings.hdr_ui_white);
+}
+static void hdr_cal_start(void) {
+    g_cal_saved[0] = g_settings.hdr_peak, g_cal_saved[1] = g_settings.hdr_game_white, g_cal_saved[2] = g_settings.hdr_ui_white;
+    g_settings.hdr_peak = 400;  // (the star shows at first: raised until it disappears)
+    g_cal = 0, g_cal_btn = 0;
+    LOG("[hdr] calibration\n");
+}
+// text centred on cx, wrapped at `wrap`; returns its height
+static float cal_text(ImDrawList *dl, ImFont *f, float size, float cx, float y, float wrap, ImU32 col, const char *s) {
+    const char *t = s, *end = s + strlen(s);
+    float y0 = y, lh = size * 1.45f;
+    while (t < end) {
+        const char *e = f->CalcWordWrapPositionA(size / f->FontSize, t, end, wrap);
+        if (e <= t) e = t + 1;
+        const char *le = e;
+        while (le > t && (le[-1] == ' ' || le[-1] == '\n')) le--;
+        float w = f->CalcTextSizeA(size, FLT_MAX, 0, t, le).x;
+        dl->AddText(f, size, ImVec2(floorf(cx - w * 0.5f), y), col, t, le);
+        y += lh;
+        t = e;
+        while (t < end && (*t == ' ' || *t == '\n')) t++;
+    }
+    return y - y0;
+}
+static void hdr_cal_draw(float scale) {
+    ImDrawList *dl = ImGui::GetWindowDrawList();
+    ImFont *f = ImGui::GetFont();
+    ImGuiIO &io = ImGui::GetIO();
+    float u = ov_unit(), ln = ov_line(u);
+    ImVec2 p0 = ImGui::GetCursorScreenPos(), av = ImGui::GetContentRegionAvail();
+    float hint_h = hint_bar_height(scale), W = av.x, cx = p0.x + W * 0.5f, bottom = p0.y + av.y - hint_h;
+    struct Val { int *v; int lo, hi, step; } vals[3] = {{&g_settings.hdr_peak, 400, 2000, 50},  // (2000: the star may never disappear where the system compresses)
+                                                        {&g_settings.hdr_game_white, 80, 500, 5},
+                                                        {&g_settings.hdr_ui_white, 80, 500, 5}};
+    static const char *const names[4] = {"Peak brightness", "Game brightness", "UI brightness", "Done"};
+    float cal[11] = {0};
+    // ---- the keys (d-pad / stick / arrows adjust, A / Enter on, B / Esc back)
+    auto pressed = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, true); };
+    int dir = pressed(ImGuiKey_RightArrow) || pressed(ImGuiKey_GamepadDpadRight) || pressed(ImGuiKey_GamepadLStickRight) ? 1
+            : pressed(ImGuiKey_LeftArrow) || pressed(ImGuiKey_GamepadDpadLeft) || pressed(ImGuiKey_GamepadLStickLeft) ? -1 : 0;
+    bool ok = ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false) ||
+              ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false);
+    bool back = ImGui::IsKeyPressed(ImGuiKey_Escape, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false);
+    int step = g_cal;
+    if (step < 3 && dir) {
+        Val &v = vals[step];
+        *v.v = std::max(v.lo, std::min(v.hi, (*v.v / v.step + dir) * v.step));
+    }
+    if (step == 3 && dir) g_cal_btn = dir > 0 ? 1 : 0;
+    // ---- the steps along the top (the tabs' look: equal columns, capitals, the shown one over a gold glow)
+    float item_h = 30 * u, colw = W / 4, by = p0.y + item_h, fs = 13 * u;
+    for (int k = 0; k < 4; k++) {
+        ImVec2 a(p0.x + k * colw, p0.y), z(a.x + colw, by);
+        bool cur = k == step, past = k < step;
+        bool hov = ImGui::IsMouseHoveringRect(a, z);
+        if (hov && ImGui::IsMouseClicked(0)) g_cal = k;
+        if (k) dl->AddRectFilled(ImVec2(a.x, a.y + 3 * u), ImVec2(a.x + ln, by - 10 * u), ov_col(255, 255, 255, 0.22f));
+        if (cur) {
+            float ym = by - item_h * 0.58f;
+            ImU32 g_hi = ov_col(OV_ACCENT, 0.28f), g_mid = ov_col(OV_ACCENT, 0.06f), g_lo = ov_col(OV_ACCENT, 0);
+            dl->AddRectFilledMultiColor(ImVec2(a.x, ym), z, g_mid, g_mid, g_hi, g_hi);
+            dl->AddRectFilledMultiColor(a, ImVec2(z.x, ym), g_lo, g_lo, g_mid, g_mid);
+            dl->AddRectFilled(ImVec2(a.x, by - 2 * u), z, ov_col(OV_ACCENT));
+        }
+        char up[64];
+        snprintf(up, sizeof up, "%s", tr(names[k]));
+        tr_upper(up);
+        float tw = ov_text_w(f, fs, up, 0.06f), r = 7.5f * u, gap = 6 * u;
+        float sx = a.x + (colw - tw - 2 * r - gap) * 0.5f, ty = a.y + (item_h - 8 * u - fs) * 0.5f;
+        ImU32 col = cur || hov ? ov_col(255, 255, 255) : past ? ov_col(201, 203, 208) : ov_col(139, 142, 148);
+        ImVec2 cc(sx + r, ty + fs * 0.55f);
+        if (past) {
+            dl->AddCircleFilled(cc, r, col, 24);
+            ImVec2 tick[3] = {ImVec2(cc.x - r * 0.45f, cc.y), ImVec2(cc.x - r * 0.1f, cc.y + r * 0.38f),
+                              ImVec2(cc.x + r * 0.48f, cc.y - r * 0.38f)};
+            dl->AddPolyline(tick, 3, ov_col(0, 0, 0), 0, 1.6f * u);
+        } else {
+            dl->AddCircle(cc, r, cur ? ov_col(OV_ACCENT) : col, 24, 1.3f * u);
+            char num[4];
+            snprintf(num, sizeof num, "%d", k + 1);
+            float nw = f->CalcTextSizeA(10 * u, FLT_MAX, 0, num).x;
+            dl->AddText(f, 10 * u, ImVec2(cc.x - nw * 0.5f, cc.y - 5.5f * u), cur ? ov_col(OV_ACCENT) : col, num);
+        }
+        ov_text(dl, f, fs, ImVec2(sx + 2 * r + gap, ty), col, up, 0.06f);
+    }
+    dl->AddRectFilled(ImVec2(p0.x, by), ImVec2(p0.x + W, by + ln), ov_col(255, 255, 255, 0.22f));
+    step = g_cal;
+    // ---- the title and what to do
+    float y = by + 26 * u;
+    {
+        const char *t = tr(step < 3 ? names[step] : "Done");
+        float ts = 20 * u, tw = f->CalcTextSizeA(ts, FLT_MAX, 0, t).x;
+        ov_text(dl, f, ts, ImVec2(floorf(cx - tw * 0.5f), y), ov_col(255, 255, 255), t, 0, true);
+        y += ts + 12 * u;
+    }
+    static const char *const leads[4] = {
+        "Raise the value bit by bit and stop just as the star disappears into the square: the game then knows how bright "
+        "your display goes.",
+        "Adjust until the white card looks like a sheet of white paper in your room: bright, but not dazzling. The game's "
+        "whites are this bright.",
+        "The HUD, the game's menus and this menu. Adjust until they read well without glaring next to the game.",
+        "You can change these values at any time in Display > HDR, or calibrate again from there."};
+    y += cal_text(dl, f, 14 * u, cx, y, fminf(W * 0.62f, 560 * u), ov_col(198, 200, 205), tr(leads[step])) + 18 * u;
+    // ---- the slider (steps 1-3), at the bottom
+    float sl_y = bottom - 46 * u;
+    auto slider = [&](Val &v, const char *label) {
+        float bw = 260 * u, lw = 120 * u, vw = 90 * u, gap = 18 * u, total = lw + gap + bw + gap + vw;
+        float sx = cx - total * 0.5f, bx0 = sx + lw + gap, bx1 = bx0 + bw;
+        const char *l = tr(label);
+        float fsl = 14 * u, lwid = f->CalcTextSizeA(fsl, FLT_MAX, 0, l).x;
+        dl->AddText(f, fsl, ImVec2(bx0 - gap - lwid, sl_y - fsl * 0.55f), ov_col(229, 229, 229), l);
+        static bool drag;
+        ImVec2 ha(bx0 - 8 * u, sl_y - 12 * u), hz(bx1 + 8 * u, sl_y + 12 * u);
+        if (ImGui::IsMouseClicked(0) && ImGui::IsMouseHoveringRect(ha, hz)) drag = true;
+        if (!ImGui::IsMouseDown(0)) drag = false;
+        if (drag) {
+            float t = std::max(0.0f, std::min(1.0f, (io.MousePos.x - bx0) / bw));
+            *v.v = (int)lroundf((v.lo + t * (v.hi - v.lo)) / v.step) * v.step;
+        }
+        float t = (float)(*v.v - v.lo) / (v.hi - v.lo);
+        t = std::max(0.0f, std::min(1.0f, t));
+        dl->AddRectFilled(ImVec2(bx0, sl_y - 1.5f * u), ImVec2(bx1, sl_y + 1.5f * u), ov_col(255, 255, 255, 0.18f), 1.5f * u);
+        dl->AddRectFilled(ImVec2(bx0, sl_y - 1.5f * u), ImVec2(bx0 + t * bw, sl_y + 1.5f * u), ov_col(OV_ACCENT), 1.5f * u);
+        dl->AddCircleFilled(ImVec2(bx0 + t * bw, sl_y), 9 * u, ov_col(OV_ACCENT, 0.4f), 24);
+        dl->AddCircleFilled(ImVec2(bx0 + t * bw, sl_y), 6.5f * u, ov_col(255, 255, 255), 24);
+        char vt[32];
+        snprintf(vt, sizeof vt, "%d nits", *v.v);
+        ov_text(dl, f, 16 * u, ImVec2(bx1 + gap, sl_y - 16 * u * 0.55f), ov_col(OV_ACCENT), vt, 0, true);
+    };
+    if (step == 0) {
+        // the pattern: a black field, the square in it at the display's brightest, the star at the value chosen
+        float fw = 400 * u, fh = std::min(250 * u, sl_y - 44 * u - y), bs = std::min(140 * u, fh * 0.62f);
+        ImVec2 fa(cx - fw * 0.5f, y), fz(cx + fw * 0.5f, y + fh);
+        dl->AddRectFilled(fa, fz, ov_col(5, 5, 5));
+        ImVec2 ba(floorf(cx - bs * 0.5f), floorf(y + (fh - bs) * 0.5f)), bz(ba.x + bs, ba.y + bs);
+        dl->AddRectFilled(ba, bz, ov_col(255, 255, 255));
+        ImVec2 sc((ba.x + bz.x) * 0.5f, (ba.y + bz.y) * 0.5f + bs * 0.03f);
+        float ro = bs * 0.33f, ri = ro * 0.42f;
+        ImVec2 pt[10];
+        for (int i = 0; i < 10; i++) {
+            float a = (float)M_PI * (-0.5f + i * 0.2f), r = i & 1 ? ri : ro;
+            pt[i] = ImVec2(sc.x + cosf(a) * r, sc.y + sinf(a) * r);
+        }
+        ImDrawListFlags fl = dl->Flags;
+        dl->Flags &= ~ImDrawListFlags_AntiAliasedFill;  // (no seams between the star's pieces)
+        ImVec2 inner[5] = {pt[1], pt[3], pt[5], pt[7], pt[9]};
+        dl->AddConvexPolyFilled(inner, 5, ov_col(0, 0, 0));
+        for (int i = 0; i < 5; i++) dl->AddTriangleFilled(pt[i * 2 + 1], pt[i * 2], pt[(i * 2 + 9) % 10], ov_col(0, 0, 0));
+        dl->Flags = fl;
+        cal[0] = ba.x, cal[1] = ba.y, cal[2] = bz.x, cal[3] = bz.y;
+        cal[8] = 10000, cal[9] = (float)g_settings.hdr_peak;
+        cal_text(dl, f, 12 * u, cx, sl_y + 20 * u, W * 0.7f, ov_col(125, 128, 135),
+                 tr("If the star never disappears, leave the highest value: your display goes brighter."));
+    } else if (step <= 2) {
+        // the game, live, through the menu (its HDR picture as in play)
+        extern bool menu_live_picture(float x0, float y0, float x1, float y1);
+        float asp = renderer_picture_aspect();
+        if (asp < 0.5f || asp > 6) asp = 16.0f / 9;
+        float ph = sl_y - 34 * u - y, pw = ph * asp;
+        if (pw > W * 0.62f) pw = W * 0.62f, ph = pw / asp;
+        float px0 = floorf(cx - pw * 0.5f), py0 = floorf(y), px1 = px0 + floorf(pw), py1 = py0 + floorf(ph);
+        if (menu_live_picture(px0, py0, px1, py1))
+            dl->AddRect(ImVec2(px0 - ln, py0 - ln), ImVec2(px1 + ln, py1 + ln), ov_col(255, 255, 255, 0.14f), 0, 0, ln);
+        if (step == 1) {  // the card: the game's white
+            float cw = pw * 0.12f, ch = cw * 1.3f;
+            ImVec2 ca(px1 - cw - pw * 0.03f, py0 + ph * 0.12f), cz(ca.x + cw, ca.y + ch);
+            dl->AddRectFilled(ImVec2(ca.x + 2 * u, ca.y + 3 * u), ImVec2(cz.x + 2 * u, cz.y + 3 * u), ov_col(0, 0, 0, 0.45f), 2 * u);
+            dl->AddRectFilled(ca, cz, ov_col(255, 255, 255), 2 * u);
+            cal[4] = ca.x, cal[5] = ca.y, cal[6] = cz.x, cal[7] = cz.y;
+            cal[10] = (float)g_settings.hdr_game_white;
+        } else {  // a few of the menu's rows over the game
+            float rw = std::min(230 * u, pw * 0.45f), rh = 24 * u, pad = 10 * u;
+            ImVec2 ma(px0 + pw * 0.03f, py1 - ph * 0.04f - (16 * u + 3 * rh + 2 * pad)), mz(ma.x + rw, py1 - ph * 0.04f);
+            dl->AddRectFilled(ma, mz, ov_col(10, 10, 12, 0.86f), 3 * u);
+            char t[48];
+            snprintf(t, sizeof t, "%s", tr("Display"));
+            tr_upper(t);
+            ov_text(dl, f, 10 * u, ImVec2(ma.x + pad, ma.y + pad), ov_col(201, 203, 208), t, 0.14f);
+            float ry = ma.y + pad + 16 * u;
+            dl->AddRectFilled(ImVec2(ma.x + pad, ry - 3 * u), ImVec2(mz.x - pad, ry - 3 * u + ln), ov_col(255, 255, 255, 0.15f));
+            char v1[32], v2[32];
+            snprintf(v1, sizeof v1, "%d nits", g_settings.hdr_peak);
+            snprintf(v2, sizeof v2, "%d nits", g_settings.hdr_game_white);
+            const char *rows[3][2] = {{"HDR", tr("On")}, {tr("Peak brightness"), v1}, {tr("Game brightness"), v2}};
+            for (int i = 0; i < 3; i++, ry += rh) {
+                if (!i) dl->AddRectFilledMultiColor(ImVec2(ma.x + pad, ry), ImVec2(mz.x - pad, ry + rh), ov_col(OV_ACCENT, 0.22f),
+                                                    ov_col(OV_ACCENT, 0), ov_col(OV_ACCENT, 0), ov_col(OV_ACCENT, 0.22f));
+                if (!i) dl->AddRectFilled(ImVec2(ma.x + pad, ry), ImVec2(ma.x + pad + 2 * u, ry + rh), ov_col(OV_ACCENT));
+                float rf = 12 * u, vw2 = f->CalcTextSizeA(rf, FLT_MAX, 0, rows[i][1]).x;
+                dl->AddText(f, rf, ImVec2(ma.x + pad + 7 * u, ry + (rh - rf) * 0.5f), ov_col(255, 255, 255), rows[i][0]);
+                dl->AddText(f, rf, ImVec2(mz.x - pad - 5 * u - vw2, ry + (rh - rf) * 0.5f), ov_col(201, 203, 208), rows[i][1]);
+            }
+        }
+    }
+    if (step < 3) slider(vals[step], names[step]);
+    else {  // the summary: the three values, Done / Start over
+        float rw = 380 * u, rh = 36 * u;
+        y += 10 * u;
+        for (int i = 0; i < 3; i++, y += rh) {
+            const char *l = tr(names[i]);
+            char v[32];
+            snprintf(v, sizeof v, "%d nits", *vals[i].v);
+            float rf = 16 * u, vw = f->CalcTextSizeA(rf, FLT_MAX, 0, v).x;
+            dl->AddText(f, rf, ImVec2(cx - rw * 0.5f + 12 * u, y + (rh - rf) * 0.5f), ov_col(229, 229, 229), l);
+            ov_text(dl, f, rf, ImVec2(cx + rw * 0.5f - 12 * u - vw, y + (rh - rf) * 0.5f), ov_col(OV_ACCENT), v, 0, true);
+            dl->AddRectFilled(ImVec2(cx - rw * 0.5f, y + rh - ln), ImVec2(cx + rw * 0.5f, y + rh), ov_col(255, 255, 255, 0.1f));
+        }
+        y += 34 * u;
+        static const char *const bn[2] = {"Done", "Start over"};
+        float bw = 170 * u, bh = 36 * u, gap = 14 * u, bx = cx - bw - gap * 0.5f;
+        for (int i = 0; i < 2; i++) {
+            ImVec2 a(bx + i * (bw + gap), y), z(a.x + bw, y + bh);
+            if (ImGui::IsMouseHoveringRect(a, z) && ImGui::IsMouseClicked(0)) g_cal_btn = i, ok = true;
+            bool sel = g_cal_btn == i;
+            if (sel) dl->AddRectFilledMultiColor(a, z, ov_col(OV_ACCENT, 0.04f), ov_col(OV_ACCENT, 0.04f), ov_col(OV_ACCENT, 0.26f),
+                                                 ov_col(OV_ACCENT, 0.26f));
+            dl->AddRect(a, z, sel ? ov_col(OV_ACCENT) : ov_col(255, 255, 255, 0.22f), 2 * u, 0, sel ? 1.5f * u : ln);
+            char up[48];
+            snprintf(up, sizeof up, "%s", tr(bn[i]));
+            tr_upper(up);
+            float tf = 13 * u, tw = ov_text_w(f, tf, up, 0.1f);
+            ov_text(dl, f, tf, ImVec2(a.x + (bw - tw) * 0.5f, a.y + (bh - tf) * 0.5f), sel ? ov_col(255, 255, 255) : ov_col(201, 203, 208),
+                    up, 0.1f);
+        }
+    }
+    // ---- the hints, the menu's own bar
+    ImGui::SetCursorScreenPos(ImVec2(p0.x, bottom));
+    hint_bar_ov(scale, step == 3 ? 8 : step == 0 ? 7 : 6);
+    vk_hdr_cal(step == 0 || step == 1 ? cal : NULL);
+    if (ok) {
+        if (step < 3) g_cal = step + 1;
+        else if (g_cal_btn == 0) hdr_cal_end(true);
+        else g_cal = 0, g_cal_btn = 0, g_settings.hdr_peak = 400;
+    } else if (back) {
+        if (step == 0) hdr_cal_end(false);
+        else g_cal = step - 1;
+    }
 }
 
 // ---- the performance overlay: rows of a coloured label and up to three values, the frame time graph, then the
@@ -3219,8 +3563,10 @@ void menu_render(void *cmd, uint32_t target_w, uint32_t target_h) {
             zoom = zd == 1 ? e : 1 - e;
         }
     }
+    vk_hdr_cal(NULL);  // (the HDR calibration's regions: only while it is drawn - hdr_cal_draw)
     bool open = g_open.load(), setup = g_setup.load();
     bool kbd = g_kbd.load() == 1, note = g_note.load() == 1;
+    if (!open && g_cal >= 0) hdr_cal_end(false);  // (the menu closed over it: skipped)
     if (!open && !kbd && !note && !setup && !menu_stats_visible()) {
         if (g_inited) { pthread_mutex_lock(&q_lock); q_events.clear(); pthread_mutex_unlock(&q_lock); }
         return;
@@ -3444,6 +3790,19 @@ void menu_render(void *cmd, uint32_t target_w, uint32_t target_h) {
             ImGui::Separator();
         }
 
+        if (g_cal_pending) {  // (HDR just turned on: the calibration once the window is HDR10 - a few frames)
+            if (vk_hdr_state() == 2) g_cal_pending = false, hdr_cal_start();
+            else if (--g_cal_wait <= 0) g_cal_pending = false;
+        }
+        // CTOAD_HDR_CAL_TEST=<step 1-4> (tests, headless: no HDR10 there): the calibration at that step in SDR, its
+        // layout only
+        static const char *cal_test = getenv("CTOAD_HDR_CAL_TEST");
+        static bool cal_tested;
+        if (cal_test && !cal_tested) cal_tested = true, hdr_cal_start(), g_cal = std::max(0, std::min(3, atoi(cal_test) - 1));
+        if (g_cal >= 0 && !cal_test && (!g_ov || vk_hdr_state() != 2 || !ct_hdr_offered())) hdr_cal_end(false);  // (HDR off under it: nothing to calibrate)
+        if (g_cal >= 0) {
+            hdr_cal_draw(scale);
+        } else {
         bool any_popup = ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId), typing = ui_text_busy();
         float hint_h = hint_bar_height(scale);
         ImGui::BeginChild("##body", ImVec2(0, -hint_h), ImGuiChildFlags_None, ImGuiWindowFlags_NavFlattened);
@@ -3458,6 +3817,7 @@ void menu_render(void *cmd, uint32_t target_w, uint32_t target_h) {
             (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false) || ImGui::IsKeyPressed(ImGuiKey_Escape, false))) {
             if (!g_sidebar_was && ImGui::GetCurrentContext()->NavCursorVisible) g_focus_tab = -100, g_focus_frames = 0;
             else set_open(false);
+        }
         }
         ImGui::PopFont();
         g_font_big = keep_big;

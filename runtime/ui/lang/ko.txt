@@ -741,3 +741,49 @@ Controller speaker ||| 컨트롤러 스피커
 Some of the game's sounds - the level book, the touch panels, items, power-ups, damage - come from the DualSense's speaker instead of the PC's. Player 1's controller only. ||| 게임의 일부 소리(코스 북, 터치 패널, 아이템, 파워업, 대미지)가 PC 대신 DualSense의 스피커에서 나옵니다. 1P 컨트롤러만 해당됩니다.
 Speaker volume ||| 스피커 음량
 How loud the DualSense's speaker plays those sounds. ||| DualSense의 스피커가 그 소리들을 재생하는 크기입니다.
+Shows the game in HDR on an HDR display: the sun, lava, gems, coins and lit skies go brighter than the game's white, as the game's own lighting has them, instead of being flattened into it. Below the highlights the picture stays the game's. Changes at once. ||| HDR 디스플레이에서 게임을 HDR로 보여 줍니다. 태양, 용암, 보석, 코인, 밝은 하늘이 게임 자체의 조명 그대로 게임의 흰색보다 밝게 빛나며, 흰색에 눌려 납작해지지 않습니다. 하이라이트 아래는 게임의 화면 그대로입니다. 바로 적용됩니다.
+This display offers no HDR right now: turn HDR on in the system's display settings (Windows: Settings > Display > Use HDR), then here. ||| 이 디스플레이는 지금 HDR을 제공하지 않습니다. 시스템의 디스플레이 설정에서 HDR을 켠 다음(Windows: 설정 > 디스플레이 > HDR 사용) 여기서 켜세요.
+Graphics memory for HDR: ||| HDR용 그래픽 메모리:
+Tone mapper ||| 톤 매퍼
+Vanilla ||| 원본
+HDR: the game's tone curve up to its highlights, then on up to Peak brightness - the highlights the Switch flattens into white keep their detail and color. Vanilla: the game's own curve, nothing above its white (the SDR picture shown on an HDR display). ||| HDR: 하이라이트까지는 게임의 톤 커브, 그 위로는 최대 밝기까지 이어집니다. Switch에서 흰색으로 눌리는 하이라이트도 디테일과 색을 유지합니다. 원본: 게임 자체의 커브로, 흰색 위로는 없습니다(HDR 디스플레이에 표시한 SDR 화면).
+Peak brightness ||| 최대 밝기
+Your display's brightest, in nits (its HDR peak; Windows' HDR Calibration app measures it). The brightest highlights roll off to it instead of clipping. ||| 디스플레이의 가장 밝은 값(nit, HDR 최대치. Windows의 HDR 보정 앱으로 측정할 수 있습니다). 가장 밝은 하이라이트가 잘리지 않고 이 값까지 부드럽게 이어집니다.
+Game brightness ||| 게임 밝기
+How bright the game's white is in the 3D picture ("paper white"). 203: the HDR reference; higher for a bright room. ||| 3D 화면에서 게임의 흰색이 얼마나 밝은지("페이퍼 화이트"). 203: HDR 기준값. 밝은 방에서는 더 높게.
+UI brightness ||| UI 밝기
+How bright the HUD, the game's menus and this menu are. Lower it if they glare next to the scene. ||| HUD, 게임 메뉴, 이 메뉴의 밝기입니다. 장면 옆에서 눈부시면 낮추세요.
+SDR gamma emulation ||| SDR 감마 에뮬레이션
+On: the game's colors as an SDR display shows them (gamma 2.2) - its intended contrast, deeper shadows. Off: the sRGB curve - lifted, grayer shadows. ||| 켜기: SDR 디스플레이가 보여 주는 대로의 게임 색(감마 2.2). 의도된 대비와 더 깊은 그림자. 끄기: sRGB 커브. 그림자가 들뜨고 더 회색빛입니다.
+Color grading ||| 색 보정
+Exposure ||| 노출
+The scene's light before the game's tone curve, as a camera's exposure. 100%: as the game. Changes the 3D picture only (the HUD stays), in SDR and HDR. ||| 게임의 톤 커브 이전의 장면 빛으로, 카메라의 노출과 같습니다. 100%: 게임 그대로. 3D 화면만 바뀌며(HUD는 그대로) SDR과 HDR 모두에 적용됩니다.
+Highlights ||| 하이라이트
+Brighter (higher) or softer (lower) bright parts. 50: as the game. ||| 밝은 부분을 더 강하게(높게) 또는 더 부드럽게(낮게). 50: 게임 그대로.
+Shadows ||| 그림자
+Lifts (higher) or deepens (lower) the dark parts. 50: as the game. ||| 어두운 부분을 밝게(높게) 또는 깊게(낮게). 50: 게임 그대로.
+Contrast ||| 대비
+Steeper (higher) or flatter (lower) around mid gray. 50: as the game. ||| 중간 회색 주변을 더 가파르게(높게) 또는 더 평평하게(낮게). 50: 게임 그대로.
+Saturation ||| 채도
+How colorful the scene is: 0 black and white, 100 twice as vivid. 50: as the game. ||| 장면의 색이 얼마나 선명한지: 0 흑백, 100 두 배로 선명. 50: 게임 그대로.
+Highlight saturation ||| 하이라이트 채도
+HDR: the color of the restored highlights - higher keeps more of the light's own color, lower turns them toward white. 50: as the game's curve has them. ||| HDR: 되살린 하이라이트의 색. 높으면 빛 자체의 색을 더 남기고, 낮으면 흰색 쪽으로 바꿉니다. 50: 게임의 커브 그대로.
+Blowout ||| 하이라이트 날림
+HDR: the brightest colors fade to white, as overexposed film. 0: off. ||| HDR: 가장 밝은 색이 노출 과다 필름처럼 흰색으로 바랩니다. 0: 끄기.
+Flare ||| 플레어
+Deepens the darkest shades toward black, against a washed-out look. 0: off. ||| 가장 어두운 색조를 검은색 쪽으로 깊게 하여 물 빠진 느낌을 줄입니다. 0: 끄기.
+Bloom ||| 블룸
+The game's glow around bright things: 0 none, 100 twice as strong. 50: as the game. ||| 밝은 것 주위의 게임 빛 번짐: 0 없음, 100 두 배로 강하게. 50: 게임 그대로.
+Reset color grading ||| 색 보정 초기화
+Every color grading setting back to the game's own picture. ||| 모든 색 보정 설정을 게임 본래의 화면으로 되돌립니다.
+Calibrate HDR ||| HDR 보정
+Three steps that set HDR for your display: how bright it goes, how bright the game is and how bright the menus are. ||| HDR을 디스플레이에 맞추는 세 단계: 디스플레이의 최대 밝기, 게임 밝기, 메뉴 밝기입니다.
+Raise the value bit by bit and stop just as the star disappears into the square: the game then knows how bright your display goes. ||| 값을 조금씩 올리다가 별이 사각형 안으로 사라지는 순간 멈추세요. 그러면 게임이 디스플레이의 최대 밝기를 알게 됩니다.
+Adjust until the white card looks like a sheet of white paper in your room: bright, but not dazzling. The game's whites are this bright. ||| 흰 카드가 방 안의 흰 종이처럼 보일 때까지 조절하세요. 밝지만 눈부시지 않게. 게임의 흰색이 이 밝기가 됩니다.
+The HUD, the game's menus and this menu. Adjust until they read well without glaring next to the game. ||| HUD, 게임 메뉴, 이 메뉴. 게임 옆에서 눈부시지 않고 잘 읽힐 때까지 조절하세요.
+You can change these values at any time in Display > HDR, or calibrate again from there. ||| 이 값은 언제든지 화면 > HDR에서 바꾸거나 다시 보정할 수 있습니다.
+If the star never disappears, leave the highest value: your display goes brighter. ||| 별이 사라지지 않으면 가장 높은 값으로 두세요. 디스플레이가 더 밝게 표시할 수 있습니다.
+Start over ||| 처음부터
+Adjust ||| 조절
+Next ||| 다음
+Skip ||| 건너뛰기

@@ -567,3 +567,49 @@ Controller speaker ||| コントローラーのスピーカー
 Some of the game's sounds - the level book, the touch panels, items, power-ups, damage - come from the DualSense's speaker instead of the PC's. Player 1's controller only. ||| ゲームの一部の音（コースブック、タッチパネル、アイテム、パワーアップ、ダメージ）を、PCではなくDualSenseのスピーカーから鳴らします。1Pのコントローラーのみです。
 Speaker volume ||| スピーカーの音量
 How loud the DualSense's speaker plays those sounds. ||| DualSenseのスピーカーでそれらの音を鳴らす音量です。
+Shows the game in HDR on an HDR display: the sun, lava, gems, coins and lit skies go brighter than the game's white, as the game's own lighting has them, instead of being flattened into it. Below the highlights the picture stays the game's. Changes at once. ||| HDRディスプレイでゲームをHDR表示します。太陽、溶岩、宝石、コイン、明るい空が、ゲーム自身のライティングどおりにゲームの白より明るく光り、白に押しつぶされません。ハイライトより下はゲームの画のままです。すぐに反映されます。
+This display offers no HDR right now: turn HDR on in the system's display settings (Windows: Settings > Display > Use HDR), then here. ||| このディスプレイは今HDRを使えません。システムのディスプレイ設定でHDRをオンにしてから（Windows: 設定 > ディスプレイ > HDR を使用する）、ここでオンにしてください。
+Graphics memory for HDR: ||| HDRのグラフィックメモリ:
+Tone mapper ||| トーンマッパー
+Vanilla ||| オリジナル
+HDR: the game's tone curve up to its highlights, then on up to Peak brightness - the highlights the Switch flattens into white keep their detail and color. Vanilla: the game's own curve, nothing above its white (the SDR picture shown on an HDR display). ||| HDR: ハイライトまではゲームのトーンカーブ、その先はピーク輝度まで伸ばします。Switchでは白につぶれるハイライトも、細部と色が残ります。オリジナル: ゲーム自身のカーブで、白より上はありません（SDRの画をHDRディスプレイに表示）。
+Peak brightness ||| ピーク輝度
+Your display's brightest, in nits (its HDR peak; Windows' HDR Calibration app measures it). The brightest highlights roll off to it instead of clipping. ||| ディスプレイの最大輝度をnitで指定します（HDRのピーク。Windowsの「HDR調整」アプリで測れます）。いちばん明るいハイライトは切り捨てずに、なめらかにここまで収めます。
+Game brightness ||| ゲームの明るさ
+How bright the game's white is in the 3D picture ("paper white"). 203: the HDR reference; higher for a bright room. ||| 3D画面でのゲームの白の明るさ（「ペーパーホワイト」）。203: HDRの基準値。明るい部屋では高めに。
+UI brightness ||| UIの明るさ
+How bright the HUD, the game's menus and this menu are. Lower it if they glare next to the scene. ||| HUD、ゲームのメニュー、このメニューの明るさ。シーンの隣でまぶしければ下げてください。
+SDR gamma emulation ||| SDRガンマを再現
+On: the game's colors as an SDR display shows them (gamma 2.2) - its intended contrast, deeper shadows. Off: the sRGB curve - lifted, grayer shadows. ||| オン: SDRディスプレイでの見え方（ガンマ2.2）でゲームの色を表示。意図されたコントラストで、影が深くなります。オフ: sRGBカーブ。影が浮いて灰色っぽくなります。
+Color grading ||| カラーグレーディング
+Exposure ||| 露出
+The scene's light before the game's tone curve, as a camera's exposure. 100%: as the game. Changes the 3D picture only (the HUD stays), in SDR and HDR. ||| ゲームのトーンカーブの前のシーンの光。カメラの露出と同じです。100%: ゲームのまま。3D画面だけが変わり（HUDはそのまま）、SDRでもHDRでも効きます。
+Highlights ||| ハイライト
+Brighter (higher) or softer (lower) bright parts. 50: as the game. ||| 明るい部分を強く（高く）または柔らかく（低く）します。50: ゲームのまま。
+Shadows ||| シャドウ
+Lifts (higher) or deepens (lower) the dark parts. 50: as the game. ||| 暗い部分を明るく（高く）または深く（低く）します。50: ゲームのまま。
+Contrast ||| コントラスト
+Steeper (higher) or flatter (lower) around mid gray. 50: as the game. ||| 中間の灰色のまわりを急に（高く）または平らに（低く）します。50: ゲームのまま。
+Saturation ||| 彩度
+How colorful the scene is: 0 black and white, 100 twice as vivid. 50: as the game. ||| シーンの色の鮮やかさ。0: 白黒、100: 2倍の鮮やかさ。50: ゲームのまま。
+Highlight saturation ||| ハイライトの彩度
+HDR: the color of the restored highlights - higher keeps more of the light's own color, lower turns them toward white. 50: as the game's curve has them. ||| HDR: 取り戻したハイライトの色。高いと光そのものの色を多く残し、低いと白に近づけます。50: ゲームのカーブのまま。
+Blowout ||| 白飛び
+HDR: the brightest colors fade to white, as overexposed film. 0: off. ||| HDR: いちばん明るい色が、露出オーバーのフィルムのように白に溶けます。0: オフ。
+Flare ||| フレア
+Deepens the darkest shades toward black, against a washed-out look. 0: off. ||| いちばん暗い色を黒に近づけ、白っぽく褪せた見た目を抑えます。0: オフ。
+Bloom ||| ブルーム
+The game's glow around bright things: 0 none, 100 twice as strong. 50: as the game. ||| 明るいもののまわりのゲームの光のにじみ。0: なし、100: 2倍の強さ。50: ゲームのまま。
+Reset color grading ||| カラーグレーディングをリセット
+Every color grading setting back to the game's own picture. ||| カラーグレーディングの設定をすべてゲーム本来の画に戻します。
+Calibrate HDR ||| HDRを調整
+Three steps that set HDR for your display: how bright it goes, how bright the game is and how bright the menus are. ||| 3つのステップでHDRをディスプレイに合わせます。ディスプレイの最大輝度、ゲームの明るさ、メニューの明るさです。
+Raise the value bit by bit and stop just as the star disappears into the square: the game then knows how bright your display goes. ||| 値を少しずつ上げ、星が四角の中に消えたところで止めてください。これでゲームはディスプレイの最大輝度を知ります。
+Adjust until the white card looks like a sheet of white paper in your room: bright, but not dazzling. The game's whites are this bright. ||| 白いカードが部屋の中の白い紙のように見えるまで調整してください。明るく、でもまぶしくないように。ゲームの白はこの明るさになります。
+The HUD, the game's menus and this menu. Adjust until they read well without glaring next to the game. ||| HUD、ゲームのメニュー、このメニュー。ゲームの隣でまぶしくなく、読みやすくなるまで調整してください。
+You can change these values at any time in Display > HDR, or calibrate again from there. ||| これらの値は「ディスプレイ > HDR」でいつでも変更でき、そこから調整し直すこともできます。
+If the star never disappears, leave the highest value: your display goes brighter. ||| 星が消えない場合は、いちばん高い値のままにしてください。ディスプレイはもっと明るくできます。
+Start over ||| 最初から
+Adjust ||| 調整
+Next ||| 次へ
+Skip ||| スキップ

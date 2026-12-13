@@ -277,7 +277,7 @@ static void triggers_frame(int player, SDL_Gamepad *p) {
     __typeof__(trig[0]) *t = &trig[player];
     const uint32_t id = p ? SDL_GetGamepadID(p) : 0;
     if (t->id && t->id != id) triggers_release(player, SDL_GetGamepadFromID(t->id));  // (another controller)
-    if (!triggers_on || !g_settings.rumble || !p || !input_ct_triggers(player)) { triggers_release(player, p); return; }
+    if (!triggers_on || !(player ? g_settings.p2_rumble : g_settings.rumble) || !p || !input_ct_triggers(player)) { triggers_release(player, p); return; }
     t->id = id;
     atomic_store(&tp_live[player], true);
     const int volume = strength();

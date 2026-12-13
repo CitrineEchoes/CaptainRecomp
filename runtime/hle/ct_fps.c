@@ -222,7 +222,19 @@ static const HostFn drawer_hooks[DRAWERS] = {drawer_0, drawer_1, drawer_2, drawe
 static struct { uint64_t pane; uint32_t tick; float prev[2], curr[2]; } masks[32];
 static GuestFn original_window;
 static void window_between(Cpu *c) {
+    extern float ct_wide_shape(void);
     uint64_t self = c->x[0];
+    // the red / blue frame of who moves the camera (ScreenEdgeGlowParts' BorderWindow, 1280 x 720): the picture's
+    // height in a narrower one, its J1 / J2 tab at the corner - text_calculate (owner 2026-12-13)
+    if (ptr_ok(self, 0xC8) && !strcmp((const char *)(uintptr_t)(self + 0xB0), "BorderWindow")) {
+        float k = ct_wide_shape(), *size = GF(self + 0x50), h = size[1];
+        if (k >= 1 || fabsf(h - 720) > 0.5f) { original_window(c); return; }
+        size[1] = 720 / k;
+        *(uint8_t *)(uintptr_t)(self + 0x58) |= 0x10;
+        original_window(c);
+        size[1] = h;
+        return;
+    }
     if (!active || !ptr_ok(self, 0x58)) { original_window(c); return; }
     float *scale = GF(self + 0x48), *size = GF(self + 0x50);
     if (!(scale[0] >= 2.5f && scale[1] >= 2.5f) && !(scale[0] == 2 && scale[1] == 1)) { original_window(c); return; }
@@ -281,8 +293,9 @@ static float hud_shift(const char *name, float x, float y) {
         {"Window", -999, -460},                             // (the tutorials' panel: GuideMessage)
         {"GuideT00", 300, 999}, {"GuideT01", 300, 999},     // (the title's and the book's counters)
         {"Button", -999, -300},                             // (the book's corners: ButtonBack, ButtonPixelToad)
+        {"2PShareInfo", 300, 999},                          // (one / two players, the title's and the book's: owner 2026-12-13)
     };
-    if (name[0] != 'C' && name[0] != 'G' && name[0] != 'T' && name[0] != 'W' && name[0] != 'B') return 0;
+    if (name[0] != 'C' && name[0] != 'G' && name[0] != 'T' && name[0] != 'W' && name[0] != 'B' && name[0] != '2') return 0;
     for (unsigned i = 0; i < sizeof rows / sizeof *rows; i++) {
         if (strcmp(name, rows[i].name) || y < rows[i].from || y > rows[i].to) continue;
         if (name[0] == 'B' && x != 686 && (x != -640 || y == -360)) return 0;  // (-360: the part inside ButtonBack's)
@@ -348,7 +361,9 @@ static void text_calculate(Cpu *c, int which) {
     uint64_t self = c->x[0];
     static _Thread_local bool moved;  // (the second runs the first)
     const char *name = ptr_ok(self, 0xC8) ? (const char *)(uintptr_t)(self + 0xB0) : "";
-    const bool version = !strcmp(name, "TxtVer.");
+    // (Txt1P / Txt2P: the frame's J1 / J2 in its top right corner, at 342 - BorderWindow above)
+    const bool version = !strcmp(name, "TxtVer.") ||
+                         ((!strcmp(name, "Txt1P") || !strcmp(name, "Txt2P")) && fabsf(GF(self + 0x30)[1] - 342) < 0.5f);
     // (TxtNintendo: the staff roll has one too, in the middle)
     if (moved || (!version && (strcmp(name, "TxtNintendo") || GF(self + 0x30)[1] > -300))) { original_text[which](c); return; }
     float *at = GF(self + 0x30), y = at[1], k = ct_wide_shape();

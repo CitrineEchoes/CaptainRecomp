@@ -35,7 +35,8 @@ static uint64_t tp_start_ns;
 // ShowControllerSupport): the first connected one that isn't player 1's (nor a sensor-only device)
 static atomic_uint candidate;
 static atomic_int candidate_family;
-// Which device is player 2's (owner 2026-12-10): settings.ini `p2_device`, our menu's Accessibility > Two players.
+// Which device is player 2's (owner 2026-12-10): settings.ini `p2_device`, chosen in the window the game's request for
+// two players opens (ui/menu.mm menu_p2_pick_run, owner 2026-12-12; it was an Accessibility option).
 // "auto": a controller that isn't player 1's; with only one controller, player 1 keeps what was used last - the
 // keyboard and mouse or the controller - and player 2 gets the other. "keyboard": the keyboard and mouse, player 1 the
 // controller. A controller: that one, also if it is the only one (player 1 the keyboard and mouse). One that isn't
@@ -53,6 +54,7 @@ bool input_p2_test_device(uint32_t id) { return id && (id == test_ids[0] || id =
 
 // Opt-in gameplay fixture: process-local virtual pads, never a physical device.
 // P2 moves at frames 4000-4300; disconnect/reconnect at 5500/5700.
+static bool virtual_sensors(void *u, bool on) { (void)u, (void)on; return true; }
 static void test_frame(void) {
     static bool initialized, removed, restored;
     static SDL_Joystick *joystick;
@@ -71,10 +73,27 @@ static void test_frame(void) {
         desc.naxes = 6; desc.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
         desc.axis_mask = 0x3f; desc.button_mask = (1u << SDL_GAMEPAD_BUTTON_COUNT) - 1;
         desc.name = "Virtual player 2";
+        static const SDL_VirtualJoystickSensorDesc sensors[2] = {{SDL_SENSOR_ACCEL, 200}, {SDL_SENSOR_GYRO, 200}};
+        desc.nsensors = 2, desc.sensors = sensors;  // (CTOAD_P2_VIRTUAL_PUSH turns it too)
+        desc.SetSensorsEnabled = virtual_sensors;
         test_ids[1] = SDL_AttachVirtualJoystick(&desc);
         joystick = test_ids[1] ? SDL_OpenJoystick(test_ids[1]) : NULL;
         if (test_ids[1] && atoi(getenv("CTOAD_P2_VIRTUAL")) == 1) input_p2_assign(test_ids[1]);
         LOG("[p2-test] virtual player 2: %u\n", (unsigned)test_ids[1]);
+    }
+    if (!enabled && virtual_done && joystick && getenv("CTOAD_P2_VIRTUAL_PUSH")) {
+        // (CTOAD_P2_VIRTUAL_PUSH=<from>: for 30 frames the virtual player 2 holds L2 / ZL, pushes its right stick right
+        // and turns - the cursor's ways)
+        uint64_t f = renderer_present_count(), at = strtoull(getenv("CTOAD_P2_VIRTUAL_PUSH"), NULL, 10);
+        bool on = f >= at && f < at + 30;
+        SDL_SetJoystickVirtualAxis(joystick, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, on ? 32767 : 0);
+        SDL_SetJoystickVirtualAxis(joystick, SDL_GAMEPAD_AXIS_RIGHTX, on ? 30000 : 0);
+        // (and turns: its gyro, 1 rad/s about the vertical axis while pushed - still otherwise, lying flat)
+        static const float accel[3] = {0, SDL_STANDARD_GRAVITY, 0};
+        float gyro[3] = {0, on ? 1.0f : 0, 0};
+        Uint64 ts = SDL_GetTicksNS();
+        SDL_SendJoystickVirtualSensorData(joystick, SDL_SENSOR_ACCEL, ts, accel, 3);
+        SDL_SendJoystickVirtualSensorData(joystick, SDL_SENSOR_GYRO, ts, gyro, 3);
     }
     if (!enabled) return;
     if (!initialized) {
@@ -231,6 +250,8 @@ static void connect_pad(SDL_JoystickID id) {
     input_p2_style_changed();
 }
 
+static _Atomic bool stick_on;  // (its stick cursor: input_p2_stick_cursor)
+static _Atomic int stick_x, stick_y;
 static void read_pad(void) {
     if (!p2) return;
     uint32_t host = 0;
@@ -244,10 +265,22 @@ static void read_pad(void) {
         if (g_bind_pad[i] >= 0 && g_bind_pad[i] < PADB_HOST_COUNT && (host >> g_bind_pad[i] & 1)) b |= 1ull << i;
         tp_bound |= g_bind_pad[i] == SDL_GAMEPAD_BUTTON_TOUCHPAD;
     }
-    if (host >> SDL_GAMEPAD_BUTTON_TOUCHPAD & 1) {  // (pressed in: ZR, the touch at its cursor)
+    extern int input_p2_aim(void);
+    const int aim = game_is_captain_toad() ? input_p2_aim() : -1;
+    if (host >> SDL_GAMEPAD_BUTTON_TOUCHPAD & 1) {  // (pressed in: ZR, the touch at its cursor - not with the stick's)
         atomic_store(&tp_clicked, true);
-        if (game_is_captain_toad() && g_settings.touchpad_cursor && !tp_bound) b |= 1ull << BIND_ZR;
+        if (game_is_captain_toad() && g_settings.touchpad_cursor && !tp_bound && aim != 1) b |= 1ull << BIND_ZR;
     }
+    // (the stick cursor - Player 2 > "Move the cursor with": ZL held, the right stick moves the cursor; the left
+    // stick's click is the game's ZL then, as player 1's: input.c recompute_pad)
+    bool sc = false;
+    if (aim == 1) {
+        bool l3 = b >> BIND_LSTICK & 1;
+        sc = b >> BIND_ZL & 1;
+        b &= ~(1ull << BIND_ZL | 1ull << BIND_LSTICK);
+        if (l3) b |= 1ull << BIND_ZL;
+    }
+    atomic_store(&stick_on, sc);
     {   // (Back and Start held back for the menu's shortcut: runtime/ui/menu.mm)
         extern uint64_t menu_middle_buttons(int player, uint64_t b, uint64_t back, uint64_t start);
         uint64_t back = 0, start = 0;
@@ -261,6 +294,15 @@ static void read_pad(void) {
         float x = SDL_GetGamepadAxis(p2, (SDL_GamepadAxis)(pair * 2)) / 32767.0f;
         float y = -SDL_GetGamepadAxis(p2, (SDL_GamepadAxis)(pair * 2 + 1)) / 32767.0f;
         stick_shape(&x, &y, pair == 1);
+        if (pair == 1) {
+            atomic_store(&stick_x, (int)lroundf(fmaxf(-1, fminf(x, 1)) * 32767));
+            atomic_store(&stick_y, (int)lroundf(fmaxf(-1, fminf(y, 1)) * 32767));
+            if (sc) x = y = 0;  // (the stick moves the cursor, not the camera)
+            // (player 2's camera directions, Accessibility > Player 2: the game has one setting for both players -
+            // player 1's, hle/captain_toad.c stage_control - so this stick turns round where they differ)
+            if (g_settings.p2_camera_invert_x != g_settings.camera_invert_x) x = -x;
+            if (g_settings.p2_camera_invert_y != g_settings.camera_invert_y) y = -y;
+        }
         atomic_store(&axes[pair * 2], (int)lroundf(fmaxf(-1, fminf(x, 1)) * 32767));
         atomic_store(&axes[pair * 2 + 1], (int)lroundf(fmaxf(-1, fminf(y, 1)) * 32767));
     }
@@ -355,20 +397,33 @@ static void touchpad_event(const SDL_Event *e) {
     }
     tp_last_x = x, tp_last_y = y;
 }
+// Player 2's stick cursor's movement since the last call (as input.c input_ct_stick_cursor), false when ZL isn't held
+bool input_p2_stick_cursor(float *dx, float *dy) {
+    static uint64_t last;
+    uint64_t now = plat_now_ns();
+    float dt = last ? fminf(0.05f, (now - last) / 1e9f) : 0;
+    last = now;
+    *dx = *dy = 0;
+    if (!atomic_load(&stick_on) || !input_p2_id()) return false;
+    float x = atomic_load(&stick_x) / 32767.0f, y = atomic_load(&stick_y) / 32767.0f, m = hypotf(x, y);
+    const float speed = 0.9f;  // (screen widths a second)
+    *dx = x * m * speed * dt, *dy = y * m * speed * dt * (16.0f / 9.0f);
+    return true;
+}
+bool input_p2_has_touchpad(void) { return atomic_load(&has_touchpad); }
 // Player 2's touchpad: the movement since the last call (its width / height) and whether a finger is on it
 bool input_p2_touchpad(float *dx, float *dy) {
     *dx = atomic_exchange(&tp_acc_x, 0) / 65536.0f, *dy = atomic_exchange(&tp_acc_y, 0) / 65536.0f;
     return atomic_load(&tp_down);
 }
-// Player 2 has something to aim its cursor with: a gyro (Motion controls on) or a touchpad
+// Player 2 has something to aim its cursor with: any controller (its stick, at least) or the mouse
 bool input_p2_cursor_aimable(void) {
     extern bool input_p2_gyro(void);
-    return input_p2_kbm() || input_p2_id() && (input_p2_gyro() || (g_settings.touchpad_cursor && atomic_load(&has_touchpad)));
+    return input_p2_kbm() || input_p2_id();  // (its gyro, its touchpad or its stick: input_p2_aim)
 }
 uint32_t input_p2_candidate(void) { return atomic_load(&candidate); }
-// The game asks for a second player (input.c ShowControllerSupport): the candidate becomes it
-void input_p2_take_candidate(void) {
-    uint32_t id = atomic_load(&candidate);
+// The game asks for a second player (input.c ShowControllerSupport): the device chosen in its window becomes it
+void input_p2_take(uint32_t id) {
     if (!id) return;
     snprintf(chosen, sizeof chosen, "%s", g_settings.p2_device);
     input_p2_assign(id);

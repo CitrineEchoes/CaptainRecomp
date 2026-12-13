@@ -613,3 +613,24 @@ Start over ||| 最初から
 Adjust ||| 調整
 Next ||| 次へ
 Skip ||| スキップ
+Player 2 ||| プレイヤー2
+What does player 2 play with? ||| プレイヤー2は何で遊びますか？
+Connect a controller for player 2. ||| プレイヤー2用のコントローラーを接続してください。
+What moves the second player's cursor, on their own controller. Gyro: tilt the controller. Right stick: hold L2 / ZL and move the right stick. Touchpad (PlayStation controllers): slide a finger on it. A controller without the one chosen uses the right stick. The keyboard and mouse use the mouse. ||| 2人目のプレイヤーのカーソルを、そのプレイヤー自身のコントローラーで動かす方法です。ジャイロ：コントローラーを傾けます。右スティック：L2 / ZLを押しながら右スティックを動かします。タッチパッド（PlayStationのコントローラー）：指をすべらせます。選んだ方法がないコントローラーは右スティックを使います。キーボードとマウスではマウスを使います。
+One player ||| 1人で遊ぶ
+Player 1 ||| プレイヤー1
+Wireless ||| ワイヤレス
+Each player's controls ||| それぞれのプレイヤーの操作
+Bubble ||| バブル
+Get into a bubble that floats to the other player ||| もう一人のプレイヤーのところへ飛んでいくバブルに入ります
+Throw a turnip ||| カブを投げる
+Throw a turnip where the cursor points ||| カーソルの指す方へカブを投げます
+Line the view up behind your character ||| 視点を自分のキャラクターの後ろに合わせます
+Move your character ||| 自分のキャラクターを動かします
+Moving player 2's right stick left turns the camera right instead. ||| 2Pの Rスティックを左に倒すと、カメラが右に回ります。
+Moving player 2's right stick up turns the camera down instead. ||| 2Pの Rスティックを上に倒すと、カメラが下に回ります。
+If a motion move goes the wrong way on player 2's controller: X turns tilting forward / back the other way round. ||| 2Pのコントローラーでモーション操作が逆に動くとき: Xは前後の傾きを反転します。
+If a motion move goes the wrong way on player 2's controller: Y turns turning left / right the other way round. ||| 2Pのコントローラーでモーション操作が逆に動くとき: Yは左右の回転を反転します。
+How far turning player 2's controller turns their cursor. 100% is the controller's own movement. ||| 2Pのコントローラーを回したとき、カーソルがどれだけ動くかです。100%はコントローラーの動きそのままです。
+Player 2's controller's rumble, as the game sends it. Off: no rumble on it at all. ||| 2Pのコントローラーの振動です (ゲームが送るとおり)。オフ: まったく振動しません。
+How strong player 2's controller's rumble is. ||| 2Pのコントローラーの振動の強さです。

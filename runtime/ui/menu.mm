@@ -55,7 +55,6 @@ void rt_request_reboot(int kind);  // (rt.h: Language > Restart now)
 
 // ------------------------------------------------------------------ state shared with the main thread
 static std::atomic<bool> g_open{false};
-extern "C" bool ct_two_players_offered(void);  // (runtime/hle/captain_toad.c)
 extern "C" void ct_settings(void);  // (runtime/hle/captain_toad.c: its fixed settings, again after a restore)
 extern "C" bool ct_hdr_offered(void);  // (runtime/hle/captain_toad.c: HDR and color grading in the menu - off in 1.1.0)
 static bool g_restore_prompt, g_restore_ok;  // (Quit tab: Restore defaults - restore_dialog_ingame)
@@ -120,6 +119,7 @@ static bool stats_wanted(void) { return g_settings.show_fps || g_settings.perfor
 extern "C" bool ct_sounds_on(void);  // (runtime/hle/ct_sounds.c: CTOAD_SOUND_LOG=1, the sounds heard in a corner)
 extern "C" int ct_sounds_recent(char (*names)[64], int *numbers, int *counts, bool *holds, double *ago, int max);
 // (anything drawn over the game while the menu is closed: the FPS counter, the performance overlay, the sound log)
+extern "C" bool ct_two_players_offered(void);  // (runtime/hle/captain_toad.c)
 extern "C" bool menu_stats_visible(void) {
     return stats_wanted() || ct_sounds_on();
 }
@@ -417,7 +417,17 @@ static int g_kbd_max = 8;
 // this version has nothing to show for)
 static std::atomic<int> g_note{0};  // 1 shown, 2 closed
 static char g_note_title[128], g_note_text[800];
-static bool capturing() { return g_open.load() || g_kbd.load() == 1 || g_note.load() == 1 || g_setup.load(); }
+// Player 2's controller (owner 2026-12-12), asked when the game wants two players (menu_p2_pick_run): 1 shown, 2 chosen,
+// 3 cancelled
+static std::atomic<int> g_pick{0};
+static std::atomic<uint32_t> g_pick_ping{0};  // (menu_handle_event: a button pressed on a controller that isn't player 1's)
+static char g_pick_choice[96];  // (the p2_device setting chosen: "keyboard" or a controller's - input_p2_pad_choice)
+// Each player's controls (owner 2026-12-13), in place of the game's two-player screen (menu_two_controls_run): 1 shown, 2 closed
+static std::atomic<int> g_ctl{0};
+static bool g_ctl_coop;
+static bool capturing() {
+    return g_open.load() || g_kbd.load() == 1 || g_note.load() == 1 || g_pick.load() == 1 || g_ctl.load() == 1 || g_setup.load();
+}
 extern "C" bool input_pointer_visible(void);  // (runtime/hle/input.c: the game's menus, the pointer free)
 // Draw the settings pointer in the overlay so it also appears in fullscreen.
 static void sync_mouse_cursor(bool ui_active) {
@@ -529,6 +539,14 @@ bool menu_handle_event(const SDL_Event *e) {
         g_kbd = 2;
         return true;
     }
+    if (g_ctl.load() == 1 && e->type == SDL_EVENT_KEY_DOWN && !e->key.repeat && e->key.scancode == SDL_SCANCODE_ESCAPE) {
+        g_ctl = 2;  // (Esc: closed, as Continue)
+        return true;
+    }
+    if (g_pick.load() == 1 && e->type == SDL_EVENT_KEY_DOWN && !e->key.repeat && e->key.scancode == SDL_SCANCODE_ESCAPE) {
+        g_pick = 3;  // (Esc: cancelled - one player)
+        return true;
+    }
     if (g_note.load() == 1 && e->type == SDL_EVENT_KEY_DOWN && !e->key.repeat &&  // Enter / Space / Esc: OK
         (e->key.scancode == SDL_SCANCODE_RETURN || e->key.scancode == SDL_SCANCODE_KP_ENTER ||
          e->key.scancode == SDL_SCANCODE_SPACE || e->key.scancode == SDL_SCANCODE_ESCAPE)) {
@@ -588,6 +606,10 @@ bool menu_handle_event(const SDL_Event *e) {
             set_open(!g_open.load());
             return true;
         }
+        if (g_pick.load() == 1 && input_primary_id() && pad != input_primary_id()) {
+            if (down) g_pick_ping = pad;  // (player 2's window: another controller pressed - it comes up there)
+            return true;
+        }
         if (!capturing()) return false;
         ImGuiKey k = key_from_pad(e->gbutton.which, e->gbutton.button);
         if (k != ImGuiKey_None) { QEvent q = {}; q.kind = QEvent::KEY; q.key = k; q.down = down; push(q); }
@@ -598,6 +620,7 @@ bool menu_handle_event(const SDL_Event *e) {
         QEvent q = {};
         q.kind = QEvent::ANALOG;
         bool active = capturing();
+        if (g_pick.load() == 1 && input_primary_id() && e->gaxis.which != input_primary_id()) return true;  // (as its buttons)
         auto direction = [&](int i, ImGuiKey key, float amount) {
             stick_down[i] = amount > (stick_down[i] ? 0.35f : 0.55f);
             if (active) { q.key = key; q.value = stick_down[i] ? amount : 0; push(q); }
@@ -2158,54 +2181,58 @@ static void tab_controls(void) {
 // Accessibility (was Controls, owner 2026-12-06): the controller, sticks, mouse and their defaults
 static void tab_about(void) {
     opt_begin("##controls", ImGui::GetFontSize() / 34);
-    opt_section("Camera");
-    // (owner 2026-12-10: the game's own options, out of its pause menu - hle/captain_toad.c stage_control)
-    bool camera = false;
-    camera |= opt_toggle("Invert camera left / right", &g_settings.camera_invert_x, false,
-                         "Moving the right stick left turns the camera right instead.");
-    camera |= opt_toggle("Invert camera up / down", &g_settings.camera_invert_y, false,
-                         "Moving the right stick up turns the camera down instead.");
-    camera |= opt_toggle("Invert first person up / down", &g_settings.camera_invert_first_y, false,
-                         "The same for up and down while you look through Toad's eyes.");
-    if (camera) g_settings.camera_invert_set = true;
-
-    if (ct_two_players_offered()) {  // (not in version 1.0)
-        opt_section("Two players");
-        // (owner 2026-12-10; hle/input_players.c input_p2_choice)
-        static char choice[10][sizeof g_settings.p2_device], label[10][96];
-        const char *names[10];
-        int n = 0, cur = 0, count = 0;
-        snprintf(choice[0], sizeof choice[0], "auto"), snprintf(label[0], sizeof label[0], "Auto");
-        snprintf(choice[1], sizeof choice[1], "keyboard"), snprintf(label[1], sizeof label[1], "Keyboard and mouse");
-        n = 2;
-        SDL_JoystickID *pads = SDL_GetGamepads(&count);
-        for (int i = 0; i < count && n < 9; i++, n++) {
-            const char *name = SDL_GetGamepadNameForID(pads[i]);
-            input_p2_pad_choice(pads[i], choice[n], sizeof choice[n]);
-            snprintf(label[n], sizeof label[n], "%s", name ? name : "Controller");
-            int same = 1;  // (two of the same: "... 2")
-            for (int j = 0; j < i; j++) {
-                const char *o = SDL_GetGamepadNameForID(pads[j]);
-                same += name && o && !strcmp(name, o);
-            }
-            if (same > 1) snprintf(label[n], sizeof label[n], "%s %d", name, same);
+    // Two players (not in version 1.0): what each player sets to their own taste in a section of their own, Player 1
+    // (the rows as for one) and Player 2; what is the game's or the machine's stays above, for both (owner 2026-12-13,
+    // overlay-menu/accessibility-players-mockup.html)
+    const bool two = ct_two_players_offered();
+    auto camera_rows = [&]() {
+        // (owner 2026-12-10: the game's own options, out of its pause menu - hle/captain_toad.c stage_control)
+        bool camera = false;
+        camera |= opt_toggle("Invert camera left / right", &g_settings.camera_invert_x, false,
+                             "Moving the right stick left turns the camera right instead.");
+        camera |= opt_toggle("Invert camera up / down", &g_settings.camera_invert_y, false,
+                             "Moving the right stick up turns the camera down instead.");
+        camera |= opt_toggle("Invert first person up / down", &g_settings.camera_invert_first_y, false,
+                             "The same for up and down while you look through Toad's eyes.");
+        if (camera) g_settings.camera_invert_set = true;
+    };
+    auto aim_gyro_rows = [&]() {
+        {   // runtime/hle/input.c input_ct_aim (owner 2026-12-07: one way at a time)
+            static const char *const names[] = {"Gyro", "Right stick", "Touchpad"};
+            opt_choice("Move the cursor with", &g_settings.cursor_aim, names, 3, 0,
+                       "What moves the game's cursor. Gyro: tilt the controller. Right stick: hold L2 / ZL and move the right "
+                       "stick - L2 / ZL no longer centres the camera then: press the left stick (L3) to line the camera up "
+                       "behind Toad. Touchpad (PlayStation "
+                       "controllers): slide a finger on it, like a laptop's. A controller without the one chosen uses the "
+                       "right stick. Pressing or tapping the touchpad touches, except with the right stick (R2 / ZR touches).");
         }
-        SDL_free(pads);
-        bool here = false;
-        for (int i = 0; i < n; i++) if (!strcmp(choice[i], g_settings.p2_device)) cur = i, here = true;
-        if (!here) {  // (the controller chosen isn't connected now)
-            snprintf(choice[n], sizeof choice[n], "%s", g_settings.p2_device);
-            snprintf(label[n], sizeof label[n], "%s", tr("Controller not connected"));
-            cur = n++;
+        opt_toggle("Invert gyro X", &g_settings.motion_invert_x, false,
+                   "If a motion move goes the wrong way on your controller: X turns tilting forward / back the other way "
+                   "round.");
+        opt_toggle("Invert gyro Y", &g_settings.motion_invert_y, false,
+                   "If a motion move goes the wrong way on your controller: Y turns turning left / right the other way round.");
+        opt_int_slider("Gyro sensitivity", &g_settings.motion_gyro_sens, 25, 400, 5, 100, "%d%%",
+                       "How far turning the controller turns what the game aims with motion. 100% is the controller's own "
+                       "movement.");
+    };
+    auto vibration_rows = [&]() {
+        opt_toggle("Vibration", &g_settings.rumble, true,
+                   "The controller's rumble, as the game sends it (the Switch's HD rumble on the controller's motors). Off: "
+                   "no rumble at all. DualSense and Switch Pro controllers use their own motors through it.");
+        {
+            static const int pct[] = {25, 50, 75, 100};
+            static const char *const names[] = {"25%", "50%", "75%", "100%"};
+            int i = 3;
+            for (int k = 0; k < 4; k++) if (pct[k] == g_settings.rumble_strength) i = k;
+            if (!g_settings.rumble) opt_disable_next();
+            opt_next_dropdown();
+            if (opt_choice("Vibration strength", &i, names, 4, 3, "How strong the controller's rumble is.", false))
+                g_settings.rumble_strength = pct[i];
         }
-        for (int i = 0; i < n; i++) names[i] = label[i];
-        opt_next_dropdown();
-        if (opt_choice("Player 2 plays with", &cur, names, n, 0,
-                       "What the second player uses in the game's two-player modes; player 1 has the rest. Auto: a second "
-                       "controller, or with only one controller, what player 1 isn't using - the controller or the keyboard "
-                       "and mouse. A controller chosen here is player 2's even if it is the only one: player 1 plays with "
-                       "the keyboard and mouse then. Alone, everything is player 1's.", false))
-            snprintf(g_settings.p2_device, sizeof g_settings.p2_device, "%s", choice[cur]);
+    };
+    if (!two) {
+        opt_section("Camera");
+        camera_rows();
     }
 
     opt_section("Controller");
@@ -2224,23 +2251,7 @@ static void tab_about(void) {
     opt_toggle("Motion controls", &g_settings.motion, true,
                "The controller's gyro and accelerometer for the game's motion moves: tilt or shake it where the game "
                "asks. Needs a controller with motion sensors (PlayStation, Switch Pro).");
-    {   // runtime/hle/input.c input_ct_aim (owner 2026-12-07: one way at a time)
-        static const char *const names[] = {"Gyro", "Right stick", "Touchpad"};
-        opt_choice("Move the cursor with", &g_settings.cursor_aim, names, 3, 0,
-                   "What moves the game's cursor. Gyro: tilt the controller. Right stick: hold L2 / ZL and move the right "
-                   "stick - L2 / ZL no longer centres the camera then: press the left stick (L3) to line the camera up "
-                   "behind Toad. Touchpad (PlayStation "
-                   "controllers): slide a finger on it, like a laptop's. A controller without the one chosen uses the "
-                   "right stick. Pressing or tapping the touchpad touches, except with the right stick (R2 / ZR touches).");
-    }
-    opt_toggle("Invert gyro X", &g_settings.motion_invert_x, false,
-               "If a motion move goes the wrong way on your controller: X turns tilting forward / back the other way "
-               "round.");
-    opt_toggle("Invert gyro Y", &g_settings.motion_invert_y, false,
-               "If a motion move goes the wrong way on your controller: Y turns turning left / right the other way round.");
-    opt_int_slider("Gyro sensitivity", &g_settings.motion_gyro_sens, 25, 400, 5, 100, "%d%%",
-                   "How far turning the controller turns what the game aims with motion. 100% is the controller's own "
-                   "movement.");
+    if (!two) aim_gyro_rows();
     {   // Calibrate gyro (runtime/hle/input.c input_motion_calibrate)
         int st = input_motion_calibration();
         if (st == 1 || st < 0) opt_disable_next();
@@ -2262,19 +2273,7 @@ static void tab_about(void) {
                    "Companion - instead of the controller: for controllers whose motion the game can't read itself, such "
                    "as with Steam Input on. When the server stops sending, the controller's own sensors are used again.");
     }
-    opt_toggle("Vibration", &g_settings.rumble, true,
-               "The controller's rumble, as the game sends it (the Switch's HD rumble on the controller's motors). Off: "
-               "no rumble at all. DualSense and Switch Pro controllers use their own motors through it.");
-    {
-        static const int pct[] = {25, 50, 75, 100};
-        static const char *const names[] = {"25%", "50%", "75%", "100%"};
-        int i = 3;
-        for (int k = 0; k < 4; k++) if (pct[k] == g_settings.rumble_strength) i = k;
-        if (!g_settings.rumble) opt_disable_next();
-        opt_next_dropdown();
-        if (opt_choice("Vibration strength", &i, names, 4, 3, "How strong the controller's rumble is.", false))
-            g_settings.rumble_strength = pct[i];
-    }
+    if (!two) vibration_rows();
 #ifdef _WIN32
     {   // runtime/switch2*.c (settings.ini `switch2`; 2 also logs every Bluetooth device, kept as it is here)
         bool on = g_settings.switch2 != 0;
@@ -2286,6 +2285,49 @@ static void tab_about(void) {
             g_settings.switch2 = on;
     }
 #endif
+
+    if (two) {
+        opt_section("Player 1");
+        camera_rows();
+        aim_gyro_rows();
+        vibration_rows();
+
+        // (hle/input.c input_p2_aim, input_p2_motion_event, input_vibration; hle/input_players.c its camera)
+        ImGui::PushID("p2");  // (the same labels as player 1's rows: their own ImGui IDs)
+        opt_section("Player 2");
+        opt_toggle("Invert camera left / right", &g_settings.p2_camera_invert_x, false,
+                   "Moving player 2's right stick left turns the camera right instead.");
+        opt_toggle("Invert camera up / down", &g_settings.p2_camera_invert_y, false,
+                   "Moving player 2's right stick up turns the camera down instead.");
+        {
+            static const char *const names[] = {"Gyro", "Right stick", "Touchpad"};
+            opt_choice("Move the cursor with", &g_settings.p2_cursor_aim, names, 3, 0,
+                       "What moves the second player's cursor, on their own controller. Gyro: tilt the controller. Right "
+                       "stick: hold L2 / ZL and move the right stick. Touchpad (PlayStation controllers): slide a finger on "
+                       "it. A controller without the one chosen uses the right stick. The keyboard and mouse use the mouse.");
+        }
+        opt_toggle("Invert gyro X", &g_settings.p2_motion_invert_x, false,
+                   "If a motion move goes the wrong way on player 2's controller: X turns tilting forward / back the other "
+                   "way round.");
+        opt_toggle("Invert gyro Y", &g_settings.p2_motion_invert_y, false,
+                   "If a motion move goes the wrong way on player 2's controller: Y turns turning left / right the other "
+                   "way round.");
+        opt_int_slider("Gyro sensitivity", &g_settings.p2_motion_gyro_sens, 25, 400, 5, 100, "%d%%",
+                       "How far turning player 2's controller turns their cursor. 100% is the controller's own movement.");
+        opt_toggle("Vibration", &g_settings.p2_rumble, true,
+                   "Player 2's controller's rumble, as the game sends it. Off: no rumble on it at all.");
+        {
+            static const int pct[] = {25, 50, 75, 100};
+            static const char *const names[] = {"25%", "50%", "75%", "100%"};
+            int i = 3;
+            for (int k = 0; k < 4; k++) if (pct[k] == g_settings.p2_rumble_strength) i = k;
+            if (!g_settings.p2_rumble) opt_disable_next();
+            opt_next_dropdown();
+            if (opt_choice("Vibration strength", &i, names, 4, 3, "How strong player 2's controller's rumble is.", false))
+                g_settings.p2_rumble_strength = pct[i];
+        }
+        ImGui::PopID();
+    }
 
     opt_section("DualSense");
     // (owner 2026-12-09; when they work: hle/input.c input_ct_triggers)
@@ -2451,6 +2493,496 @@ extern "C" void menu_notice_run(const char *title, const char *text) {
     }
     g_note = 0;
     input_reset();  // (the button that closed it doesn't reach the game)
+}
+
+// Player 2's controller (owner 2026-12-12: a small window in place of the Accessibility option; a carousel since the
+// mockup overlay-menu/player2-device-mockup.html): the game asked for two players (hle/input.c ShowControllerSupport,
+// the Switch's own "connect the controllers" applet). One device at a time - player 1's controller first, the others,
+// then the keyboard and mouse - drawn as the Layout tab's (controls_ui.mm), its name, "Player 1" / its connection / its
+// battery, a dash per device; the cursor starts on the last choice (no label). L / R (Q / E, Left / Right, a click on
+// ‹ ›) change it; A / Enter or the button choose; B / Esc: one player, as backing out of the Switch's applet. A button
+// pressed on another controller brings it up, its drawing glowing (pick_ping). A controller plugged in meanwhile shows up.
+extern "C" void controls_device_draw(ImDrawList *dl, ImVec2 a, ImVec2 b, int style);
+static float hint_icon(ImDrawList *dl, ImVec2 at, float h, const char *tok, bool pad, int fam, float scale);
+static int hint_force(void);
+struct PickItem { uint32_t id; int style, conn, bat; bool p1; char name[96]; };  // (conn: 0 -, 1 USB, 2 wireless; bat: % or -1)
+static int pick_items(PickItem *it, int max) {
+    int n = 0, count = 0;
+    SDL_JoystickID *pads = SDL_GetGamepads(&count);
+    uint32_t primary = input_primary_id();
+    for (int pass = 0; pass < 2; pass++)  // (player 1's first)
+        for (int i = 0; i < count && n < max - 1; i++) {
+            if ((pads[i] == primary) != (pass == 0)) continue;
+            PickItem &x = it[n++];
+            x = PickItem{};
+            x.id = pads[i], x.p1 = pads[i] == primary, x.bat = -1;
+            // (a controller without a drawing of its own: its family's - PS4 the DualSense, 360 the Xbox; Nintendo's the
+            // Joy-Con; any other the Xbox-style)
+            SDL_GamepadType t = SDL_GetGamepadTypeForID(pads[i]);
+            bool nin = t == SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO || t == SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_LEFT ||
+                       t == SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT || t == SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_PAIR;
+            x.style = nin ? 2 : t == SDL_GAMEPAD_TYPE_PS3 || t == SDL_GAMEPAD_TYPE_PS4 || t == SDL_GAMEPAD_TYPE_PS5 ? 1 : 0;
+            const char *name = SDL_GetGamepadNameForID(pads[i]);
+            int same = 1;  // (two of the same: "... 2")
+            for (int j = 0; j < i; j++) {
+                const char *o = SDL_GetGamepadNameForID(pads[j]);
+                same += name && o && !strcmp(name, o);
+            }
+            if (same > 1) snprintf(x.name, sizeof x.name, "%s %d", name ? name : tr("Controller"), same);
+            else snprintf(x.name, sizeof x.name, "%s", name ? name : tr("Controller"));
+            if (SDL_Gamepad *gp = SDL_GetGamepadFromID(pads[i])) {
+                SDL_JoystickConnectionState c = SDL_GetGamepadConnectionState(gp);
+                x.conn = c == SDL_JOYSTICK_CONNECTION_WIRED ? 1 : c == SDL_JOYSTICK_CONNECTION_WIRELESS ? 2 : 0;
+                int pct = -1;
+                SDL_PowerState ps = SDL_GetGamepadPowerInfo(gp, &pct);
+                if ((ps == SDL_POWERSTATE_ON_BATTERY || ps == SDL_POWERSTATE_CHARGING) && pct >= 0) x.bat = pct;
+            }
+        }
+    if (count) {  // (the keyboard and mouse: player 2's only beside a controller)
+        PickItem &x = it[n++];
+        x = PickItem{};
+        x.id = INPUT_P2_KBM, x.style = 3, x.bat = -1, x.p1 = !primary;
+        snprintf(x.name, sizeof x.name, "%s", tr("Keyboard and mouse"));
+    }
+    SDL_free(pads);
+    return n;
+}
+static void pick_draw(ImGuiIO &io, float scale) {
+    ImGui::GetBackgroundDrawList()->AddRectFilled(ImVec2(0, 0), io.DisplaySize, IM_COL32(0, 0, 0, 140));
+    float u = 36 * scale / 13;  // (ov_unit with the menu's font)
+    const float W = 380 * u, H = 364 * u;
+    ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+    ImGui::SetNextWindowSize(ImVec2(W, H), ImGuiCond_Always);
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0, 0, 0, 1));
+    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(1, 1, 1, 0.14f));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+    ImGui::Begin("##p2pick", NULL, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings |
+                                       ImGuiWindowFlags_NoNav);
+    ImGui::PopStyleVar(3);
+    ImGui::PopStyleColor(2);
+    ImGui::PushFont(g_menu_font);
+    u = ov_unit();
+    ImDrawList *dl = ImGui::GetWindowDrawList();
+    ImFont *f = ImGui::GetFont();
+    ImVec2 wp = ImGui::GetWindowPos();
+    float cx = wp.x + W * 0.5f, ln = ov_line(u);
+    auto centred = [&](float size, float y, ImU32 col, const char *t) {
+        dl->AddText(f, size, ImVec2(floorf(cx - f->CalcTextSizeA(size, FLT_MAX, 0, t).x * 0.5f), y), col, t);
+    };
+
+    PickItem items[10];
+    int n = pick_items(items, 10);
+    static uint32_t cur_id;
+    static int dir = 1;
+    static double changed = -10, pinged = -10;
+    static bool was_open;
+    double now = ImGui::GetTime();
+    if (!was_open) {  // (the last choice; else what it would be - a controller player 1 isn't using)
+        cur_id = n ? input_p2_choice(g_settings.p2_device, NULL) : 0, dir = 1, changed = now, pinged = -10;
+        g_pick_ping = 0;
+    }
+    int cur = 0;
+    for (int i = 0; i < n; i++) if (items[i].id == cur_id) cur = i;
+    if (uint32_t pg = g_pick_ping.exchange(0))
+        for (int i = 0; i < n; i++)
+            if (items[i].id == pg) {
+                if (i != cur) dir = i > cur ? 1 : -1, changed = now;
+                cur = i, pinged = now;
+            }
+    auto step = [&](int d) {
+        if (n < 2) return;
+        dir = d, cur = (cur + d + n) % n, changed = now;
+    };
+    bool to_choose = false, to_cancel = false;
+    {
+        auto any = [](std::initializer_list<ImGuiKey> ks) {
+            for (ImGuiKey k : ks) if (ImGui::IsKeyPressed(k)) return true;
+            return false;
+        };
+        if (any({ImGuiKey_GamepadL1, ImGuiKey_Q, ImGuiKey_LeftArrow, ImGuiKey_GamepadDpadLeft, ImGuiKey_GamepadLStickLeft})) step(-1);
+        if (any({ImGuiKey_GamepadR1, ImGuiKey_E, ImGuiKey_RightArrow, ImGuiKey_GamepadDpadRight, ImGuiKey_GamepadLStickRight})) step(1);
+        to_choose = ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false) ||
+                    ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false) || ImGui::IsKeyPressed(ImGuiKey_Space, false);
+        to_cancel = ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false);  // (Esc: menu_handle_event)
+    }
+
+    float x0 = wp.x + 18 * u, x1 = wp.x + W - 18 * u, y = wp.y + 16 * u;
+    centred(16 * u, y, ov_col(229, 229, 229), tr("What does player 2 play with?"));
+    y += 19 * u + 10 * u;
+    dl->AddRectFilled(ImVec2(x0, y), ImVec2(x1, y + ln), ov_col(255, 255, 255, 0.18f));
+    y += ln + 16 * u;
+    // the stage: ‹ the drawing ›
+    const float stage_h = 150 * u, dw = 270 * u, dh = 140 * u;
+    if (!n) {  // (no controller: player 2 can't have the keyboard either)
+        const char *t = tr("Connect a controller for player 2.");
+        centred(14 * u, y + stage_h * 0.5f - 7 * u, ov_col(154, 156, 161), t);
+    } else {
+        const PickItem &x = items[cur];
+        for (int side = 0; side < 2; side++) {  // (‹ ›: as the menu's choices, light, gold under the mouse)
+            ImVec2 a(side ? x1 - 30 * u : x0, y + stage_h * 0.5f - 30 * u);
+            ImGui::SetCursorScreenPos(a);
+            ImGui::PushID(side);
+            if (ImGui::InvisibleButton("##chev", ImVec2(30 * u, 60 * u)) && n > 1) step(side ? 1 : -1);
+            bool hov = ImGui::IsItemHovered() && n > 1;
+            ImGui::PopID();
+            if (n < 2) continue;
+            float mx = a.x + 15 * u, my = a.y + 30 * u, k = side ? 1 : -1;
+            ImVec2 pts[3] = {ImVec2(mx - 3 * u * k, my - 8 * u), ImVec2(mx + 3 * u * k, my), ImVec2(mx - 3 * u * k, my + 8 * u)};
+            dl->AddPolyline(pts, 3, hov ? ov_col(OV_ACCENT_BRIGHT) : ov_col(184, 186, 192), 0, 2 * u);
+        }
+        // (a press on it: its drawing glows twice, as the mockup's drop shadow)
+        float since = (float)(now - pinged);
+        if (since < 1) {
+            float k = sinf(fmodf(since, 0.5f) / 0.5f * 3.14159265f);
+            for (int i = 0; i < 10; i++)
+                dl->AddEllipseFilled(ImVec2(cx, y + stage_h * 0.5f), ImVec2(dw * (0.36f + 0.02f * i), dh * (0.40f + 0.025f * i)),
+                                     ov_col(OV_ACCENT, 0.045f * k));
+        }
+        // the drawing, sliding in from the side it comes from (0.15 s)
+        float t = fminf(1, (float)(now - changed) / 0.15f), e = 1 - (1 - t) * (1 - t);
+        int v0 = dl->VtxBuffer.Size;
+        controls_device_draw(dl, ImVec2(cx - dw * 0.5f, y + (stage_h - dh) * 0.5f), ImVec2(cx + dw * 0.5f, y + (stage_h + dh) * 0.5f), x.style);
+        if (e < 1)
+            for (int i = v0; i < dl->VtxBuffer.Size; i++) {
+                ImDrawVert &vt = dl->VtxBuffer[i];
+                vt.pos.x += dir * 14 * u * (1 - e);
+                vt.col = (vt.col & ~IM_COL32_A_MASK) | ((ImU32)(((vt.col >> IM_COL32_A_SHIFT) & 0xFF) * e) << IM_COL32_A_SHIFT);
+            }
+    }
+    y += stage_h;
+    if (n) {
+        const PickItem &x = items[cur];
+        centred(14 * u, y, ov_col(229, 229, 229), x.name);
+        y += 16.5f * u + 3 * u;
+        // the line under it: Player 1 (gold) · the connection · the battery
+        float fs = 11 * u, gap = 5 * u, bw = 14 * u, bh = 7 * u;
+        const char *parts[3];
+        int np = 0;
+        if (x.p1) parts[np++] = tr("Player 1");
+        if (x.conn) parts[np++] = x.conn == 1 ? "USB" : tr("Wireless");
+        char pct[16] = "";
+        if (x.bat >= 0) snprintf(pct, sizeof pct, "%d %%", x.bat), parts[np++] = pct;
+        float w = 0, dotw = f->CalcTextSizeA(fs, FLT_MAX, 0, "·").x;
+        for (int i = 0; i < np; i++)
+            w += (i ? gap + dotw + gap : 0) + f->CalcTextSizeA(fs, FLT_MAX, 0, parts[i]).x + (parts[i] == pct ? bw + 4 * u : 0);
+        float tx = floorf(cx - w * 0.5f), ty = y + (14.3f * u - fs) * 0.5f;
+        const ImU32 dim = ov_col(154, 156, 161);
+        for (int i = 0; i < np; i++) {
+            if (i) {
+                dl->AddText(f, fs, ImVec2(tx + gap, ty), dim, "·");
+                tx += gap + dotw + gap;
+            }
+            if (parts[i] == pct) {  // (a little battery, filled to its charge)
+                float by = ty + (fs - bh) * 0.5f + 0.5f * u;
+                dl->AddRect(ImVec2(tx, by), ImVec2(tx + bw, by + bh), dim, 2 * u * 0.5f, 0, ln);
+                float fw = (bw - 2 * ln - 2) * x.bat / 100.0f;
+                if (fw > 0) dl->AddRectFilled(ImVec2(tx + ln + 1, by + ln + 1), ImVec2(tx + ln + 1 + fw, by + bh - ln - 1), dim);
+                tx += bw + 4 * u;
+            }
+            dl->AddText(f, fs, ImVec2(tx, ty), i == 0 && x.p1 ? ov_col(OV_ACCENT_BRIGHT) : dim, parts[i]);
+            tx += f->CalcTextSizeA(fs, FLT_MAX, 0, parts[i]).x;
+        }
+        y += 14.3f * u + 10 * u;
+        // a dash for each device, the one shown in gold
+        float tw = n * 12 * u + (n - 1) * 6 * u, dx = floorf(cx - tw * 0.5f);
+        for (int i = 0; i < n; i++)
+            dl->AddRectFilled(ImVec2(dx + i * 18 * u, y), ImVec2(dx + i * 18 * u + 12 * u, y + 3 * u),
+                              i == cur ? ov_col(OV_ACCENT) : ov_col(255, 255, 255, 0.22f));
+        y += 3 * u + 14 * u;
+        // Choose: the installer's button, always with the cursor on it (setup.mm pg_button)
+        ImVec2 a(cx - dw * 0.5f, y), b(cx + dw * 0.5f, y + 36 * u);
+        ImGui::SetCursorScreenPos(a);
+        if (ImGui::InvisibleButton("##choose", ImVec2(dw, 36 * u))) to_choose = true;
+        bool held = ImGui::IsItemActive();
+        if (held) {  // (pressed: a little smaller)
+            float k = 0.01f;
+            a = ImVec2(a.x + dw * k, a.y + 36 * u * k), b = ImVec2(b.x - dw * k, b.y - 36 * u * k);
+        }
+        float o = 1.1f * u, o2 = 2.6f * u;
+        dl->AddRectFilled(a, b, ov_col(255, 255, 255), 2 * u);
+        dl->AddRectFilled(ImVec2(a.x + o, a.y + o), ImVec2(b.x - o, b.y - o), ov_col(10, 10, 10), 1.5f * u);
+        dl->AddRectFilled(ImVec2(a.x + o2, a.y + o2), ImVec2(b.x - o2, b.y - o2), ov_col(OV_ACCENT), 1 * u);
+        centred(14 * u, (a.y + b.y) * 0.5f - 7 * u, ov_col(10, 10, 10), tr("Select"));
+    } else {
+        y += 16.5f * u + 3 * u + 14.3f * u + 10 * u + 3 * u + 14 * u;
+        to_choose = false;
+    }
+    y += 36 * u + 30 * u;
+
+    // the hints, centred: Change, Choose, One player - player 1's own buttons, or the keys (hint_bar_ov's)
+    {
+        bool pad = hint_force() >= 0 ? hint_force() < 3 : g_last_pad.load();
+        int fam = !pad ? 0 : hint_force() >= 0 ? hint_force() : input_pad_family();
+        const char *items_h[3][2] = {
+            {pad ? (fam == 2 ? "L1 / R1" : fam == 1 ? "LB / RB" : "L / R") : "Q / E", "Change"},
+            {pad ? (fam == 2 ? "Cross" : "A") : "Enter", "Select"},
+            {pad ? (fam == 2 ? "Circle" : "B") : "Esc", "One player"}};
+        float fs = 13 * u, kh = 15 * u, hx[3][2];
+        int first = n > 1 ? 0 : n ? 1 : 2;  // (nothing to change between / to choose: those hints left out)
+        int v0 = dl->VtxBuffer.Size;
+        float hxp = wp.x, cy = y + kh * 0.5f;  // (drawn from the window's left, then centred: text outside it is dropped)
+        for (int i = first; i < 3; i++) {
+            if (i > first) hxp += 24 * u;
+            hx[i][0] = hxp;
+            char buf[32];
+            snprintf(buf, sizeof buf, "%s", items_h[i][0]);
+            for (char *t = buf; t && *t;) {
+                char *sep = strstr(t, " / ");
+                if (sep) *sep = 0;
+                if (pad) hxp += hint_icon(dl, ImVec2(hxp, cy - kh * 0.5f), kh, t, true, fam, scale);
+                else hxp += ov_keycap(dl, ImVec2(hxp, cy - kh * 0.5f), t, kh / 17);
+                if (sep) hxp += 4 * u;
+                t = sep ? sep + 3 : NULL;
+            }
+            hxp += 7 * u;
+            const char *what = tr(items_h[i][1]);
+            dl->AddText(f, fs, ImVec2(hxp, cy - fs * 0.55f), ov_col(229, 229, 229), what);
+            hxp += f->CalcTextSizeA(fs, FLT_MAX, 0, what).x;
+            hx[i][1] = hxp;
+        }
+        float dx = floorf(cx - (hxp - wp.x) * 0.5f) - wp.x;
+        for (int i = v0; i < dl->VtxBuffer.Size; i++) dl->VtxBuffer[i].pos.x += dx;
+        for (int i = std::max(first, 1); i < 3; i++) {  // (Choose and One player can be clicked, as the mockup's)
+            ImGui::SetCursorScreenPos(ImVec2(dx + hx[i][0], cy - kh * 0.5f));
+            ImGui::PushID(i);
+            if (ImGui::InvisibleButton("##hint", ImVec2(hx[i][1] - hx[i][0], kh))) (i == 1 ? to_choose : to_cancel) = true;
+            ImGui::PopID();
+        }
+    }
+
+    if (to_choose && n) {
+        const PickItem &x = items[cur];
+        if (x.id == INPUT_P2_KBM) snprintf(g_pick_choice, sizeof g_pick_choice, "keyboard");
+        else input_p2_pad_choice(x.id, g_pick_choice, sizeof g_pick_choice);
+        g_pick = 2;
+    } else if (to_cancel) g_pick = 3;
+    cur_id = n ? items[cur].id : 0;
+    was_open = true;
+    ImGui::PopFont();
+    ImGui::End();
+    if (g_pick.load() != 1) was_open = false;
+}
+// Game thread (hle/input.c ShowControllerSupport): the window over the last frame until a choice is made. true: chosen
+// (settings.ini p2_device, saved), false: cancelled.
+extern "C" bool menu_p2_pick_run(void) {
+    extern void backend_represent(void);
+    input_reset();
+    g_pick = 1;
+    if (getenv("CTOAD_P2_PICK_AUTO")) {  // (tests: the choice given - "keyboard", "virtual", "cancel" or a p2_device)
+        const char *v = getenv("CTOAD_P2_PICK_AUTO");
+        extern bool input_p2_test_device(uint32_t id);
+        extern void input_p2_pad_choice(uint32_t id, char *out, size_t n);
+        if (!strcmp(v, "cancel")) g_pick = 3;
+        else if (!strcmp(v, "virtual")) {  // (the test's virtual controller: CTOAD_P2_VIRTUAL=2)
+            int count = 0;
+            SDL_JoystickID *pads = SDL_GetGamepads(&count);
+            for (int i = 0; i < count; i++)
+                if (input_p2_test_device(pads[i])) input_p2_pad_choice(pads[i], g_pick_choice, sizeof g_pick_choice);
+            SDL_free(pads);
+            g_pick = 2;
+        } else snprintf(g_pick_choice, sizeof g_pick_choice, "%s", v), g_pick = 2;
+    }
+    while (g_pick.load() == 1 && !g_rt_unwind) {  // ~60 Hz
+        uint64_t t0 = SDL_GetTicks();
+        backend_represent();
+        uint64_t dt = SDL_GetTicks() - t0;
+        if (dt < 16) SDL_Delay((uint32_t)(16 - dt));
+    }
+    bool chosen = g_pick.load() == 2;
+    if (chosen) {
+        snprintf(g_settings.p2_device, sizeof g_settings.p2_device, "%s", g_pick_choice);
+        settings_save();
+    }
+    g_pick = 0;
+    input_reset();  // (the press that chose doesn't reach the game)
+    return chosen;
+}
+
+// Each player's controls (owner 2026-12-13: overlay-menu/two-players-controls-mockup.html, as a window like player 2's
+// device's): in place of the game's own screen for two players (hle/captain_toad.c controls_appear, WindowControls) -
+// the Layout tab's stage for each player, side by side, with the device each has (controls_ui.mm controls_player_stage).
+// The mouse on a card lights it. A / Enter / a click on Continue (B / Esc too) close it and the game goes on.
+extern "C" void controls_player_stage(int player, int style, bool coop, ImVec2 p0, ImVec2 avail, int *active);
+static int device_style(uint32_t id) {  // (as pick_items: Nintendo's the Joy-Con, PlayStation's the DualSense, any other the Xbox)
+    if (id == INPUT_P2_KBM || !id) return 3;
+    SDL_GamepadType t = SDL_GetGamepadTypeForID(id);
+    if (t == SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO || t == SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_LEFT ||
+        t == SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT || t == SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_PAIR) return 2;
+    return t == SDL_GAMEPAD_TYPE_PS3 || t == SDL_GAMEPAD_TYPE_PS4 || t == SDL_GAMEPAD_TYPE_PS5 ? 1 : 0;
+}
+extern "C" int kbprompts_resolved(void);  // (runtime/nvn/kbprompts.c: the PROMPTS_* shown now)
+static void two_draw(ImGuiIO &io, float scale) {
+    ImGui::GetBackgroundDrawList()->AddRectFilled(ImVec2(0, 0), io.DisplaySize, IM_COL32(0, 0, 0, 140));
+    // (owner 2026-12-13: larger, the game still seen around it - a dialog; one player at a time, as a carousel)
+    float u = 36 * scale / 13;  // (ov_unit with the menu's font)
+    const float pad = 18 * u, chev = 30 * u;
+    float W = fminf(io.DisplaySize.x * 0.82f, 900 * u);
+    float sw = W - 2 * pad - 2 * chev;  // (the stage between the ‹ ›)
+    const float fixed = 16 * u + 19 * u + 10 * u + 1 + 12 * u + 30 * u + 10 * u + 3 * u + 22 * u + 15 * u + 12 * u;
+    float stage_h = sw * 0.41f + 8 * u + 30 * u;
+    if (fixed + stage_h > io.DisplaySize.y * 0.9f) {  // (a short screen: the stage smaller, the window narrower)
+        stage_h = io.DisplaySize.y * 0.9f - fixed;
+        sw = (stage_h - 38 * u) / 0.41f;
+        W = sw + 2 * pad + 2 * chev;
+    }
+    const float head_h = 30 * u, H = fixed + stage_h;
+    ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+    ImGui::SetNextWindowSize(ImVec2(W, H), ImGuiCond_Always);
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0, 0, 0, 1));
+    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(1, 1, 1, 0.14f));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+    ImGui::Begin("##twoctl", NULL, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings |
+                                       ImGuiWindowFlags_NoNav);
+    ImGui::PopStyleVar(3);
+    ImGui::PopStyleColor(2);
+    ImGui::PushFont(g_menu_font);
+    u = ov_unit();
+    ImDrawList *dl = ImGui::GetWindowDrawList();
+    ImFont *f = ImGui::GetFont();
+    ImVec2 wp = ImGui::GetWindowPos();
+    float cx = wp.x + W * 0.5f;
+    auto centred = [&](float size, float x, float y, ImU32 c, const char *t) {
+        dl->AddText(f, size, ImVec2(floorf(x - f->CalcTextSizeA(size, FLT_MAX, 0, t).x * 0.5f), y), c, t);
+    };
+    static int cur, dir = 1, active[2] = {-1, -1};
+    static double changed;
+    static bool was_open;
+    double now = ImGui::GetTime();
+    if (!was_open) cur = 0, dir = 1, changed = now, active[0] = active[1] = -1;
+    auto step = [&](int d) { dir = d, cur = (cur + d + 2) % 2, changed = now; };
+    {
+        auto any = [](std::initializer_list<ImGuiKey> ks) {
+            for (ImGuiKey k : ks) if (ImGui::IsKeyPressed(k)) return true;
+            return false;
+        };
+        if (any({ImGuiKey_GamepadL1, ImGuiKey_Q, ImGuiKey_LeftArrow, ImGuiKey_GamepadDpadLeft, ImGuiKey_GamepadLStickLeft})) step(-1);
+        if (any({ImGuiKey_GamepadR1, ImGuiKey_E, ImGuiKey_RightArrow, ImGuiKey_GamepadDpadRight, ImGuiKey_GamepadLStickRight})) step(1);
+    }
+    float y = wp.y + 16 * u;
+    centred(16 * u, cx, y, ov_col(229, 229, 229), tr("Each player's controls"));
+    y += 19 * u + 10 * u;
+    dl->AddRectFilled(ImVec2(wp.x + pad, y), ImVec2(wp.x + W - pad, y + ov_line(u)), ov_col(255, 255, 255, 0.18f));
+    y += 1 + 12 * u;
+    // the players' devices: player 2's its own (input_players.c); player 1 the rest - its controller, or the keyboard
+    // and mouse when that is what it plays with
+    uint32_t p2 = input_p2_id(), p1 = input_primary_id();
+    int st[2];
+    st[1] = device_style(p2);
+    st[0] = p2 == INPUT_P2_KBM || (p1 && kbprompts_resolved() != PROMPTS_KEYBOARD) ? device_style(p1) : 3;
+    const ImU32 pc[2] = {ov_col(95, 180, 255), ov_col(255, 122, 156)};  // (Toad's blue, Toadette's pink: the J1 / J2 rings)
+    const int p = cur;
+    // (the page slides in from the side it comes from, 0.15 s, as player 2's device's carousel)
+    float t = fminf(1, (float)(now - changed) / 0.15f), e = 1 - (1 - t) * (1 - t);
+    int v0 = dl->VtxBuffer.Size;
+    {   // the head: J1 / J2 in a ring, "Player 1", its device
+        char who[32], dev[128];
+        snprintf(who, sizeof who, "%s", tr(p ? "Player 2" : "Player 1"));
+        uint32_t id = p ? p2 : p1;
+        const char *nm = st[p] == 3 ? tr("Keyboard and mouse") : SDL_GetGamepadNameForID(id);
+        snprintf(dev, sizeof dev, "%s", nm ? nm : tr("Controller"));
+        float fs = 14 * u, ds = 12 * u, r = 11 * u, gap = 8 * u;
+        float ww = f->CalcTextSizeA(fs, FLT_MAX, 0, who).x, dw = f->CalcTextSizeA(ds, FLT_MAX, 0, dev).x;
+        float tw = 2 * r + gap + ww + gap + dw, hx = floorf(cx - tw * 0.5f), hy = y + head_h * 0.5f - 6 * u;
+        dl->AddCircle(ImVec2(hx + r, hy), r, pc[p], 0, 1.6f * u);
+        char badge[4] = {'J', (char)('1' + p), 0};
+        dl->AddText(f, 11 * u, ImVec2(hx + r - f->CalcTextSizeA(11 * u, FLT_MAX, 0, badge).x * 0.5f, hy - 5.5f * u), pc[p], badge);
+        dl->AddText(f, fs, ImVec2(hx + 2 * r + gap, hy - fs * 0.55f), ov_col(229, 229, 229), who);
+        dl->AddText(f, ds, ImVec2(hx + 2 * r + gap + ww + gap, hy - ds * 0.5f), ov_col(154, 156, 161), dev);
+    }
+    float sx = wp.x + pad + chev, sy = y + head_h;
+    controls_player_stage(p, st[p], g_ctl_coop, ImVec2(sx, sy), ImVec2(sw, stage_h), &active[p]);
+    if (e < 1)
+        for (int i = v0; i < dl->VtxBuffer.Size; i++) {
+            ImDrawVert &vt = dl->VtxBuffer[i];
+            vt.pos.x += dir * 14 * u * (1 - e);
+            vt.col = (vt.col & ~IM_COL32_A_MASK) | ((ImU32)(((vt.col >> IM_COL32_A_SHIFT) & 0xFF) * e) << IM_COL32_A_SHIFT);
+        }
+    for (int side = 0; side < 2; side++) {  // ‹ ›: as player 2's device's carousel
+        ImVec2 a(side ? wp.x + W - pad - chev : wp.x + pad, sy + (stage_h - 38 * u) * 0.5f - 30 * u);
+        ImGui::SetCursorScreenPos(a);
+        ImGui::PushID(side);
+        if (ImGui::InvisibleButton("##chev", ImVec2(chev, 60 * u))) step(side ? 1 : -1);
+        bool hov = ImGui::IsItemHovered();
+        ImGui::PopID();
+        float mx = a.x + chev * 0.5f, my = a.y + 30 * u, k = side ? 1 : -1;
+        ImVec2 pts[3] = {ImVec2(mx - 3 * u * k, my - 8 * u), ImVec2(mx + 3 * u * k, my), ImVec2(mx - 3 * u * k, my + 8 * u)};
+        dl->AddPolyline(pts, 3, hov ? ov_col(OV_ACCENT_BRIGHT) : ov_col(184, 186, 192), 0, 2 * u);
+    }
+    y = sy + stage_h + 10 * u;
+    {   // a dash for each player, the one shown in gold
+        float tw = 2 * 12 * u + 6 * u, dx = floorf(cx - tw * 0.5f);
+        for (int i = 0; i < 2; i++)
+            dl->AddRectFilled(ImVec2(dx + i * 18 * u, y), ImVec2(dx + i * 18 * u + 12 * u, y + 3 * u),
+                              i == cur ? ov_col(OV_ACCENT) : ov_col(255, 255, 255, 0.22f));
+    }
+    y += 3 * u + 22 * u;
+    // the hints: L / R (Q / E) Change, A (Enter) Continue - player 1's buttons
+    bool close = ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false) ||
+                 ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false) ||
+                 ImGui::IsKeyPressed(ImGuiKey_Space, false);
+    {
+        bool padsrc = hint_force() >= 0 ? hint_force() < 3 : g_last_pad.load();
+        int fam = !padsrc ? 0 : hint_force() >= 0 ? hint_force() : input_pad_family();
+        const char *items_h[2][2] = {{padsrc ? (fam == 2 ? "L1 / R1" : fam == 1 ? "LB / RB" : "L / R") : "Q / E", "Change"},
+                                     {padsrc ? (fam == 2 ? "Cross" : "A") : "Enter", "Continue"}};
+        float kh = 15 * u, fs = 13 * u, x = wp.x, cy = y + kh * 0.5f, hx[2][2];
+        int h0 = dl->VtxBuffer.Size;
+        for (int i = 0; i < 2; i++) {
+            if (i) x += 24 * u;
+            hx[i][0] = x;
+            char buf[32];
+            snprintf(buf, sizeof buf, "%s", items_h[i][0]);
+            for (char *tk = buf; tk && *tk;) {
+                char *sep = strstr(tk, " / ");
+                if (sep) *sep = 0;
+                if (padsrc) x += hint_icon(dl, ImVec2(x, cy - kh * 0.5f), kh, tk, true, fam, scale);
+                else x += ov_keycap(dl, ImVec2(x, cy - kh * 0.5f), tk, kh / 17);
+                if (sep) x += 4 * u;
+                tk = sep ? sep + 3 : NULL;
+            }
+            x += 7 * u;
+            const char *what = tr(items_h[i][1]);
+            dl->AddText(f, fs, ImVec2(x, cy - fs * 0.55f), ov_col(229, 229, 229), what);
+            x += f->CalcTextSizeA(fs, FLT_MAX, 0, what).x;
+            hx[i][1] = x;
+        }
+        float dx = floorf(cx - (x - wp.x) * 0.5f) - wp.x;  // (drawn from the window's left, then centred)
+        for (int i = h0; i < dl->VtxBuffer.Size; i++) dl->VtxBuffer[i].pos.x += dx;
+        for (int i = 0; i < 2; i++) {
+            ImGui::SetCursorScreenPos(ImVec2(dx + hx[i][0], cy - kh * 0.5f));
+            ImGui::PushID(10 + i);
+            if (ImGui::InvisibleButton("##hint", ImVec2(hx[i][1] - hx[i][0], kh))) {
+                if (i) close = true;
+                else step(1);
+            }
+            ImGui::PopID();
+        }
+    }
+    if (close) g_ctl = 2;
+    was_open = true;
+    ImGui::PopFont();
+    ImGui::End();
+    if (g_ctl.load() != 1) was_open = false;
+}
+// Game thread (hle/captain_toad.c controls_appear): the window over the last frame until it is closed. coop: the assist
+// mode (player 2 only the cursor), else the journey (two Toads).
+extern "C" void menu_two_controls_run(bool coop) {
+    extern void backend_represent(void);
+    input_reset();
+    g_ctl_coop = coop;
+    g_ctl = getenv("CTOAD_TWO_CONTROLS_AUTO") ? 2 : 1;  // (tests: closed at once)
+    while (g_ctl.load() == 1 && !g_rt_unwind) {  // ~60 Hz
+        uint64_t t0 = SDL_GetTicks();
+        backend_represent();
+        uint64_t dt = SDL_GetTicks() - t0;
+        if (dt < 16) SDL_Delay((uint32_t)(16 - dt));
+    }
+    g_ctl = 0;
+    input_reset();  // (the press that closed it doesn't reach the game)
 }
 
 // Game thread (runtime/hle/swkbd.c): show the dialog, re-present the last frame until it's answered.
@@ -3565,9 +4097,9 @@ void menu_render(void *cmd, uint32_t target_w, uint32_t target_h) {
     }
     vk_hdr_cal(NULL);  // (the HDR calibration's regions: only while it is drawn - hdr_cal_draw)
     bool open = g_open.load(), setup = g_setup.load();
-    bool kbd = g_kbd.load() == 1, note = g_note.load() == 1;
+    bool kbd = g_kbd.load() == 1, note = g_note.load() == 1, pick = g_pick.load() == 1, ctl = g_ctl.load() == 1;
     if (!open && g_cal >= 0) hdr_cal_end(false);  // (the menu closed over it: skipped)
-    if (!open && !kbd && !note && !setup && !menu_stats_visible()) {
+    if (!open && !kbd && !note && !pick && !ctl && !setup && !menu_stats_visible()) {
         if (g_inited) { pthread_mutex_lock(&q_lock); q_events.clear(); pthread_mutex_unlock(&q_lock); }
         return;
     }
@@ -3617,7 +4149,7 @@ void menu_render(void *cmd, uint32_t target_w, uint32_t target_h) {
         style_scale = scale;
     }
     // the in-game menu's look (the owner's mockup) while it is open and on the start pages (setup.mm); the rest keep the book's palette
-    g_ov = (open || setup) && overlay_mode();
+    g_ov = (open || setup || ((pick || ctl) && !kbd && !note)) && overlay_mode();  // (player 2's window too: pick_draw)
     if (g_ov) theme_overlay();
     else theme_captain_toad();
     style_colors();
@@ -3827,6 +4359,8 @@ void menu_render(void *cmd, uint32_t target_w, uint32_t target_h) {
 
     if (kbd) keyboard_draw(io, scale);
     if (note && !open) notice_draw(io, scale);  // (the menu opened over it: the notice waits behind it)
+    if (pick && !open) pick_draw(io, scale);
+    if (ctl && !open) two_draw(io, scale);
     ImGui::Render();
     g_text_busy = open && ui_text_busy();
 #ifdef __APPLE__

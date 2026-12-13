@@ -613,3 +613,24 @@ Start over ||| Neu beginnen
 Adjust ||| Einstellen
 Next ||| Weiter
 Skip ||| Überspringen
+Player 2 ||| Spieler 2
+What does player 2 play with? ||| Womit spielt Spieler 2?
+Connect a controller for player 2. ||| Schließe einen Controller für Spieler 2 an.
+What moves the second player's cursor, on their own controller. Gyro: tilt the controller. Right stick: hold L2 / ZL and move the right stick. Touchpad (PlayStation controllers): slide a finger on it. A controller without the one chosen uses the right stick. The keyboard and mouse use the mouse. ||| Was den Cursor des zweiten Spielers bewegt, mit dessen eigenem Controller. Gyro: Controller neigen. Rechter Stick: L2 / ZL halten und den rechten Stick bewegen. Touchpad (PlayStation-Controller): mit einem Finger darüber streichen. Ein Controller ohne die gewählte Art nutzt den rechten Stick. Mit Tastatur und Maus: die Maus.
+One player ||| Ein Spieler
+Player 1 ||| Spieler 1
+Wireless ||| Kabellos
+Each player's controls ||| Steuerung der Spieler
+Bubble ||| Blase
+Get into a bubble that floats to the other player ||| In eine Blase steigen, die zum anderen Spieler schwebt
+Throw a turnip ||| Rübe werfen
+Throw a turnip where the cursor points ||| Wirft eine Rübe dorthin, wo der Cursor zeigt
+Line the view up behind your character ||| Richtet die Sicht hinter deiner Figur aus
+Move your character ||| Bewegt deine Figur
+Moving player 2's right stick left turns the camera right instead. ||| Den rechten Stick von Spieler 2 nach links zu bewegen dreht die Kamera nach rechts.
+Moving player 2's right stick up turns the camera down instead. ||| Den rechten Stick von Spieler 2 nach oben zu bewegen dreht die Kamera nach unten.
+If a motion move goes the wrong way on player 2's controller: X turns tilting forward / back the other way round. ||| Wenn eine Bewegung mit dem Controller von Spieler 2 falsch herum geht: X kehrt das Neigen nach vorne / hinten um.
+If a motion move goes the wrong way on player 2's controller: Y turns turning left / right the other way round. ||| Wenn eine Bewegung mit dem Controller von Spieler 2 falsch herum geht: Y kehrt das Drehen nach links / rechts um.
+How far turning player 2's controller turns their cursor. 100% is the controller's own movement. ||| Wie weit das Drehen des Controllers von Spieler 2 seinen Cursor bewegt. 100 % ist die eigene Bewegung des Controllers.
+Player 2's controller's rumble, as the game sends it. Off: no rumble on it at all. ||| Die Vibration des Controllers von Spieler 2, wie das Spiel sie sendet. Aus: keine Vibration darauf.
+How strong player 2's controller's rumble is. ||| Wie stark der Controller von Spieler 2 vibriert.

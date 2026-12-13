@@ -825,10 +825,11 @@ void ct_drc_diff_angle(Cpu *c, GuestFn original) {
     }
     original(c);  // (the motion's angles)
     const float game[2] = {f[0], f[1]};
-    // (player 1 aiming with the stick or the touchpad - input.c input_ct_aim, owner 2026-12-07: one way at a time - the
-    // gyro left out: the cursor is only the offset below)
-    extern int input_ct_aim(void);
-    if (!p2 && input_ct_aim() != 0) {
+    // (aiming with the stick or the touchpad - input.c input_ct_aim, owner 2026-12-07: one way at a time; player 2's
+    // own, input_p2_aim, owner 2026-12-12 - the gyro left out: the cursor is only the offset below)
+    extern int input_ct_aim(void), input_p2_aim(void);
+    const int aim = p2 ? input_p2_aim() : input_ct_aim();
+    if (aim == 1 || aim == 2) {
         f[0] = f[1] = f[2] = 0;
         ((float *)(uintptr_t)(self + 0x60))[0] = ((float *)(uintptr_t)(self + 0x60))[1] = 0;
     }
@@ -849,9 +850,9 @@ void ct_drc_diff_angle(Cpu *c, GuestFn original) {
         if (lg) LOG("[ct] cursor: from the mouse to the controller at %.2f %.2f\n", tp->shown[0], tp->shown[1]);
     }
     float dx = 0, dy = 0;
-    // (the right stick, ZL held - input.c input_ct_stick_cursor)
-    extern bool input_ct_stick_cursor(float *dx, float *dy);
-    if (!p2 && !first_person_now() && input_ct_stick_cursor(&dx, &dy) && (dx || dy)) {
+    // (the right stick, ZL held - input.c input_ct_stick_cursor; player 2's: input_players.c input_p2_stick_cursor)
+    extern bool input_ct_stick_cursor(float *dx, float *dy), input_p2_stick_cursor(float *dx, float *dy);
+    if (!first_person_now() && (p2 ? input_p2_stick_cursor(&dx, &dy) : input_ct_stick_cursor(&dx, &dy)) && (dx || dy)) {
         cursor_span(c, &s, &t);
         float ax = fmaxf(-s / 2, fminf(s / 2, tp->shown[0] + dx * s)), ay = fmaxf(-t / 2, fminf(t / 2, tp->shown[1] + dy * t));
         tp->off[0] = ax - f[0], tp->off[1] = ay - f[1];
@@ -862,7 +863,7 @@ void ct_drc_diff_angle(Cpu *c, GuestFn original) {
     dx = dy = 0;
     bool down = p2 ? input_p2_touchpad(&dx, &dy)
                    : !first_person_now() && input_ct_touchpad(&dx, &dy);  // (in first person the touchpad turns the view)
-    if (!p2 && input_ct_aim() != 2) down = false, dx = dy = 0;  // (player 1: the touchpad aims only when chosen)
+    if (aim != 2) down = false, dx = dy = 0;  // (the touchpad aims only when chosen)
     if (down || dx || dy) {
         cursor_span(c, &s, &t);
         float ax = tp->shown[0] + dx * speed * s, ay = tp->shown[1] - dy * speed * 0.5f * (16.0f / 9.0f) * t;
@@ -873,6 +874,8 @@ void ct_drc_diff_angle(Cpu *c, GuestFn original) {
     }
     f[0] += tp->off[0], f[1] += tp->off[1];
     tp->shown[0] = f[0], tp->shown[1] = f[1];
+    static unsigned n2;  // (CTOAD_LOG_CURSOR: player 2's, twice a second)
+    if (lg && p2 && n2++ % 30 == 0) LOG("[ct] player 2 cursor (aim %d): game %.2f %.2f, shown %.2f %.2f\n", aim, game[0], game[1], f[0], f[1]);
     // (CTOAD_LOG_GYRO: the cursor with it, each 6 frames - the game's angles, what is added to them, the edge's push,
     // the base pose's first angle, what R2 answers)
     static int gl = -1;
@@ -1518,22 +1521,55 @@ static uint64_t ga_set_text, ga_set_alpha;
 // Wait nerves: the game's own text is kept (+0x158 when it isn't what was put there), and with other controls
 // (kbprompts_resolved, input_ct_aim) the text for them is put there and in its box (GuideMessage::setText), from its
 // first page, with the pages' timers as setupGuideMessage sets them.
+// Two players on different devices (owner 2026-12-13, overlay-menu/tutorial-two-players-mockup.html, "alternate"):
+// the tutorial goes from player 1's text to player 2's and back every TEXT_TURN_NS, from player 1's - its icons player
+// 2's too then (nvn/kbprompts.c wanted_style). ct_text_player: whose text is shown (0 as long as no tutorial takes
+// turns). Kept TEXT_KEEP_NS after the tutorial's last Appear / Wait frame: it fades out still showing that player's
+// text, and its icons changed under it (owner 2026-12-13).
+#define TEXT_TURN_NS 3000000000ull
+#define TEXT_KEEP_NS 1000000000ull
+static _Atomic int g_text_player;
+static _Atomic uint64_t g_text_turn_ns;  // (a tutorial taking turns was last shown)
+int ct_text_player(void) {
+    return plat_now_ns() - atomic_load(&g_text_turn_ns) < TEXT_KEEP_NS ? atomic_load(&g_text_player) : 0;
+}
+// The balloons' own (below: their icons are pictures and a font of their own - nvn/kbprompts.c draws them for this
+// player whatever a tutorial shows; owner 2026-12-13: a tutorial's turns didn't look right in them)
+static _Atomic int g_balloon_player;
+static _Atomic uint64_t g_balloon_ns;
+int ct_balloon_player(void) {
+    return plat_now_ns() - atomic_load(&g_balloon_ns) < TEXT_KEEP_NS ? atomic_load(&g_balloon_player) : 0;
+}
+// (a tutorial's - or a balloon's - turns now: its player 1's icons player 1's own, not the device used last)
+bool ct_turns_active(bool balloon) {
+    return plat_now_ns() - atomic_load(balloon ? &g_balloon_ns : &g_text_turn_ns) < TEXT_KEEP_NS;
+}
 static void guide_text_sync(Cpu *c, uint64_t host) {
     extern bool ct_text_for_controls(const uint16_t *s, size_t n, const uint16_t **out, size_t *out_n);
-    extern int kbprompts_resolved(void), input_ct_aim(void), ct_text_pages(const uint16_t *s);
-    static struct { uint64_t host, game, shown; int mode; int8_t pages; } win[8];  // (the windows: one or two)
+    extern int kbprompts_resolved_for(int player), input_ct_aim(void), input_p2_aim(void), ct_text_pages(const uint16_t *s);
+    extern uint32_t input_p2_id(void);
+    static struct { uint64_t host, game, shown, t0; int mode; int8_t pages; } win[8];  // (the windows: one or two)
     static unsigned next;
     if (!guest_ptr(host, 0x168)) return;
     uint64_t text = *(uint64_t *)(uintptr_t)(host + 0x158);
-    int mode = kbprompts_resolved() * 4 + input_ct_aim(), k = 0;
+    const int key1 = kbprompts_resolved_for(0) * 4 + input_ct_aim();
+    const bool two = input_p2_id() && ct_two_players();
+    const int key2 = two ? kbprompts_resolved_for(1) * 4 + input_p2_aim() : key1;
+    int mode = key1, k = 0;
     while (k < 8 && win[k].host != host) k++;
     // (a text of ours is in this program, not in the game's memory: guest_ptr refuses it - it stopped here after the
     // first change, and no other came)
     if (!(k < 8 && text && win[k].shown == text) && !guest_ptr(text, 2)) return;
     if (k == 8) k = (int)(next++ % 8), win[k].host = host, win[k].shown = 0;
     bool started = win[k].shown != text;  // (a text the game has just put there: its box has the one for these controls)
-    if (started) win[k].game = win[k].shown = text, win[k].pages = *(int8_t *)(uintptr_t)(host + 0x150);
-    else if (win[k].mode == mode) return;
+    if (started) win[k].game = win[k].shown = text, win[k].pages = *(int8_t *)(uintptr_t)(host + 0x150), win[k].t0 = plat_now_ns();
+    if (key2 != key1) {  // (whose turn: player 1's first)
+        uint64_t now = plat_now_ns();
+        int player = (int)((now - win[k].t0) / TEXT_TURN_NS & 1);
+        atomic_store(&g_text_player, player), atomic_store(&g_text_turn_ns, now);
+        if (player) mode = 100 + key2;
+    } else atomic_store(&g_text_player, 0);
+    if (!started && win[k].mode == mode) return;
     win[k].mode = mode;
     const uint16_t *ours;
     size_t n;
@@ -1564,6 +1600,238 @@ static void guide_wait(Cpu *c) {
 static void guide_appear(Cpu *c) {
     guide_text_sync(c, guest_ptr(c->x[1], 8) ? *(uint64_t *)(uintptr_t)c->x[1] : 0);
     original_guide_appear(c);
+}
+// Each player's controls in place of the game's two-player screen (owner 2026-12-13): WindowControls::appear (its layout
+// Window2PControls: the journey's "two Toads" page, the assist mode's hands and buttons) shows our window instead
+// (ui/menu.mm menu_two_controls_run: the Layout's stage for each player, with each one's device), then the game's
+// appears and is killed at once - its vtable's +0x10, as its exeEnd ends it - before it is drawn, so whatever waits for
+// it (isEnd) goes on. The mode as its updateInfo reads it: kp::isEnableSharedPlay (ct_shared_play), the assist mode.
+// CTOAD_GAME_2P_CONTROLS=1 keeps the game's.
+static GuestFn original_controls_appear;
+static void controls_appear(Cpu *c) {
+    extern void menu_two_controls_run(bool coop);
+    uint64_t self = c->x[0];
+    bool coop = ct_shared_play();
+    LOG("[ct] two players' controls: our window (%s)\n", coop ? "assist mode" : "journey");
+    menu_two_controls_run(coop);
+    original_controls_appear(c);
+    uint64_t vt = guest_ptr(self, 8) ? *(uint64_t *)(uintptr_t)self : 0;
+    uint64_t kill = vt && guest_ptr(vt + 0x10, 8) ? *(uint64_t *)(uintptr_t)(vt + 0x10) : 0;
+    if (kill) c->x[0] = self, guest_call(c, kill);
+}
+static void controls_appear_install(void) {
+    const char *e = getenv("CTOAD_GAME_2P_CONTROLS");
+    uint64_t a = loader_find_symbol("_ZN14WindowControls6appearEv");
+    if (!(e && atoi(e)) && a && (original_controls_appear = dispatch_lookup(a)))
+        hle_override(a, controls_appear, "Captain Toad: each player's controls in our window");
+    LOG("[ct] hooks: two players' controls screen %s\n", original_controls_appear ? "ours" : "the game's");
+}
+// The balloons (GuideBalloon: a button over Toad - a pipe, a cannon) take turns too (owner 2026-12-13): the game puts
+// player 1's button in them (updateIcon: the main controller's), and with two players on different devices their
+// icons go from player 1's to player 2's and back as a tutorial's do - from player 1's, every TEXT_TURN_NS, from the
+// balloon's first frame (ct_balloon_player). Its Appear, Wait and End nerves' executes (main +
+// 0xc9b00, 0xc9be0, 0xc9b10: no names - exeWait and exeEnd inlined in theirs) mark it shown.
+static GuestFn original_balloon[3], original_point[3];
+static uint64_t fn_nearest_player;  // al::findNearestPlayerId(al::LiveActor const*, float)
+// nearest: the player a level's balloon is for (-1: take turns)
+// (-1: the two players' devices alike, nothing to do; else whose icons, 0 or 1)
+static int balloon_turn_for(int nearest) {
+    extern int kbprompts_resolved_for(int player), input_ct_aim(void), input_p2_aim(void);
+    extern uint32_t input_p2_id(void);
+    static uint64_t t0, last;
+    uint64_t now = plat_now_ns();
+    if (now - last > 500000000ull) t0 = now;  // (a balloon after none: player 1's first)
+    last = now;
+    if (!input_p2_id() || !ct_two_players() ||
+        kbprompts_resolved_for(0) * 4 + input_ct_aim() == kbprompts_resolved_for(1) * 4 + input_p2_aim())
+        return -1;
+    int player = nearest >= 0 ? nearest : (int)((now - t0) / TEXT_TURN_NS & 1);
+    atomic_store(&g_balloon_player, player), atomic_store(&g_balloon_ns, now);
+    return player;
+}
+// The player nearest a level's balloon (owner 2026-12-13: its icons that one's, not taking turns - the game puts that
+// player's controller's button in it too, GuideAppearPoint::updateIcon): al::findNearestPlayerId(actor, -1), as it asks
+static int point_turn(Cpu *c, uint64_t actor) {
+    int nearest = -1;
+    if (fn_nearest_player && guest_ptr(actor, 8)) {
+        uint64_t x0 = c->x[0], x1 = c->x[1], lr = c->x[30];
+        __uint128_t v0 = c->v[0];
+        float f = -1.0f;
+        uint32_t b;
+        memcpy(&b, &f, 4);
+        c->x[0] = actor, c->v[0] = b;
+        guest_call(c, fn_nearest_player);
+        // (its ids as the game counts its players' actors: player 1's 0, player 2's 2 - seen 2026-12-13; -1 none)
+        int id = (int)(int32_t)c->x[0];
+        nearest = id < 0 ? -1 : id > 0;
+        c->x[0] = x0, c->x[1] = x1, c->x[30] = lr, c->v[0] = v0;
+    }
+    return balloon_turn_for(nearest);
+}
+
+// A balloon each with two players on different devices, each with its player's button (owner 2026-12-13). The
+// balloons' button pictures are one texture for all (and their TexMaps shared too), so a player 2's balloon draws its
+// button - and its shadow, a picture of its own with the same texture - with the material of a picture the game never
+// shows here (always docked), whose texture nvn/kbprompts.c draws as player 2's (and the ones they stand for always
+// as player 1's): the pane's own material pointer swapped, the pane, its animations and its children as they were:
+//  - the levels' "pull" (the diamond, GenericRIGHT and its kind) and the A: the Switch's picture, the GamePad's screen;
+//  - the ZR of a balloon the game marks player 2's (its effect ZRbuttonPulseFast_P2 / _P2J: the nearest player's
+//    controller isn't the main one - updateIcon): the Switch held in hand's;
+//  - a button in the text (TxtIcon, the icon font's - always player 1's): its icon action Text made DRCTouch.
+// The layout's actions as the game starts them (al::startAction / isActionPlaying on its IUseLayoutAction), with the
+// game's own names (pt_str: found in its strings); a picture found by name from the layout's root (+0x60, as
+// al::setPaneTexture finds it), its material (+0x58).
+static uint64_t pt_start, pt_playing, pt_str[8];
+enum { PT_ZR, PT_TEXT, PT_ICON, PT_P2, PT_P2J, PT_FAST, PT_DRC, PT_NX };
+static bool pt_call(Cpu *c, uint64_t fn, uint64_t la, int name, int group) {
+    c->x[0] = la, c->x[1] = pt_str[name], c->x[2] = pt_str[group];
+    guest_call(c, fn);
+    return c->x[0] & 1;
+}
+static uint64_t vcall(Cpu *c, uint64_t self, unsigned off, uint64_t a1, uint64_t a2) {
+    if (!guest_ptr(self, 8)) return 0;
+    uint64_t vt = *(uint64_t *)(uintptr_t)self;
+    if (!guest_ptr(vt + off, 8)) return 0;
+    c->x[0] = self, c->x[1] = a1, c->x[2] = a2;
+    guest_call(c, *(uint64_t *)(uintptr_t)(vt + off));
+    return c->x[0];
+}
+// (a picture of the layout - IUseLayout iul - by name: the pane found from the layout's root, +0x60, as
+// al::setPaneTexture finds it; its material, +0x58; where the pane keeps it - the field holding it, found once)
+static uint64_t find_pane(Cpu *c, uint64_t iul, const char *name) {
+    uint64_t keeper = vcall(c, iul, 8, 0, 0);
+    uint64_t lyt = guest_ptr(keeper, 0x18) ? *(uint64_t *)(uintptr_t)(keeper + 0x10) : 0;
+    uint64_t root = guest_ptr(lyt, 0x20) ? *(uint64_t *)(uintptr_t)(lyt + 0x18) : 0;
+    return root ? vcall(c, root, 0x60, (uint64_t)(uintptr_t)name, 1) : 0;
+}
+static int g_mat_at = -1;
+static uint64_t *pane_material(Cpu *c, uint64_t pane) {
+    uint64_t mat = pane ? vcall(c, pane, 0x58, 0, 0) : 0;
+    if (!mat || !guest_ptr(pane, 0x200)) return NULL;
+    if (g_mat_at < 0)
+        for (int o = 0x40; o < 0x200; o += 8)
+            if (*(uint64_t *)(uintptr_t)(pane + o) == mat) { g_mat_at = o; LOG("[ct] balloons: a picture's material at +%#x\n", o); break; }
+    uint64_t *at = g_mat_at > 0 ? (uint64_t *)(uintptr_t)(pane + g_mat_at) : NULL;
+    return at && *at == mat ? at : NULL;
+}
+// (a picture's own material, by layout: kept while it isn't the other one's - the panes looked for each time, a
+// layout's place may be another's in the next level. Materials, not textures: the layouts of one archive share their
+// TexMaps - one balloon's given player 2's picture gave it to all, owner 2026-12-13)
+static struct { uint64_t iul, orig[14]; } g_pt_tex[16];
+static unsigned g_pt_next;
+// The picture `pic` of the balloon drawn with the material of `other` (p2), or its own back
+static void swap_texture(Cpu *c, uint64_t iul, int which, const char *pic, const char *other, bool p2) {
+    int k = 0;
+    while (k < 16 && g_pt_tex[k].iul != iul) k++;
+    if (k == 16) k = (int)(g_pt_next++ % 16), g_pt_tex[k].iul = iul, memset(g_pt_tex[k].orig, 0, sizeof g_pt_tex[k].orig);
+    uint64_t *mine = pane_material(c, find_pane(c, iul, pic));
+    uint64_t theirs_pane = find_pane(c, iul, other);
+    uint64_t theirs = theirs_pane ? vcall(c, theirs_pane, 0x58, 0, 0) : 0;
+    if (!mine || !theirs) return;
+    if (*mine != theirs) g_pt_tex[k].orig[which] = *mine;
+    if (!g_pt_tex[k].orig[which]) return;
+    uint64_t want = p2 ? theirs : g_pt_tex[k].orig[which];
+    if (*mine == want) return;
+    *mine = want;
+    static int nlog;
+    if (nlog++ < 20) LOG("[ct] balloon %llx: its %s player %d's\n", (unsigned long long)iul, pic, p2 ? 2 : 1);
+}
+// iul / la: the balloon's IUseLayout and IUseLayoutAction; player: whose (-1 the game's, as it is)
+static void balloon_icon(Cpu *c, uint64_t iul, uint64_t la, int player, bool zr_too) {
+    if (!pt_start) return;
+    uint64_t x0 = c->x[0], x1 = c->x[1], x2 = c->x[2], lr = c->x[30];
+    // (the text's button: Text <-> DRCTouch)
+    bool text = pt_call(c, pt_playing, la, PT_TEXT, PT_ICON), drc = !text && pt_call(c, pt_playing, la, PT_DRC, PT_ICON);
+    if (text && player == 1) pt_call(c, pt_start, la, PT_DRC, PT_ICON);
+    else if (drc && player != 1) pt_call(c, pt_start, la, PT_TEXT, PT_ICON);
+    // (the pictures of the A - the levels' "pull" is the diamond, GenericRIGHT - player 2's when the balloon is: the
+    // materials of the GamePad's screen's picture and of the Switch's; the ZR's when the game marks it player 2's: the
+    // Switch held in hand's. Each with its shadow: a picture of its own drawn with the same texture, grey - owner
+    // 2026-12-13: player 1's key showed through as a grey square behind player 2's button)
+    swap_texture(c, iul, 0, "PicAbut", "PicDRCTouch", player == 1);
+    swap_texture(c, iul, 2, "PicAbutShadow", "PicDRCTouchShadow", player == 1);
+    static const char *const generic[5] = {"PicGenericRIGHT", "PicGenericDOWN", "PicGenericLEFT", "PicGenericUP", "PicGenericUPTouch"};
+    for (int i = 0; i < 5; i++) {
+        char ds[32];
+        snprintf(ds, sizeof ds, "%s_ds", generic[i]);
+        swap_texture(c, iul, 3 + i, generic[i], "PicNX", player == 1);
+        swap_texture(c, iul, 8 + i, ds, "PicNXShadow", player == 1);
+    }
+    if (zr_too) {
+        bool p2 = player >= 0 && pt_call(c, pt_playing, la, PT_ZR, PT_ICON) &&
+                  (pt_call(c, pt_playing, la, PT_P2J, PT_FAST) || pt_call(c, pt_playing, la, PT_P2, PT_FAST));
+        swap_texture(c, iul, 1, "PicZRbut", "PicNXhandTouch", p2);
+        swap_texture(c, iul, 13, "PicZRbutShadow", "PicNXhandTouchShadow", p2);
+    }
+    c->x[0] = x0, c->x[1] = x1, c->x[2] = x2, c->x[30] = lr;
+}
+// (the pipes' balloons, GuideBalloon: itself the layout - IUseLayout +8, IUseLayoutAction +0x10; taking turns)
+static void balloon_appear(Cpu *c) { balloon_turn_for(-1); original_balloon[0](c); }
+static void balloon_wait(Cpu *c) {
+    uint64_t self = guest_ptr(c->x[1], 8) ? *(uint64_t *)(uintptr_t)c->x[1] : 0;
+    int player = balloon_turn_for(-1);
+    original_balloon[1](c);
+    if (guest_ptr(self, 0x20)) balloon_icon(c, self + 8, self + 0x10, player, false);
+}
+static void balloon_end(Cpu *c) { balloon_turn_for(-1); original_balloon[2](c); }
+// (the levels' balloons are GuideAppearPoint's - its own layout of GuideBalloon's at +0x108: its Appear, Wait and End
+// nerves' executes, main + 0xc90e0, 0xc90c0, 0xc90d0, each `ldr x0, [x1]; b exe...`): the nearest player's icons)
+static void point_run(Cpu *c, int which, bool icon) {
+    uint64_t actor = guest_ptr(c->x[1], 8) ? *(uint64_t *)(uintptr_t)c->x[1] : 0;
+    int player = point_turn(c, actor);
+    original_point[which](c);
+    uint64_t layout = icon && guest_ptr(actor, 0x110) ? *(uint64_t *)(uintptr_t)(actor + 0x108) : 0;
+    if (guest_ptr(layout, 0x20)) balloon_icon(c, layout + 8, layout + 0x10, player, true);
+}
+static void point_appear(Cpu *c) { point_run(c, 0, true); }
+static void point_wait(Cpu *c) { point_run(c, 1, true); }
+static void point_end(Cpu *c) { point_run(c, 2, false); }
+static void balloon_install(Module *m) {
+    uint64_t appear = loader_find_symbol("_ZN12GuideBalloon9exeAppearEv"), upd = loader_find_symbol("_ZN12GuideBalloon10updateIconEb");
+    if (!m || !appear || !upd) { LOG("[ct] hooks: the balloons keep player 1's icons (GuideBalloon not found)\n"); return; }
+    const uint64_t at[3] = {m->base + 0xc9b00, m->base + 0xc9be0, m->base + 0xc9b10};
+    const uint32_t *a = (const uint32_t *)(uintptr_t)at[0], *w = (const uint32_t *)(uintptr_t)at[1], *e = (const uint32_t *)(uintptr_t)at[2];
+    // (Appear: `ldr x0, [x1]; b exeAppear`; Wait and End: `ldr x19, [x1]` as their fifth word, Wait calling updateIcon)
+    bool ok = a[0] == 0xf9400020u && (a[1] >> 26) == 0x05 && at[0] + 4 + (int64_t)((int32_t)(a[1] << 6) >> 6) * 4 == appear &&
+              w[4] == 0xf9400033u && e[4] == 0xf9400033u && (w[38] >> 26) == 0x25 &&
+              at[1] + 38 * 4 + (int64_t)((int32_t)(w[38] << 6) >> 6) * 4 == upd;
+    static const HostFn fn[3] = {balloon_appear, balloon_wait, balloon_end};
+    int on = 0;
+    for (int i = 0; ok && i < 3; i++)
+        if ((original_balloon[i] = dispatch_lookup(at[i]))) hle_override(at[i], fn[i], "Captain Toad: the balloons' icons take turns"), on++;
+    LOG("[ct] hooks: the balloons' icons take turns with two players: %s\n", on == 3 ? "on" : "off (their nerves differ)");
+    static const char *const pn[3] = {"_ZN16GuideAppearPoint9exeAppearEv", "_ZN16GuideAppearPoint7exeWaitEv", "_ZN16GuideAppearPoint6exeEndEv"};
+    static const HostFn pf[3] = {point_appear, point_wait, point_end};
+    const uint64_t pat[3] = {m->base + 0xc90e0, m->base + 0xc90c0, m->base + 0xc90d0};
+    int pon = 0;
+    fn_nearest_player = loader_find_symbol("_ZN2al19findNearestPlayerIdEPKNS_9LiveActorEf");
+    for (int i = 0; fn_nearest_player && i < 3; i++) {
+        uint64_t exe = loader_find_symbol(pn[i]);
+        const uint32_t *w = (const uint32_t *)(uintptr_t)pat[i];
+        if (exe && w[0] == 0xf9400020u && (w[1] >> 26) == 0x05 &&
+            pat[i] + 4 + (int64_t)((int32_t)(w[1] << 6) >> 6) * 4 == exe && (original_point[i] = dispatch_lookup(pat[i])))
+            hle_override(pat[i], pf[i], "Captain Toad: the levels' balloons' icons take turns"), pon++;
+    }
+    LOG("[ct] hooks: the levels' balloons' icons take turns with two players: %s\n", pon == 3 ? "on" : "off (their nerves differ)");
+    // (the names: the game's own strings, found in its read-only data - their 0 too: some are others' ends; its
+    // functions by name)
+    static const char *const names[8] = {"ZRbutton", "Text", "Icon", "ZRbuttonPulseFast_P2", "ZRbuttonPulseFast_P2J",
+                                         "Effect_Fast", "DRCTouch", "NXhandTouch"};
+    bool names_ok = pon == 3;
+    const uint8_t *ro = (const uint8_t *)(uintptr_t)(m->base + m->ro_off);
+    for (int i = 0; names_ok && i < 8; i++) {
+        size_t len = strlen(names[i]) + 1;
+        pt_str[i] = 0;
+        for (const uint8_t *p = ro + 1, *end = ro + m->ro_size; p + len <= end; p++)
+            if (*p == (uint8_t)names[i][0] && !memcmp(p, names[i], len)) { pt_str[i] = (uint64_t)(uintptr_t)p; break; }
+        // (not there - DRCTouch: the game never starts it - ours: the game reads this program's memory as its own, as
+        // the tutorials' texts)
+        if (!pt_str[i]) pt_str[i] = (uint64_t)(uintptr_t)names[i];
+    }
+    uint64_t start = loader_find_symbol("_ZN2al11startActionEPNS_16IUseLayoutActionEPKcS3_"),
+             playing = loader_find_symbol("_ZN2al15isActionPlayingEPKNS_16IUseLayoutActionEPKcS4_");
+    if (names_ok && start && playing) pt_start = start, pt_playing = playing;
+    LOG("[ct] hooks: a balloon each with its player's button: %s\n", pt_start ? "on" : "off");
 }
 static void guide_appear_install(Module *m) {
     uint64_t appear = loader_find_symbol("_ZN12GuideMessage9exeAppearEv");
@@ -1696,7 +1964,9 @@ void ct_boot(void) {
     tp_install(m);
     pause_camera_install();
     two_players_install(m);
+    controls_appear_install();
     guide_appear_install(m);
+    balloon_install(m);
     {
         static const char *const names[3] = {"_ZNK2nn4font11ResFontBase8GetGlyphEPNS0_5GlyphEj",
             "_ZNK2nn4font11ResFontBase13GetCharWidthsEj", "_ZNK2nn4font11ResFontBase12GetCharWidthEj"};

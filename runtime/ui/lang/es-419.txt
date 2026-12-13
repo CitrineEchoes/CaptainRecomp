@@ -613,3 +613,24 @@ Start over ||| Volver a empezar
 Adjust ||| Ajustar
 Next ||| Siguiente
 Skip ||| Omitir
+Player 2 ||| Jugador 2
+What does player 2 play with? ||| ¿Con qué juega el jugador 2?
+Connect a controller for player 2. ||| Conecta un control para el jugador 2.
+What moves the second player's cursor, on their own controller. Gyro: tilt the controller. Right stick: hold L2 / ZL and move the right stick. Touchpad (PlayStation controllers): slide a finger on it. A controller without the one chosen uses the right stick. The keyboard and mouse use the mouse. ||| Lo que mueve el cursor del segundo jugador, con su propio control. Giroscopio: inclina el control. Stick derecho: mantén L2 / ZL y mueve el stick derecho. Panel táctil (controles de PlayStation): desliza un dedo sobre él. Un control sin lo elegido usa el stick derecho. Con teclado y mouse, el mouse.
+One player ||| Un jugador
+Player 1 ||| Jugador 1
+Wireless ||| Inalámbrico
+Each player's controls ||| Controles de cada jugador
+Bubble ||| Burbuja
+Get into a bubble that floats to the other player ||| Métete en una burbuja que flota hacia el otro jugador
+Throw a turnip ||| Lanzar nabo
+Throw a turnip where the cursor points ||| Lanza un nabo hacia donde apunta el cursor
+Line the view up behind your character ||| Pone la vista detrás de tu personaje
+Move your character ||| Mueve a tu personaje
+Moving player 2's right stick left turns the camera right instead. ||| Al mover el stick derecho del jugador 2 a la izquierda, la cámara gira a la derecha.
+Moving player 2's right stick up turns the camera down instead. ||| Al mover el stick derecho del jugador 2 hacia arriba, la cámara gira hacia abajo.
+If a motion move goes the wrong way on player 2's controller: X turns tilting forward / back the other way round. ||| Si un movimiento va al revés con el control del jugador 2: X invierte la inclinación hacia delante / atrás.
+If a motion move goes the wrong way on player 2's controller: Y turns turning left / right the other way round. ||| Si un movimiento va al revés con el control del jugador 2: Y invierte el giro a la izquierda / derecha.
+How far turning player 2's controller turns their cursor. 100% is the controller's own movement. ||| Cuánto mueve su cursor girar el control del jugador 2. 100% es el movimiento del propio control.
+Player 2's controller's rumble, as the game sends it. Off: no rumble on it at all. ||| La vibración del control del jugador 2, tal como la envía el juego. Desactivada: su control no vibra nada.
+How strong player 2's controller's rumble is. ||| La fuerza con la que vibra el control del jugador 2.

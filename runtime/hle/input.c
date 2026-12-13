@@ -148,11 +148,12 @@ int input_ct_aim(void) {
 }
 // R2's adaptive trigger answers what player 1's / 2's cursor touches (renhdrum.c, on a DualSense): with Accessibility's
 // "Adaptive triggers" on, and the cursor moved by the gyro or the right stick - not the touchpad, nor the keyboard and
-// mouse used last (owner 2026-12-09). Player 2 has no stick cursor: its gyro.
+// mouse used last (owner 2026-12-09). Player 2: its gyro or its stick cursor (input_p2_aim).
 bool input_ct_triggers(int player) {
     extern bool input_p2_gyro(void), input_kbm_last(void);
     if (!g_settings.adaptive_triggers) return false;
-    return player ? input_p2_gyro() : !input_kbm_last() && input_ct_aim() != 2;
+    extern int input_p2_aim(void);
+    return player ? input_p2_aim() == 0 || input_p2_aim() == 1 : !input_kbm_last() && input_ct_aim() != 2;
 }
 // CTOAD_CT_STICK_CURSOR=0: never (ZL and L3 the game's own again).
 static bool stick_cursor_mode(void) {
@@ -290,9 +291,14 @@ static bool ct_first_person(void) {
 static bool ct_mouse_aims_first_person(void) { return atomic_load(&mouse_held) && ct_first_person(); }
 // The left button throws a turnip (ZR) rather than touching: in first person, where the mouse turns the view, and on a
 // minecart aimed with the cursor (captain_toad.c ct_truck_cursor_riding), where the throw goes to the cursor. The mouse
-// player 2's, in play always: ZR is player 2's touch at its cursor; the touch screen has no player.
+// player 2's, in play always: ZR is player 2's touch at its cursor; the touch screen has no player. And player 1's with
+// two players: the game plays two as on a TV, each with their cursor and ZR - the touch screen hid player 1's cursor and
+// a valve could not be turned with it (owner 2026-12-13, the valve's tutorial).
 static bool ct_click_throws(void) {
-    if (input_p2_kbm() && game_is_captain_toad() && plat_now_ns() - atomic_load(&g_playing_ns) < 250000000ull) return true;
+    extern bool ct_two_players(void);
+    if ((input_p2_kbm() || (input_p2_id() && ct_two_players())) && game_is_captain_toad() &&
+        plat_now_ns() - atomic_load(&g_playing_ns) < 250000000ull)
+        return true;
     extern bool ct_truck_cursor_riding(void);
     return ct_mouse_aims_first_person() || (game_is_captain_toad() && ct_truck_cursor_riding());
 }
@@ -401,6 +407,11 @@ static _Atomic bool kbm_last;
 // (player 1's: with the keyboard and mouse player 2's, player 1 has its controller only)
 bool input_kbm_last(void) { return atomic_load(&kbm_last) && !input_p2_kbm(); }
 // player: whose cursor asks (0, 1) - the one's who has the keyboard and mouse
+// The left button held as ZR, the mouse's player's (ct_click_throws): what grabs a valve with two players
+bool input_ct_mouse_zr_held(int player) {
+    return held_key(BIND_MOUSE_LEFT) && !mouse_code_bound(BIND_MOUSE_LEFT) && ct_click_throws() &&
+           (player ? input_p2_kbm() : !input_p2_kbm());
+}
 bool input_ct_mouse_cursor(int player, float *u, float *v) {
     if (!ct_touch_mode() || !(player ? input_p2_kbm() : input_kbm_last())) return false;
     if (ct_mouse_aims_first_person()) { *u = *v = 0.5f; return true; }  // (first person: the middle)
@@ -589,6 +600,27 @@ static void mouse_tilt(float *ox, float *oy) {
 }
 
 // The mouse's share of the right stick (nn::hid units)
+// A wheel (TouchRotatePanel) with two players: the game turns it as on a TV - ZR held while the right stick goes round
+// (its guide, TouchRotatePanelGuide_Tabletop). The mouse's player, the left button held as ZR (ct_click_throws), gets
+// the right stick tilted all the way the way the mouse moves: circles with the mouse go round as the stick would
+// (owner 2026-12-13, the wheel's tutorial). Its last way is kept a moment after the mouse stops.
+static bool mouse_wheel_stick(int player, int32_t *rx, int32_t *ry) {
+    extern bool input_ct_mouse_zr_held(int player);
+    static struct { bool on; float x, y; int32_t sx, sy; uint64_t moved_ns; } w[2];
+    __typeof__(w[0]) *m = &w[player != 0];
+    if (!input_ct_mouse_zr_held(player)) { m->on = false; return false; }
+    float x = atomic_load(&pointer_lx), y = atomic_load(&pointer_ly);  // (layout units, 1280 x 720; up +)
+    uint64_t now = plat_now_ns();
+    if (!m->on) m->on = true, m->x = x, m->y = y, m->sx = m->sy = 0, m->moved_ns = 0;
+    float dx = x - m->x, dy = y - m->y, d = sqrtf(dx * dx + dy * dy);
+    if (d > 6) {  // (far enough to tell its way)
+        m->sx = (int32_t)lroundf(dx / d * 32767), m->sy = (int32_t)lroundf(dy / d * 32767);
+        m->x = x, m->y = y, m->moved_ns = now;
+    }
+    if (now - m->moved_ns > 150000000ull) m->sx = m->sy = 0;
+    *rx = m->sx, *ry = m->sy;
+    return true;
+}
 static void mouse_stick(int32_t *rx, int32_t *ry) {
     extern _Atomic uint64_t g_mouse_direct_ns;
     if (plat_now_ns() - atomic_load(&g_mouse_direct_ns) < 100000000ull) return;  // (the follow camera takes it directly)
@@ -1217,11 +1249,24 @@ void input_p2_motion_reset(bool accel, bool gyro) {
     pthread_mutex_unlock(&mot2.lock);
     if (accel || gyro) LOG("[p2] motion: %s%s%s\n", accel ? "accelerometer" : "", accel && gyro ? " and " : "", gyro ? "gyro" : "");
 }
+// Player 2's gyro: its controller's, when Player 2 > "Move the cursor with" is the gyro (owner 2026-12-12: its own
+// option - player 1's Motion controls off left player 2's gyro off too)
+static bool p2_gyro_on(void) { return g_settings.p2_cursor_aim == 0; }
 bool input_p2_gyro(void) {
     pthread_mutex_lock(&mot2.lock);
     bool g = mot2.on && mot2.has_gyro;
     pthread_mutex_unlock(&mot2.lock);
-    return g && g_settings.motion;
+    return g && p2_gyro_on();
+}
+// What moves player 2's cursor (as input_ct_aim): 0 its gyro, 1 its right stick with ZL held, 2 its touchpad - the
+// right stick when the controller lacks the one chosen. The keyboard and mouse: the mouse (-1).
+int input_p2_aim(void) {
+    extern bool input_p2_kbm(void), input_p2_has_touchpad(void);
+    if (input_p2_kbm()) return -1;
+    int a = g_settings.p2_cursor_aim;
+    if (a == 0 && !input_p2_gyro()) a = 1;
+    if (a == 2 && !input_p2_has_touchpad()) a = 1;
+    return a;
 }
 void input_p2_motion_event(const SDL_GamepadSensorEvent *e) {
     const float G = SDL_STANDARD_GRAVITY, TURN = 6.28318531f;
@@ -1235,14 +1280,14 @@ void input_p2_motion_event(const SDL_GamepadSensorEvent *e) {
         uint64_t now = plat_now_ns();
         motion_bias_sample(&mot2.bias, mot2.accel, mot2.gyro, true, now);
         bool steady = gyro_steady(1, mot2.gyro, e->sensor_timestamp, now);
-        if (g_settings.motion_invert_x) mot2.gyro[0] = -mot2.gyro[0];
-        if (g_settings.motion_invert_y) mot2.gyro[2] = -mot2.gyro[2];
+        if (g_settings.p2_motion_invert_x) mot2.gyro[0] = -mot2.gyro[0];  // (player 2's own: Accessibility > Player 2)
+        if (g_settings.p2_motion_invert_y) mot2.gyro[2] = -mot2.gyro[2];
         if (!steady && mot2.gyro[0] * mot2.gyro[0] + mot2.gyro[1] * mot2.gyro[1] + mot2.gyro[2] * mot2.gyro[2] < 0.007f * 0.007f)
             memset(mot2.gyro, 0, sizeof mot2.gyro);
-        if (g_settings.motion_gyro_sens != 100)
-            for (int i = 0; i < 3; i++) mot2.gyro[i] = fmaxf(-5.0f, fminf(5.0f, mot2.gyro[i] * g_settings.motion_gyro_sens / 100.0f));
+        if (g_settings.p2_motion_gyro_sens != 100)
+            for (int i = 0; i < 3; i++) mot2.gyro[i] = fmaxf(-5.0f, fminf(5.0f, mot2.gyro[i] * g_settings.p2_motion_gyro_sens / 100.0f));
         uint64_t t = e->sensor_timestamp;
-        if (g_settings.motion && mot2.gyro_ns && t > mot2.gyro_ns && t - mot2.gyro_ns < 100000000ull) {
+        if (p2_gyro_on() && mot2.gyro_ns && t > mot2.gyro_ns && t - mot2.gyro_ns < 100000000ull) {
             float dt = (float)(t - mot2.gyro_ns) / 1e9f;
             float w[3] = {mot2.gyro[0] * TURN, mot2.gyro[1] * TURN, mot2.gyro[2] * TURN};
             for (int i = 0; i < 3; i++) mot2.angle[i] += mot2.gyro[i] * dt;
@@ -1260,7 +1305,7 @@ static void p2_motion_state(uint8_t *s) {
     pthread_mutex_lock(&mot2.lock);
     *(int64_t *)s = (int64_t)MOTION_TICK_NS;
     *(int64_t *)(s + 8) = ++mot2.sampling;
-    if (mot2.on && g_settings.motion) {
+    if (mot2.on && p2_gyro_on()) {
         memcpy(f, mot2.accel, 12), memcpy(f + 3, mot2.gyro, 12), memcpy(f + 6, mot2.angle, 12);
         for (int i = 0; i < 3; i++)
             for (int k = 0; k < 3; k++) f[9 + i * 3 + k] = mot2.dir[k * 3 + i];  // (rows: as motion_push)
@@ -1472,7 +1517,11 @@ void input_p2_test_primary(uint32_t id) { use_pad(SDL_GetGamepadFromID(id)); }
 // The device used last, for the icons (player 1's) and the mouse's pointer. With the keyboard and mouse player 2's both
 // are in use at once: the icons stay the controller's, and the controller doesn't put the pointer away.
 static void note_keyboard(void) { if (!input_p2_kbm()) kbprompts_note_device(true); }
-static void note_controller(void) {
+// (player 2's controller's own buttons and sticks are not player 1's: player 1's icons became player 2's controller's as
+// soon as player 2 played - owner 2026-12-13, with two balloons)
+static void note_controller(SDL_JoystickID which) {
+    extern uint32_t input_p2_id(void);
+    if (which && (uint32_t)which == input_p2_id()) return;
     kbprompts_note_device(false);
     if (!input_p2_kbm()) pointer_note_device(true), atomic_store(&kbm_last, false);
 }
@@ -1550,7 +1599,7 @@ void input_handle_event(const SDL_Event *e) {
     case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
         if ((!pad || SDL_GetGamepadID(pad) != e->gbutton.which) && !input_p2_assigned())
             use_pad(SDL_GetGamepadFromID(e->gbutton.which));
-        note_controller();
+        note_controller(e->gbutton.which);
         // SDL's live state may already contain the release when its queued press is handled.
         if (pad && SDL_GetGamepadID(pad) == e->gbutton.which) {
             uint64_t buttons = 0;
@@ -1563,7 +1612,7 @@ void input_handle_event(const SDL_Event *e) {
         // Fall through to refresh the live state and sticks.
     case SDL_EVENT_GAMEPAD_AXIS_MOTION: case SDL_EVENT_GAMEPAD_BUTTON_UP:
         if (e->type == SDL_EVENT_GAMEPAD_AXIS_MOTION && abs(e->gaxis.value) > 16000)
-            note_controller();
+            note_controller(e->gaxis.which);
         recompute_pad();
         {   // the shake button (Controls: "Shake button"): held -> the game sees a shaken controller (hid_sixaxis_states)
             int b = g_settings.motion_shake_pad;
@@ -1964,6 +2013,7 @@ static int32_t clamp_axis(int32_t v);
 void input_kbm_sticks(int32_t v[4], bool menu) {
     int32_t mrx = 0, mry = 0;
     mouse_stick(&mrx, &mry);  // (sampled even under a menu: its movement there is dropped, not saved up)
+    mouse_wheel_stick(1, &mrx, &mry);  // (a wheel turned with the mouse, two players: its stick instead)
     v[0] = menu ? 0 : clamp_axis(key_lx), v[1] = menu ? 0 : clamp_axis(key_ly);
     v[2] = menu ? 0 : clamp_axis(key_rx + mrx), v[3] = menu ? 0 : clamp_axis(key_ry + mry);
 }
@@ -2074,6 +2124,7 @@ static void fill_state_raw(Cpu *c) {
     int32_t dir_lx = lx, dir_ly = ly;  // (the stick-direction buttons below: the game's menus read them)
     int32_t mrx = 0, mry = 0;
     if (kb) mouse_stick(&mrx, &mry);  // (sampled even under a menu: its movement there is dropped, not saved up)
+    if (kb) mouse_wheel_stick(0, &mrx, &mry);  // (a wheel turned with the mouse, two players: its stick instead)
     {   // CTOAD_LOG_MOUSE=1: the mouse's right stick as the game reads it
         static int lm = -1, n;
         if (lm < 0) lm = getenv("CTOAD_LOG_MOUSE") != NULL;
@@ -2175,11 +2226,14 @@ HLE_FUNC("_ZN2nn3hid21ShowControllerSupportEPNS0_27ControllerSupportResultInfoER
          hid_show_controller_support) {
     uint8_t *out = (uint8_t *)(uintptr_t)c->x[0];
     const uint8_t *arg = (const uint8_t *)(uintptr_t)c->x[1];
-    // (two players asked for and none assigned: the device chosen for player 2 becomes it - input_p2_candidate)
-    if (!input_p2_id() && arg && (int8_t)arg[1] >= 2 && !arg[5] && input_p2_candidate()) {
-        extern void input_p2_take_candidate(void);
-        LOG("[input] ShowControllerSupport: two players - device %u assigned to player 2\n", input_p2_candidate());
-        input_p2_take_candidate();
+    // (two players asked for and none assigned: a window asks what player 2 plays with - owner 2026-12-12, ui/menu.mm
+    // menu_p2_pick_run; cancelled, one player, as backing out of the Switch's applet)
+    extern bool menu_p2_pick_run(void);
+    if (!input_p2_id() && arg && (int8_t)arg[1] >= 2 && !arg[5] && menu_p2_pick_run()) {
+        extern void input_p2_take(uint32_t id);
+        uint32_t id = input_p2_choice(g_settings.p2_device, NULL);
+        LOG("[input] ShowControllerSupport: two players - device %u (%s) chosen for player 2\n", id, g_settings.p2_device);
+        input_p2_take(id);
         // (the event thread connects it at its next pass: waited for here - up to a second - as the Switch's applet
         // blocks the game too; answered at once, the game checked the controllers before player 2 was there, took the
         // assist mode for failed and went back to one player)
@@ -2187,7 +2241,7 @@ HLE_FUNC("_ZN2nn3hid21ShowControllerSupportEPNS0_27ControllerSupportResultInfoER
         while (!input_p2_id() && plat_now_ns() < until) plat_sleep_until_ns(plat_now_ns() + 5000000ull);
         LOG("[input] ShowControllerSupport: player 2 %s\n", input_p2_id() ? "connected" : "not connected after 1 s");
     }
-    bool two = (input_p2_id() || input_p2_candidate()) && arg && (int8_t)arg[1] >= 2 && !arg[5];
+    bool two = input_p2_id() && arg && (int8_t)arg[1] >= 2 && !arg[5];
     if (out) {
         memset(out, 0, 8);
         out[0] = two ? 2 : 1;
@@ -2249,6 +2303,9 @@ void input_vibration(uint32_t handle, const float value[4]) {
     int side = handle & 1;
     unsigned player = (handle >> 8) & 0xff;
     if (player > 1) return;
+    // (each player's own: Accessibility > Player 1 / Player 2)
+    const bool rumble_on = player ? g_settings.p2_rumble : g_settings.rumble;
+    const int rumble_pct = player ? g_settings.p2_rumble_strength : g_settings.rumble_strength;
     float amp_low = value[0], amp_high = value[2];
     lo[player][side] = isfinite(amp_low) ? amp_low : 0, hi[player][side] = isfinite(amp_high) ? amp_high : 0;
     {   // (player 1's DualSense with RenHDrum: the game's own values on its actuators - runtime/hle/renhdrum.c)
@@ -2259,8 +2316,8 @@ void input_vibration(uint32_t handle, const float value[4]) {
         uint32_t id = player == 1 ? input_p2_id() : input_primary_id();
         if (id && switch2_owns(id)) {
             float *o = hd[player][side];
-            float strength = g_settings.rumble_strength > 0 && g_settings.rumble_strength <= 100 ? g_settings.rumble_strength / 100.0f : 1.0f;
-            if (!g_settings.rumble) strength = 0;
+            float strength = rumble_pct > 0 && rumble_pct <= 100 ? rumble_pct / 100.0f : 1.0f;
+            if (!rumble_on) strength = 0;
             for (int b = 0; b < 2; b++) {
                 float a = value[2 * b], f = value[2 * b + 1];
                 o[2 * b] = isfinite(a) ? fminf(fmaxf(a, 0), 1) * strength : 0;
@@ -2273,7 +2330,7 @@ void input_vibration(uint32_t handle, const float value[4]) {
         }
     }
     float l = fmaxf(lo[player][0], lo[player][1]), h = fmaxf(hi[player][0], hi[player][1]);
-    if (!g_settings.rumble) l = h = 0;
+    if (!rumble_on) l = h = 0;
     // (the Joy-Cons' actuators are strong: the game's amplitudes are mostly 0.02-0.2, which an Xbox-style gamepad's
     // motors barely turn at - small ones get a boost there, (a + a^0.4) / 2: 0.04 -> 0.2, 0.17 -> 0.37, 1 -> 1; below
     // 0.015, nothing. Not on controllers with HD rumble or voice coils - Switch Pro, Joy-Con, DualSense: they take the
@@ -2291,7 +2348,7 @@ void input_vibration(uint32_t handle, const float value[4]) {
         l = l < 0.015f ? 0 : (fminf(l, 1) + powf(fminf(l, 1), 0.4f)) * 0.5f;
         h = h < 0.015f ? 0 : (fminf(h, 1) + powf(fminf(h, 1), 0.4f)) * 0.5f;
     }
-    float strength = g_settings.rumble_strength > 0 && g_settings.rumble_strength <= 100 ? g_settings.rumble_strength / 100.0f : 1.0f;
+    float strength = rumble_pct > 0 && rumble_pct <= 100 ? rumble_pct / 100.0f : 1.0f;
     l *= strength, h *= strength;
     uint16_t L = (uint16_t)(l * 65535.0f), H = (uint16_t)(h * 65535.0f);
     uint64_t now = plat_now_ns();

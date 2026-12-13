@@ -46,6 +46,7 @@ enum {
     ALL_FIND, M_AIM, M_WHEEL, M_LOOK, M_BOTHER, M_POINT, M_CATCH, M_BOOK,
     M_OPEN, P_AIM, P_CATCH, P_OPEN, P_BOOK, S_AIM, S_WHEEL, S_POINT,
     T_AIM, T_WHEEL, T_POINT, T_BOTHER, T_CATCH,
+    M_WHEEL_TWO,  // (the mouse with two players: ZR held, circles - hle/input.c mouse_wheel_stick)
     NPARTS
 };
 static const char16_t *const k_parts[NPARTS][NLANGS] = {
@@ -84,6 +85,18 @@ static const char16_t *const k_parts[NPARTS][NLANGS] = {
         [EUit] = u"Tieni premuto " CLICK u" sulla manopola\ne trascina per girarla.",
         [EUnl] = u"Houd " CLICK u" ingedrukt op het draaiwiel\nen sleep om eraan te draaien.",
         [JPja] = u"ハンドルをねらって " CLICK u" を押しながら\nマウスを動かして 回してください",
+    },
+    [M_WHEEL_TWO] = {  // (owner 2026-12-13: with two players the mouse turns it going round, not dragging)
+        [EUes] = u"Mantén " CLICK u" sobre el volante manivela\ny haz círculos con el ratón para girarlo.",
+        [USes] = u"Mantén " CLICK u" sobre la llave\ny haz círculos con el ratón para girarla.",
+        [EUen] = u"Hold " CLICK u" on the Spinwheel\nand move the mouse in circles to turn it.",
+        [USen] = u"Hold " CLICK u" on the wheel\nand move the mouse in circles to turn it.",
+        [EUfr] = u"Maintenez " CLICK u" sur le virevolant\net faites des cercles avec la souris pour le faire tourner.",
+        [USfr] = u"Maintenez " CLICK u" sur le virevolant\net faites des cercles avec la souris pour le faire tourner.",
+        [EUde] = u"Halte " CLICK u" auf dem Drehrad gedrückt\nund bewege die Maus im Kreis, um es zu drehen.",
+        [EUit] = u"Tieni premuto " CLICK u" sulla manopola\ne muovi il mouse in cerchio per girarla.",
+        [EUnl] = u"Houd " CLICK u" ingedrukt op het draaiwiel\nen beweeg de muis in rondjes om eraan te draaien.",
+        [JPja] = u"ハンドルをねらって " CLICK u" を押しながら\nマウスを ぐるぐる動かして 回してください",
     },
     [M_LOOK] = {
         [EUes] = u"Mantén " RS u" y arrastra\npara mirar alrededor.",
@@ -354,7 +367,9 @@ static const Always k_always[] = {
 
 // text: the game's (its end's 0 included; the tags' 0s are not the end); made: ours for each mode, put together once
 // (kept for good: the windows hold them)
-typedef struct { uint64_t hash; uint16_t ours, lang; char16_t *text; char16_t *made[NMODES]; int zl; } Known;
+// (made[NMODES]: the mouse's with two players - MOUSE_TWO)
+#define MOUSE_TWO NMODES
+typedef struct { uint64_t hash; uint16_t ours, lang; char16_t *text; char16_t *made[NMODES + 1]; int zl; } Known;
 static Known *g_known;
 static int g_nknown, g_state;  // (0 not read yet, 1 read)
 // The language being played (captain_toad.c: al::getLanguageString; -1 not known): some sentences are the same in two
@@ -516,7 +531,7 @@ static const char16_t *game_text(int o, int lang) {
 
 // Ours for a known text and these controls, put together from its pages (NULL: the game's stays)
 static const char16_t *make(Known *k, int mode) {
-    const uint8_t *pages = k_ours[k->ours].pages[mode];
+    const uint8_t *pages = k_ours[k->ours].pages[mode == MOUSE_TWO ? MODE_MOUSE : mode];
     extern int kbprompts_resolved(void);
     // (ZL's name, in the right stick's texts: again when the controller or its binding changes)
     int st = kbprompts_resolved(), zl = mode == MODE_STICK ? 1 + bind_prompt_host(BIND_ZL) * 8 + st : 0;
@@ -528,8 +543,8 @@ static const char16_t *make(Known *k, int mode) {
         size_t len = 0;
         if (pages[i] <= PAGE_4) s = page_of(k->text, pages[i] - PAGE_1, &len);
         else {
-            s = pages[i] == SWAPPED ? k->text : pages[i] == THEIR_CURSOR ? game_text(0, k->lang)
-              : k_parts[pages[i]][k->lang];
+            int part = mode == MOUSE_TWO && pages[i] == M_WHEEL ? M_WHEEL_TWO : pages[i];
+            s = part == SWAPPED ? k->text : part == THEIR_CURSOR ? game_text(0, k->lang) : k_parts[part][k->lang];
             len = s ? text_len(s) : 0;
         }
         if (!s || !len || n + len + 64 > sizeof buf / sizeof *buf) return NULL;  // (a page not there: all the game's)
@@ -548,11 +563,14 @@ static const char16_t *make(Known *k, int mode) {
     return k->made[mode] = t;
 }
 
-// The controls the texts are for now
+// The controls the texts are for now: player 1's, or player 2's while the tutorial shows theirs (captain_toad.c
+// ct_text_player: with two players on different devices it goes from one to the other - owner 2026-12-13)
 static int text_mode(void) {
-    extern int kbprompts_resolved(void), input_ct_aim(void);
-    int st = kbprompts_resolved(), aim = input_ct_aim();
-    if (st == PROMPTS_KEYBOARD) return MODE_MOUSE;
+    extern int kbprompts_resolved(void), input_ct_aim(void), input_p2_aim(void), ct_text_player(void);
+    extern bool ct_two_players(void);
+    const int player = ct_text_player();
+    int st = kbprompts_resolved(), aim = player ? input_p2_aim() : input_ct_aim();
+    if (st == PROMPTS_KEYBOARD) return ct_two_players() ? MOUSE_TWO : MODE_MOUSE;
     // (the touchpad's picture is the DualSense's: with other icons chosen, the sentences with the cursor and ZR)
     return aim == 1 ? MODE_STICK : aim == 2 && st == PROMPTS_PLAYSTATION ? MODE_TOUCHPAD : MODE_MOTION;
 }
@@ -592,7 +610,8 @@ bool ct_text_for_controls(const uint16_t *s, size_t n, const uint16_t **out, siz
         bool seen = false;
         for (int k = 0; k < 64 && logged[k] && !seen; k++) seen = logged[k] == (h ^ (uint64_t)mode);
         if (!seen) {
-            static const char *const names[NMODES] = {"the mouse", "a controller's motion", "the right stick", "the touchpad"};
+            static const char *const names[NMODES + 1] = {"the mouse", "a controller's motion", "the right stick", "the touchpad",
+                                                          "the mouse, two players"};
             for (int k = 0; k < 64; k++) if (!logged[k]) { logged[k] = h ^ (uint64_t)mode; break; }
             LOG("[texts] %s (%s): %s text for %s\n", k_ours[g_known[i].ours].label, k_langs[g_known[i].lang], t ? "our" : "the game's",
                 names[mode]);

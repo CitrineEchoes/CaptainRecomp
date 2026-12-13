@@ -938,7 +938,7 @@ static void upload_texture(NvnTexture *t, TexBackend *b) {
     bool kb = kbprompts_active();
     bool look = kb && !b->kbp && b->uploaded && t->layout.fmt &&
                 kbprompts_candidate(t->width, t->height, t->layout.fmt->bw, t->layout.fmt->bh, t->layout.fmt->bpb, t->layout.layers);
-    bool repatch = look || (b->kbp > 0 && b->kbp_gen != kbprompts_generation()) ||
+    bool repatch = look || (b->kbp > 0 && b->kbp_gen != kbprompts_generation_for(b->kbp - 10)) ||
                    (b->kbp >= 10 && (b->kbp_scale ? b->kbp_scale : 1) != kbprompts_scale(b->kbp - 10, g_vk.sc_extent.height));
     if (b->uploaded && b->checked_frame == frame && !repatch) return;
     // (one uploaded ahead is looked at again at its first use: the game may have written it since)
@@ -1003,7 +1003,7 @@ static void upload_texture(NvnTexture *t, TexBackend *b) {
     if (b->uploaded && h != b->data_hash) b->dynamic = true;
     if (!b->uploaded || h != b->data_hash || look)  // (new contents: the button icon sheet? looked at deswizzled, below)
         b->kbp = kbprompts_candidate(t->width, t->height, fi->bw, fi->bh, fi->bpb, t->layout.layers) ? 2 : -1;  // (identified even before other icons are wanted: kbprompts.c builds them ahead)
-    if (b->kbp > 0) b->kbp_gen = kbprompts_generation();
+    if (b->kbp > 0) b->kbp_gen = kbprompts_generation_for(b->kbp - 10);
     b->data_hash = h;
     b->uploaded = true;
     b->prefetched = t_prefetch;

@@ -126,10 +126,6 @@ Invert first person up / down ||| 1인칭 상하 반전
 Moving the right stick left turns the camera right instead. ||| 오른쪽 스틱을 왼쪽으로 움직이면 카메라가 오른쪽으로 돕니다.
 Moving the right stick up turns the camera down instead. ||| 오른쪽 스틱을 위로 움직이면 카메라가 아래로 돕니다.
 The same for up and down while you look through Toad's eyes. ||| 키노피오의 눈으로 볼 때의 상하에도 똑같이 적용합니다.
-Two players ||| 2인 플레이
-Player 2 plays with ||| 플레이어 2의 조작
-Controller not connected ||| 연결되지 않은 컨트롤러
-What the second player uses in the game's two-player modes; player 1 has the rest. Auto: a second controller, or with only one controller, what player 1 isn't using - the controller or the keyboard and mouse. A controller chosen here is player 2's even if it is the only one: player 1 plays with the keyboard and mouse then. Alone, everything is player 1's. ||| 게임의 2인 모드에서 두 번째 플레이어가 쓰는 장치입니다. 나머지는 플레이어 1이 씁니다. 자동: 두 번째 컨트롤러, 컨트롤러가 하나뿐이면 플레이어 1이 쓰지 않는 쪽(컨트롤러 또는 키보드와 마우스)입니다. 여기서 고른 컨트롤러는 하나뿐이어도 플레이어 2의 것이며, 그때 플레이어 1은 키보드와 마우스로 플레이합니다. 혼자 할 때는 모두 플레이어 1의 것입니다.
 Invert mouse left / right ||| 마우스 좌우 반전
 Invert mouse up / down ||| 마우스 상하 반전
 Moving the mouse up turns the camera down instead. ||| 마우스를 위로 움직이면 카메라가 대신 아래로 향합니다.
@@ -787,3 +783,24 @@ Start over ||| 처음부터
 Adjust ||| 조절
 Next ||| 다음
 Skip ||| 건너뛰기
+Player 2 ||| 플레이어 2
+What does player 2 play with? ||| 플레이어 2는 무엇으로 플레이하나요?
+Connect a controller for player 2. ||| 플레이어 2용 컨트롤러를 연결하세요.
+What moves the second player's cursor, on their own controller. Gyro: tilt the controller. Right stick: hold L2 / ZL and move the right stick. Touchpad (PlayStation controllers): slide a finger on it. A controller without the one chosen uses the right stick. The keyboard and mouse use the mouse. ||| 두 번째 플레이어의 커서를 그 플레이어의 컨트롤러로 움직이는 방법입니다. 자이로: 컨트롤러를 기울입니다. 오른쪽 스틱: L2 / ZL을 누른 채 오른쪽 스틱을 움직입니다. 터치패드(PlayStation 컨트롤러): 손가락으로 밉니다. 선택한 방법이 없는 컨트롤러는 오른쪽 스틱을 사용합니다. 키보드와 마우스는 마우스를 사용합니다.
+One player ||| 1인 플레이
+Player 1 ||| 플레이어 1
+Wireless ||| 무선
+Each player's controls ||| 플레이어별 조작
+Bubble ||| 버블
+Get into a bubble that floats to the other player ||| 다른 플레이어에게 날아가는 버블에 들어갑니다
+Throw a turnip ||| 순무 던지기
+Throw a turnip where the cursor points ||| 커서가 가리키는 곳으로 순무를 던집니다
+Line the view up behind your character ||| 시점을 내 캐릭터 뒤로 맞춥니다
+Move your character ||| 내 캐릭터를 움직입니다
+Moving player 2's right stick left turns the camera right instead. ||| 2P의 오른쪽 스틱을 왼쪽으로 움직이면 카메라가 오른쪽으로 돕니다.
+Moving player 2's right stick up turns the camera down instead. ||| 2P의 오른쪽 스틱을 위로 움직이면 카메라가 아래로 돕니다.
+If a motion move goes the wrong way on player 2's controller: X turns tilting forward / back the other way round. ||| 2P 컨트롤러의 모션 동작이 반대로 움직인다면: X는 앞뒤 기울기를 반대로 바꿉니다.
+If a motion move goes the wrong way on player 2's controller: Y turns turning left / right the other way round. ||| 2P 컨트롤러의 모션 동작이 반대로 움직인다면: Y는 좌우 회전을 반대로 바꿉니다.
+How far turning player 2's controller turns their cursor. 100% is the controller's own movement. ||| 2P 컨트롤러를 돌렸을 때 커서가 움직이는 정도입니다. 100%는 컨트롤러 자체의 움직임입니다.
+Player 2's controller's rumble, as the game sends it. Off: no rumble on it at all. ||| 게임이 보내는 그대로의 2P 컨트롤러 진동입니다. 끄기: 전혀 진동하지 않습니다.
+How strong player 2's controller's rumble is. ||| 2P 컨트롤러 진동의 세기입니다.

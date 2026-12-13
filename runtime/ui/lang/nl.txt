@@ -613,3 +613,24 @@ Start over ||| Opnieuw beginnen
 Adjust ||| Instellen
 Next ||| Volgende
 Skip ||| Overslaan
+Player 2 ||| Speler 2
+What does player 2 play with? ||| Waarmee speelt speler 2?
+Connect a controller for player 2. ||| Sluit een controller aan voor speler 2.
+What moves the second player's cursor, on their own controller. Gyro: tilt the controller. Right stick: hold L2 / ZL and move the right stick. Touchpad (PlayStation controllers): slide a finger on it. A controller without the one chosen uses the right stick. The keyboard and mouse use the mouse. ||| Waarmee de cursor van de tweede speler beweegt, op diens eigen controller. Gyro: kantel de controller. Rechterstick: houd L2 / ZL ingedrukt en beweeg de rechterstick. Touchpad (PlayStation-controllers): schuif er met een vinger over. Een controller zonder de gekozen optie gebruikt de rechterstick. Met toetsenbord en muis: de muis.
+One player ||| Eén speler
+Player 1 ||| Speler 1
+Wireless ||| Draadloos
+Each player's controls ||| Besturing per speler
+Bubble ||| Bel
+Get into a bubble that floats to the other player ||| Stap in een bel die naar de andere speler zweeft
+Throw a turnip ||| Raap gooien
+Throw a turnip where the cursor points ||| Gooit een raap naar waar de cursor wijst
+Line the view up behind your character ||| Zet het zicht achter je personage
+Move your character ||| Beweegt je personage
+Moving player 2's right stick left turns the camera right instead. ||| Als je de rechterstick van speler 2 naar links beweegt, draait de camera naar rechts.
+Moving player 2's right stick up turns the camera down instead. ||| Als je de rechterstick van speler 2 omhoog beweegt, draait de camera omlaag.
+If a motion move goes the wrong way on player 2's controller: X turns tilting forward / back the other way round. ||| Als een beweging met de controller van speler 2 de verkeerde kant op gaat: X keert het kantelen naar voren / achteren om.
+If a motion move goes the wrong way on player 2's controller: Y turns turning left / right the other way round. ||| Als een beweging met de controller van speler 2 de verkeerde kant op gaat: Y keert het draaien naar links / rechts om.
+How far turning player 2's controller turns their cursor. 100% is the controller's own movement. ||| Hoe ver het draaien van de controller van speler 2 zijn cursor beweegt. 100% is de eigen beweging van de controller.
+Player 2's controller's rumble, as the game sends it. Off: no rumble on it at all. ||| Het trillen van de controller van speler 2, zoals de game het stuurt. Uit: hij trilt helemaal niet.
+How strong player 2's controller's rumble is. ||| Hoe sterk de controller van speler 2 trilt.

@@ -323,7 +323,8 @@ static int pad_style(void) {
     int f = input_pad_family();
     return f == 1 ? STYLE_XBOX : f == 2 ? STYLE_PLAYSTATION : STYLE_GAME;
 }
-static int wanted_style(void) {
+static int p2_style(void);
+static int wanted_style_p1(void) {
     switch (g_settings.prompts) {
     case PROMPTS_KEYBOARD: return STYLE_KEYBOARD;
     case PROMPTS_SWITCH: return STYLE_GAME;
@@ -331,6 +332,31 @@ static int wanted_style(void) {
     case PROMPTS_PLAYSTATION: return STYLE_PLAYSTATION;
     default: return g_last_kb == 1 ? STYLE_KEYBOARD : pad_style();
     }
+}
+// Player 2's while a tutorial shows its text (hle/captain_toad.c ct_text_player: with two players on different
+// devices it goes from one player's to the other's - owner 2026-12-13)
+// The balloons' pictures and font are drawn for the balloons' player (hle/captain_toad.c ct_balloon_player), and
+// some pictures for one player always (k_pics' player): g_style_for while they are (kbprompts_generation_for,
+// kbprompts_apply) - FOR_TEXT the tutorials' player, FOR_BALLOON the balloons', else 1 + the player
+enum { FOR_TEXT, FOR_BALLOON, FOR_P1, FOR_P2 };
+static _Thread_local int g_style_for;
+static int style_player(void) {
+    extern int ct_text_player(void), ct_balloon_player(void);
+    return g_style_for == FOR_P1 ? 0 : g_style_for == FOR_P2 ? 1 : g_style_for == FOR_BALLOON ? ct_balloon_player() : ct_text_player();
+}
+// Player 1's own with two players (wanted_style_p1 is the device used last - player 2's, as soon as player 2 plays:
+// a balloon of player 1's had player 2's button then, owner 2026-12-13); for what is player 1's (FOR_P1) and while a
+// tutorial or a balloon takes the two players' turns - else as ever
+static int p1_style_two(int style);
+static int p1_style(void) {
+    extern uint32_t input_p2_id(void);
+    extern bool ct_two_players(void);
+    return input_p2_id() && ct_two_players() ? p1_style_two(wanted_style_p1()) : wanted_style_p1();
+}
+static int wanted_style(void) {
+    extern bool ct_turns_active(bool balloon);
+    if (style_player() == 1) return p2_style();
+    return g_style_for == FOR_P1 || ct_turns_active(g_style_for == FOR_BALLOON) ? p1_style() : wanted_style_p1();
 }
 
 bool kbprompts_active(void) {
@@ -342,6 +368,12 @@ bool kbprompts_active(void) {
     return true;
 }
 
+// One player's, whatever a tutorial shows now (hle/captain_toad.c guide_text_sync)
+int kbprompts_resolved_for(int player) {
+    int st = player ? p2_style() : p1_style();
+    return st == STYLE_KEYBOARD ? PROMPTS_KEYBOARD : st == STYLE_XBOX ? PROMPTS_XBOX :
+           st == STYLE_PLAYSTATION ? PROMPTS_PLAYSTATION : PROMPTS_SWITCH;
+}
 int kbprompts_resolved(void) {
     int st = wanted_style();
     return st == STYLE_KEYBOARD ? PROMPTS_KEYBOARD : st == STYLE_XBOX ? PROMPTS_XBOX :
@@ -351,8 +383,8 @@ int kbprompts_resolved(void) {
 // The DualSense aiming the cursor with its touchpad (Accessibility > "Move the cursor with", hle/input.c input_ct_aim):
 // the console's picture - the touch screen, the game's touch - is the touchpad then (owner 2026-12-09)
 static bool ds_touchpad(void) {
-    extern int input_ct_aim(void);
-    return input_ct_aim() == 2;
+    extern int input_ct_aim(void), input_p2_aim(void);
+    return (style_player() == 1 ? input_p2_aim() : input_ct_aim()) == 2;
 }
 // Player 2's icons: its controller's, or the one's it would get; none there, player 1's kind - and with player 1 on the
 // keyboard and mouse a controller's still. The keyboard and mouse when they are player 2's (f 3).
@@ -364,7 +396,7 @@ static int p2_style(void) {
     if (f == 3) return STYLE_KEYBOARD;
     if (f >= 0) return f == 1 ? STYLE_XBOX : f == 2 ? STYLE_PLAYSTATION : STYLE_GAME;
     int own = pad_style();
-    return own != STYLE_GAME || wanted_style() != STYLE_KEYBOARD ? own : STYLE_XBOX;
+    return own != STYLE_GAME || wanted_style_p1() != STYLE_KEYBOARD ? own : STYLE_XBOX;
 }
 // Player 1's on the one / two players cards: what it will have once player 2 has its device
 static int p1_style_two(int style) {
@@ -378,7 +410,7 @@ uint32_t kbprompts_generation(void) {
     for (int i = 0; i < BIND_KEY_COUNT; i++) h = (h ^ (uint16_t)g_bind_key[i]) * 16777619u;
     for (int i = 0; i < BIND_PAD_COUNT; i++) h = (h ^ (uint16_t)bind_prompt_host(i)) * 16777619u;
     h = (h ^ (uint32_t)(cur && g_orig) ^ (uint32_t)(g_title_px != NULL) << 1 ^
-         (uint32_t)(wanted_style() == STYLE_PLAYSTATION && ds_touchpad()) << 2 ^ (uint32_t)p2_style() << 3 ^ (uint32_t)p1_style_two(wanted_style()) << 5) * 16777619u;  // (the text font's sheet known: the title menu's words redrawn in it)
+         (uint32_t)(wanted_style() == STYLE_PLAYSTATION && ds_touchpad()) << 2 ^ (uint32_t)p2_style() << 3 ^ (uint32_t)p1_style_two(wanted_style_p1()) << 5) * 16777619u;  // (the text font's sheet known: the title menu's words redrawn in it)
     return (h << 2 | (uint32_t)wanted_style()) | 0x80000000u;
 }
 
@@ -1503,10 +1535,16 @@ static void keep_originals(const uint8_t *blocks, uint32_t wb, uint32_t hb) {
     memcpy(ob, blocks, size);
     g_W = cur->w, g_H = cur->h, g_orig_blocks = ob, g_orig = o;
 }
+static int texture_for(int which);
 void kbprompts_apply(int which, uint32_t lv, uint32_t layer, uint8_t *blocks, uint32_t wb, uint32_t hb) {
     if (lv) return;
-    if (which == NX_WHICH) { nx_apply(blocks, wb, hb); return; }
-    if (which >= 2) { pic_apply(which - 2, blocks, wb, hb); return; }
+    if (which == NX_WHICH || which >= 2) {
+        g_style_for = texture_for(which);
+        if (which == NX_WHICH) nx_apply(blocks, wb, hb);
+        else pic_apply(which - 2, blocks, wb, hb);
+        g_style_for = FOR_TEXT;
+        return;
+    }
     if (!cur || wb * 4 != cur->w || hb * 4 != cur->h) return;
     if (!g_orig || layer != icon_sheet(cur)) return;
     uint32_t gen = kbprompts_generation();
@@ -1634,14 +1672,28 @@ static void nx_apply(uint8_t *blocks, uint32_t wb, uint32_t hb) {
 // as the font's icons: its ring (or the rim joined to its edge) kept, what was inside it black, the new mark white.
 // Not changed: SL / SR, the pause menu's pictures of the Joy-Con. The buttons by their place (the guide balloons'
 // diamond, its right one filled) are made A's.
-static const struct { const char *arc, *name; int slot; } k_pics[] = {
+// (like: drawn from that picture of the same archive, its size; player: drawn for that one always, 1 or 2)
+static const struct { const char *arc, *name; int slot; const char *like; int player; } k_pics[] = {
     {"IconAParts", "SKP_BtnIcnA2^t", BIND_A},           // (the message windows' A)
+    // (the same A as a single Joy-Con's - the right one of the four, filled: the game shows it with two players, player 1
+    // on a Joy-Con (L) - input.c; on the book's level picture too. Owner 2026-12-13)
+    {"IconAParts", "SKP_BtnIcnGenericR^t", BIND_A},
     {"ButtonBackParts", "SKP_BtnIcnB1^t", BIND_B},      // (the back button)
     {"AmiiboButtonParts", "SKP_BtnIcnPlus^t", BIND_PLUS},
     {"ButtonPixelToadParts", "SKP_BtnIcnZR^t", BIND_ZR},
-    {"GuideBalloon", "SKPBalloonIcon_ZR^t", BIND_ZR},  // (the guide balloons)
-    {"GuideBalloon", "balloonIcon_A^t", BIND_A},
-    {"GuideBalloon", "SKPBalloonIcon_GenericABtn^t", BIND_A},  // (the levels' balloons: the diamond)
+    // (the guide balloons; with two players on different devices, the ZR of a balloon the game marks player 2's - its
+    // pink ring - is shown in the picture of the Switch held in hand, never shown here (always docked), made player 2's
+    // ZR: hle/captain_toad.c point_icon. Owner 2026-12-13: a balloon each, each its player's button)
+    {"GuideBalloon", "SKPBalloonIcon_ZR^t", BIND_ZR, NULL, 1},
+    {"GuideBalloon", "SKPBalloonIcon_NXTouch^t", BIND_ZR, "SKPBalloonIcon_ZR^t", 2},
+    // (... and the A of a player 2's balloon - the picture balloonIcon_A, or the icon font's in its text: always player
+    // 1's - in the picture of the Wii U GamePad's screen, made player 2's A: the levels' pull, the pipes')
+    {"GuideBalloon", "NyIconDRCTouch^t", BIND_A, "balloonIcon_A^t", 2},
+    {"GuideBalloon", "balloonIcon_A^t", BIND_A, NULL, 1},  // (player 2's balloons: NyIconDRCTouch's, below)
+    {"GuideBalloon", "SKPBalloonIcon_GenericABtn^t", BIND_A, NULL, 1},  // (the levels' balloons: the diamond)
+    // (... and its player 2's, in the picture of the Switch - SKPBalloonIcon_NX, never shown here: owner 2026-12-13,
+    // the pull's balloon is this one, its pane GenericRIGHT)
+    {"GuideBalloon", "SKPBalloonIcon_NX^t", BIND_A, "SKPBalloonIcon_GenericABtn^t", 2},
     // The tutorials' pictures of the Switch (GuideMessage), with other icons: the Joy-Con become Kenney's picture of
     // the mouse, the DualSense or the Xbox controller (SLOT_PAD_PIC; owner 2026-12-08): the pair's, and the right
     // one's in the pair's place; the left one's empty (pic_apply). The console (the touch screen's tutorials, BC4:
@@ -1663,12 +1715,27 @@ static const struct { const char *arc, *name; int slot; } k_pics[] = {
     {"CourseBookParts", "VRLABOlogo^t", SLOT_BLANK_PIC},
     {"CourseBookParts", "VRLABOcollaboX^t", SLOT_BLANK_PIC},
 };
+// Whose icons a texture has: the guide balloons' font and pictures the balloons' player's (ct_balloon_player), the
+// pictures with a player that one's
+static int texture_for(int which) {
+    if (which == NX_WHICH) return FOR_P1;  // (the balloons' icon font: player 2's balloons have pictures instead)
+    if (which < 2 || which - 2 >= (int)(sizeof k_pics / sizeof *k_pics)) return FOR_TEXT;
+    int k = which - 2;
+    return k_pics[k].player ? FOR_P1 + k_pics[k].player - 1 : !strcmp(k_pics[k].arc, "GuideBalloon") ? FOR_BALLOON : FOR_TEXT;
+}
+uint32_t kbprompts_generation_for(int which) {
+    g_style_for = texture_for(which);
+    uint32_t gen = kbprompts_generation();
+    g_style_for = FOR_TEXT;
+    return gen;
+}
 #define NPICS (int)(sizeof k_pics / sizeof *k_pics)
 static struct {
     int state;  // 0 not read yet, 1 read
     uint64_t hash[NPICS];  // (level 0's blocks, deswizzled; 0: not found)
     uint32_t wb[NPICS], hb[NPICS], bpb[NPICS];  // (bpb: 16 BC5, 8 BC4)
     uint32_t w[NPICS], h[NPICS];  // (in pixels: the blocks may hold up to 3 more across and down, never shown)
+    uint8_t *like[NPICS];  // (k_pics' like: that picture's blocks, deswizzled)
 } pics;
 static pthread_mutex_t g_pic_lock = PTHREAD_MUTEX_INITIALIZER;
 
@@ -1731,6 +1798,10 @@ static void load_pics(void) {
             pics.hash[k] = fnv64(lin, (size_t)wb * hb * bpb), pics.wb[k] = wb, pics.hb[k] = hb, pics.bpb[k] = bpb, pics.w[k] = pw, pics.h[k] = ph;
             found++;
             free(lin);
+            uint32_t lwb = 0, lhb = 0, lbpb = 0, lw = 0, lh = 0;
+            uint8_t *like = k_pics[k].like ? bntx_picture(bntx, bn, k_pics[k].like, &lwb, &lhb, &lbpb, &lw, &lh) : NULL;
+            if (like && lwb == wb && lhb == hb && lbpb == bpb) pics.like[k] = like;
+            else free(like);
         }
         free(d);
         free(raw);
@@ -2189,6 +2260,7 @@ static void pic_apply(int k, uint8_t *blocks, uint32_t wb, uint32_t hb) {
         return;
     }
     if (k < 0 || k >= NPICS || wb != pics.wb[k] || hb != pics.hb[k] || !kbprompts_active()) return;
+    if (k_pics[k].like && !pics.like[k]) return;
     uint32_t gen = kbprompts_generation();
     int style = (int)(gen & 3);
     if (style == STYLE_GAME) return;  // (the game's bytes, as uploaded)
@@ -2216,6 +2288,7 @@ static void pic_apply(int k, uint8_t *blocks, uint32_t wb, uint32_t hb) {
     float *shade = malloc((size_t)W * H * sizeof *shade), *cover = malloc((size_t)W * H * sizeof *cover);
     uint8_t *out = malloc(size);
     if (!shade || !cover || !out) { free(shade); free(cover); free(out); return; }
+    if (pics.like[k]) memcpy(blocks, pics.like[k], size);  // (drawn from that picture)
     memcpy(out, blocks, size);
     for (uint32_t by = 0; by < hb; by++)
         for (uint32_t bx = 0; bx < wb; bx++) {
@@ -2242,11 +2315,12 @@ static void pic_apply(int k, uint8_t *blocks, uint32_t wb, uint32_t hb) {
     if (pic_frame(&c, cover, &in)) {
         char name[64];
         // the guide balloons' ZR (point and touch) with the mouse camera: the left click, as the tutorials say
-        bool click = style == STYLE_KEYBOARD && !strcmp(k_pics[k].name, "SKPBalloonIcon_ZR^t");
+        const char *pic = k_pics[k].like ? k_pics[k].like : k_pics[k].name;
+        bool click = style == STYLE_KEYBOARD && !strcmp(pic, "SKPBalloonIcon_ZR^t");
         if (click && pic_kenney(&c, cover, "mouse_left_outline")) drawn = kenney = true;
         // (an exception to the outlined ones) ... and with the DualSense's touchpad moving the cursor: the touchpad coloured, a white hand on it (its press
         // touches; owner 2026-12-09). Made from Kenney's playstation5_touchpad and _touch: the hand cut out, a rim round it
-        else if (style == STYLE_PLAYSTATION && ds_touchpad() && !strcmp(k_pics[k].name, "SKPBalloonIcon_ZR^t") &&
+        else if (style == STYLE_PLAYSTATION && ds_touchpad() && !strcmp(pic, "SKPBalloonIcon_ZR^t") &&
                  pic_kenney(&c, cover, "playstation5_touchpad_hand"))
             drawn = kenney = true;
         else if (style == STYLE_KEYBOARD) {

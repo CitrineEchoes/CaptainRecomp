@@ -126,10 +126,6 @@ Invert first person up / down ||| 反转第一人称上 / 下
 Moving the right stick left turns the camera right instead. ||| 向左推右摇杆时，镜头改为向右转。
 Moving the right stick up turns the camera down instead. ||| 向上推右摇杆时，镜头改为向下转。
 The same for up and down while you look through Toad's eyes. ||| 以奇诺比奥的视角观看时，上下方向同样反转。
-Two players ||| 双人游戏
-Player 2 plays with ||| 玩家 2 使用
-Controller not connected ||| 未连接的手柄
-What the second player uses in the game's two-player modes; player 1 has the rest. Auto: a second controller, or with only one controller, what player 1 isn't using - the controller or the keyboard and mouse. A controller chosen here is player 2's even if it is the only one: player 1 plays with the keyboard and mouse then. Alone, everything is player 1's. ||| 在游戏的双人模式中第二位玩家使用的设备；其余的归玩家 1。自动：第二个手柄；只有一个手柄时，为玩家 1 没有使用的一方（手柄或键盘和鼠标）。在此选择的手柄即使是唯一的一个也归玩家 2，此时玩家 1 使用键盘和鼠标。单人游戏时，所有设备都归玩家 1。
 Invert mouse left / right ||| 反转鼠标左 / 右
 Invert mouse up / down ||| 反转鼠标上 / 下
 Moving the mouse up turns the camera down instead. ||| 向上移动鼠标时镜头改为向下转。
@@ -742,3 +738,24 @@ Start over ||| 重新开始
 Adjust ||| 调整
 Next ||| 下一步
 Skip ||| 跳过
+Player 2 ||| 玩家 2
+What does player 2 play with? ||| 玩家 2 使用什么游玩？
+Connect a controller for player 2. ||| 请为玩家 2 连接一个手柄。
+What moves the second player's cursor, on their own controller. Gyro: tilt the controller. Right stick: hold L2 / ZL and move the right stick. Touchpad (PlayStation controllers): slide a finger on it. A controller without the one chosen uses the right stick. The keyboard and mouse use the mouse. ||| 第二位玩家用自己的手柄移动光标的方式。陀螺仪：倾斜手柄。右摇杆：按住 L2 / ZL 并移动右摇杆。触摸板（PlayStation 手柄）：用手指在上面滑动。没有所选方式的手柄使用右摇杆。键盘和鼠标使用鼠标。
+One player ||| 单人游戏
+Player 1 ||| 玩家 1
+Wireless ||| 无线
+Each player's controls ||| 各玩家的操作
+Bubble ||| 泡泡
+Get into a bubble that floats to the other player ||| 进入飘向另一位玩家的泡泡
+Throw a turnip ||| 扔芜菁
+Throw a turnip where the cursor points ||| 朝光标所指的方向扔芜菁
+Line the view up behind your character ||| 把视角调到你的角色身后
+Move your character ||| 移动你的角色
+Moving player 2's right stick left turns the camera right instead. ||| 向左推玩家 2 的右摇杆时，镜头改为向右转。
+Moving player 2's right stick up turns the camera down instead. ||| 向上推玩家 2 的右摇杆时，镜头改为向下转。
+If a motion move goes the wrong way on player 2's controller: X turns tilting forward / back the other way round. ||| 如果体感操作在玩家 2 的控制器上方向相反：X 反转前 / 后倾斜。
+If a motion move goes the wrong way on player 2's controller: Y turns turning left / right the other way round. ||| 如果体感操作在玩家 2 的控制器上方向相反：Y 反转左 / 右转动。
+How far turning player 2's controller turns their cursor. 100% is the controller's own movement. ||| 转动玩家 2 的控制器时其光标移动的幅度。100% 即控制器本身的移动。
+Player 2's controller's rumble, as the game sends it. Off: no rumble on it at all. ||| 玩家 2 控制器的震动，与游戏发送的一致。关闭：完全不震动。
+How strong player 2's controller's rumble is. ||| 玩家 2 控制器震动的强度。

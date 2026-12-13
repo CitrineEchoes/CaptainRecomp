@@ -22,6 +22,8 @@ int kbprompts_resolved(void);
 // What the icons show now: changes when the player switches between keyboard and controller or rebinds a key
 // (an identified texture is uploaded again then)
 uint32_t kbprompts_generation(void);
+// A texture's (which: kbprompts_identify's): the guide balloons' follow their own player
+uint32_t kbprompts_generation_for(int which);
 // Level lv, layer `layer` of texture `which` (kbprompts_identify), deswizzled to rows of blocks (wb x hb): the icons due drawn in
 void kbprompts_apply(int which, uint32_t lv, uint32_t layer, uint8_t *blocks, uint32_t wb, uint32_t hb);
 // How many times larger than the game's texture `which`'s picture is drawn in a window window_h pixels tall (1: its own

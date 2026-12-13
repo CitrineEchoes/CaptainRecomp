@@ -117,6 +117,8 @@ Settings g_settings = {
     .stick_range_l = 100, .stick_range_r = 100,
     .motion_gyro_sens = 100,
     .motion_shake_threshold = 0,
+    .p2_cursor_aim = 0,
+    .p2_motion_gyro_sens = 100, .p2_rumble = true, .p2_rumble_strength = 100,
     .p2_device = "auto",
     .dsu = 0, .dsu_host = "127.0.0.1", .dsu_port = 26760, .dsu_slot = 0,
     .warmup = WARMUP_AUTO,  // (Long - every recorded pipeline ready before play - where the PC has the memory for it)
@@ -524,6 +526,14 @@ void settings_load(void) {
             g_settings.mouse_sensitivity_y = atoi(val) < 25 ? 25 : atoi(val) > 400 ? 400 : atoi(val);
             mouse_vertical_set = true;
         }
+        else if (!strcmp(key, "p2_cursor_aim")) { int v = atoi(val); g_settings.p2_cursor_aim = v >= 0 && v <= 2 ? v : 0; }
+        else if (!strcmp(key, "p2_camera_invert_x")) g_settings.p2_camera_invert_x = atoi(val) != 0;
+        else if (!strcmp(key, "p2_camera_invert_y")) g_settings.p2_camera_invert_y = atoi(val) != 0;
+        else if (!strcmp(key, "p2_motion_invert_x")) g_settings.p2_motion_invert_x = atoi(val) != 0;
+        else if (!strcmp(key, "p2_motion_invert_y")) g_settings.p2_motion_invert_y = atoi(val) != 0;
+        else if (!strcmp(key, "p2_motion_gyro_sensitivity")) { int v = atoi(val); g_settings.p2_motion_gyro_sens = v < 25 ? 25 : v > 400 ? 400 : v; }
+        else if (!strcmp(key, "p2_vibration")) g_settings.p2_rumble = atoi(val) != 0;
+        else if (!strcmp(key, "p2_vibration_strength")) { int v = atoi(val); g_settings.p2_rumble_strength = v >= 25 && v <= 100 ? v : 100; }
         else if (!strcmp(key, "p2_device")) snprintf(g_settings.p2_device, sizeof g_settings.p2_device, "%s", *val ? val : "auto");
         else if (!strcmp(key, "camera_invert_x")) g_settings.camera_invert_x = atoi(val) != 0;
         else if (!strcmp(key, "camera_invert_y")) g_settings.camera_invert_y = atoi(val) != 0;
@@ -688,6 +698,14 @@ void settings_save(void) {
     fprintf(f, "cursor_aim = %d\n", g_settings.cursor_aim);
     fprintf(f, "mouse_sensitivity = %d\n", g_settings.mouse_sensitivity);
     fprintf(f, "mouse_sensitivity_y = %d\n", g_settings.mouse_sensitivity_y);
+    fprintf(f, "p2_cursor_aim = %d\n", g_settings.p2_cursor_aim);
+    fprintf(f, "p2_camera_invert_x = %d\n", g_settings.p2_camera_invert_x);
+    fprintf(f, "p2_camera_invert_y = %d\n", g_settings.p2_camera_invert_y);
+    fprintf(f, "p2_motion_invert_x = %d\n", g_settings.p2_motion_invert_x);
+    fprintf(f, "p2_motion_invert_y = %d\n", g_settings.p2_motion_invert_y);
+    fprintf(f, "p2_motion_gyro_sensitivity = %d\n", g_settings.p2_motion_gyro_sens);
+    fprintf(f, "p2_vibration = %d\n", g_settings.p2_rumble);
+    fprintf(f, "p2_vibration_strength = %d\n", g_settings.p2_rumble_strength);
     fprintf(f, "p2_device = %s\n", g_settings.p2_device);
     if (g_settings.camera_invert_set) {  // (else still the save's)
         fprintf(f, "camera_invert_x = %d\n", g_settings.camera_invert_x);
@@ -782,6 +800,8 @@ void settings_restore_controls(void) {
     DEF(amiibo);
     DEF(mouse_menus); DEF(mouse_sensitivity); DEF(mouse_sensitivity_y); DEF(mouse_smoothing);
     memcpy(g_settings.p2_device, d->p2_device, sizeof d->p2_device);
+    DEF(p2_cursor_aim); DEF(p2_camera_invert_x); DEF(p2_camera_invert_y); DEF(p2_motion_invert_x); DEF(p2_motion_invert_y);
+    DEF(p2_motion_gyro_sens); DEF(p2_rumble); DEF(p2_rumble_strength);
     DEF(camera_invert_x); DEF(camera_invert_y); DEF(camera_invert_first_y); g_settings.camera_invert_set = true;
     DEF(mouse_invert_x); DEF(mouse_invert_y); DEF(prompts);
 #undef DEF
@@ -833,6 +853,8 @@ bool settings_restore_switch(char *backup, size_t backup_size) {
     KEEP(motion_shake_threshold); KEEP(mouse_menus); KEEP(mouse_sensitivity);
     KEEP(mouse_sensitivity_y); KEEP(mouse_invert_x); KEEP(mouse_invert_y);
     memcpy(g_settings.p2_device, keep.p2_device, sizeof keep.p2_device);
+    KEEP(p2_cursor_aim); KEEP(p2_camera_invert_x); KEEP(p2_camera_invert_y); KEEP(p2_motion_invert_x); KEEP(p2_motion_invert_y);
+    KEEP(p2_motion_gyro_sens); KEEP(p2_rumble); KEEP(p2_rumble_strength);
     KEEP(camera_invert_x); KEEP(camera_invert_y); KEEP(camera_invert_first_y); KEEP(camera_invert_set);
     KEEP(prompts); KEEP(language); KEEP(menu_language);
     KEEP(monitor); KEEP(volume); KEEP(mute_unfocused); KEEP(check_updates); KEEP(discord_presence);

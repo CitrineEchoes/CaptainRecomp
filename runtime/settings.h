@@ -155,6 +155,15 @@ typedef struct {
     bool mouse_menus;    // in the game's menus, the mouse buttons are A / B (bound or not) and an unbound wheel the D-pad (hle/input.c, #64)
     int mouse_sensitivity;  // percent, 25..400 (runtime/hle/input.c mouse_stick)
     int mouse_sensitivity_y; // independent vertical speed; old mouse_sensitivity files initialize both axes
+    int p2_cursor_aim;   // Captain Toad, player 2: what moves its cursor - as cursor_aim, its own (owner 2026-12-12)
+    // player 2's own, as player 1's above (owner 2026-12-13: Accessibility > Player 1 / Player 2): its controller's
+    // camera directions (hle/input_players.c: its right stick turned round where it differs from player 1's, as the game
+    // has one setting for both), gyro (hle/input.c input_p2_motion_event) and vibration (input_vibration)
+    bool p2_camera_invert_x, p2_camera_invert_y;
+    bool p2_motion_invert_x, p2_motion_invert_y;
+    int p2_motion_gyro_sens;
+    bool p2_rumble;
+    int p2_rumble_strength;
     char p2_device[96];  // two players, what player 2 plays with: "auto", "keyboard" (and mouse), or a controller's
                          // "<GUID>:<which of the same>" (hle/input_players.c input_p2_choice)
     bool camera_invert_x;        // the right stick's camera the other way round: left / right, up / down, and up / down in

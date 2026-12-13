@@ -581,7 +581,9 @@ static void lv_stick(const LView &v, float x, float y, float rw, float rc, bool 
     v.dl->AddCircle(c, rc * v.s, on ? kLvAccStroke : kLvEdge, 0, (on ? 2 : 1.5f) * v.lw * v.s);
 }
 // the halo behind the controller (an ellipse blurred 28 px): stacked ellipses, fading out over the blur
+static bool g_lv_plain;  // (player 2's window: the drawings without their halo - controls_device_draw)
 static void lv_halo(const LView &v, float cx, float cy, float rx, float ry) {
+    if (g_lv_plain) return;
     const int n = 12;
     for (int i = 0; i < n; i++) {
         float g = 28 * (1 - 2.0f * i / (n - 1));
@@ -920,7 +922,9 @@ static LView lv_kb_view(const LView &v) {
     k.s *= KB_K, k.tx = -164, k.ty = -248.5f, k.lw = 1 / KB_K;
     return k;
 }
-template <class On, class Used> static void lv_keyboard(LView v0, On on, Used used, const std::vector<LKey> &keys, ImVec2 num_label) {
+// (mouse_at: the mouse's place, in the mockup's units - below the block's right end, or beside it in player 2's window)
+template <class On, class Used> static void lv_keyboard(LView v0, On on, Used used, const std::vector<LKey> &keys, ImVec2 num_label,
+                                                        ImVec2 mouse_at = ImVec2(1162, 712)) {
     lv_halo(v0, 500, 195, 215, 130);
     LView v = lv_kb_view(v0);
     lv_grect(v, 655, 339, 609, 221, 15, kLgShell, kLvEdge, 2.8f);
@@ -952,7 +956,7 @@ template <class On, class Used> static void lv_keyboard(LView v0, On on, Used us
     if (num) lv_text(v, num_label.x, num_label.y, 15, 200, IM_COL32(0x8b, 0x92, 0xa1, 255), "Num", false);
     // the mouse: its side buttons, body (moved: its outline in gold), buttons and wheel
     LView m = v;
-    ImVec2 c = lv_p(v, 1162, 712);
+    ImVec2 c = lv_p(v, mouse_at.x, mouse_at.y);
     m.ox = c.x, m.oy = c.y, m.s *= 0.96f, m.tx = -1182, m.ty = -516;
     auto part = [&](int code, auto draw) {
         bool u = used(LK_BASE + code);
@@ -1110,53 +1114,17 @@ static const char *lv_stick_keys(bool left) {
 
 extern "C" int kbprompts_resolved(void);  // runtime/nvn/kbprompts.c (the PROMPTS_* shown now)
 float menu_bar_ends(ImDrawList *dl, ImVec2 at, float w, float h, float scale, bool trig);  // menu.mm (the tab bar's ends)
-extern "C" void controls_layout_page(void) {
-    ImGuiIO &io = ImGui::GetIO();
-    ImDrawList *dl = ImGui::GetWindowDrawList();
-    ImFont *f = ImGui::GetFont();
-    float u = ov_unit(), ln = ov_line(u);
-    int fam_pad = bind_label_family();
-    // the drawing: the player's controller, or the one picked above the picture
-    static int picked = -1;
-    int style = picked >= 0 ? picked : kbprompts_resolved() == PROMPTS_KEYBOARD ? LS_KEYBOARD
-                                     : fam_pad == 1 ? LS_XBOX : fam_pad == 2 ? LS_DUALSENSE : LS_JOYCON;
-    {   // ZL / ZR (L2 / R2, LT / RT) or Z / C: the next / previous drawing (the picker's bar, below)
-        bool busy = ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId);
-        int step = busy ? 0 : ImGui::IsKeyPressed(ImGuiKey_GamepadR2, false) || ImGui::IsKeyPressed(ImGuiKey_C, false) ? 1
-                            : ImGui::IsKeyPressed(ImGuiKey_GamepadL2, false) || ImGui::IsKeyPressed(ImGuiKey_Z, false) ? -1 : 0;
-        if (step) picked = style = (style + step + LS_COUNT) % LS_COUNT;
-    }
-    // ... or the cursor on the picker, one stop between the menu's tabs and the cards (owner 2026-12-11): Left / Right
-    // change the drawing, Down / A go to the active card, Up to the tabs. Submitted first: going into the page lands here
-    ImGuiID picker_id = ImGui::GetID("##picker");
-    bool on_picker = false, to_cards = false;
-    {
-        ImVec2 a = ImGui::GetCursorScreenPos(), b(a.x + ImGui::GetContentRegionAvail().x, a.y + 26 * u);
-        ImGui::ItemAdd(ImRect(a, b), picker_id);
-        on_picker = ImGui::IsItemFocused() && ImGui::GetCurrentContext()->NavCursorVisible;
-        if (on_picker && !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId)) {
-            auto key = [](ImGuiKey d, ImGuiKey s, ImGuiKey k) { return ImGui::IsKeyPressed(d) || ImGui::IsKeyPressed(s) || ImGui::IsKeyPressed(k); };
-            int step = key(ImGuiKey_GamepadDpadRight, ImGuiKey_GamepadLStickRight, ImGuiKey_RightArrow)
-                     - key(ImGuiKey_GamepadDpadLeft, ImGuiKey_GamepadLStickLeft, ImGuiKey_LeftArrow);
-            to_cards = key(ImGuiKey_GamepadDpadDown, ImGuiKey_GamepadLStickDown, ImGuiKey_DownArrow) ||
-                       ImGui::GetCurrentContext()->NavActivatePressedId == picker_id;
-            if (step && style + step >= 0 && style + step < LS_COUNT) picked = style = style + step;
-            if (step || to_cards) ImGui::NavMoveRequestCancel();
-        }
-    }
-    g_lv_kb = style == LS_KEYBOARD;
-    int fam = style == LS_XBOX ? 1 : style == LS_DUALSENSE ? 2 : 0;  // (its button pictures and names)
-    ImVec2 p0 = ImGui::GetCursorScreenPos(), avail = ImGui::GetContentRegionAvail();
+// A drawing's cards: the actions src as that device plays them (n of them; aim_way: the setting "Move the cursor with" -
+// player 1's or player 2's; gyro_ok: a gyro can aim)
+static void lv_adapt(int style, int aim_way, bool gyro_ok, const LAct *src, LAct *acts, int n) {
     // the cards: the way chosen to aim the cursor (Accessibility > "Move the cursor with", input.c input_ct_aim; owner
     // 2026-12-07) - the right stick with ZL held when the controller drawn lacks it (the Xbox-style:
     // no gyro; only the DualSense-style has a touchpad; Motion controls off: no gyro); ZL then aims, so the left
     // stick's click centres the camera. The DualSense-style's touchpad pressed touches, but not with the stick.
-    int aim_way = g_settings.cursor_aim;
-    if (aim_way == 0 && (style == LS_XBOX || !g_settings.motion)) aim_way = 1;
+    if (aim_way == 0 && (style == LS_XBOX || !gyro_ok)) aim_way = 1;
     if (aim_way == 2 && style != LS_DUALSENSE) aim_way = 1;
-    LAct acts[LACT_COUNT];
-    for (int i = 0; i < LACT_COUNT; i++) {
-        acts[i] = k_lacts[i];
+    for (int i = 0; i < n; i++) {
+        acts[i] = src[i];
         bool aim = acts[i].in[0] == LP_GYRO, use = acts[i].in[0] == BIND_ZR && acts[i].in[1] < 0;
         if (aim && aim_way == 1) {
             acts[i].in[0] = BIND_ZL, acts[i].in[1] = LP_RSTICK, acts[i].join = '+';
@@ -1171,7 +1139,7 @@ extern "C" void controls_layout_page(void) {
         // the keyboard and mouse with the mouse camera (input.c ct_touch_mode): the mouse moves the pointer, its left
         // button touches with it, the right one held turns the camera as the mouse moves
         if (style == LS_KEYBOARD) {
-            const LAct &k = k_lacts[i];
+            const LAct &k = src[i];
             if (k.in[0] == LP_GYRO) {
                 acts[i].in[0] = LP_MOUSE_MOVE, acts[i].in[1] = -1, acts[i].join = 0;
                 acts[i].desc = "Move the mouse";
@@ -1185,12 +1153,26 @@ extern "C" void controls_layout_page(void) {
             }
         }
     }
-    bool hidden[LACT_COUNT] = {};  // (none now: a card a controller doesn't have)
 
+}
+
+// The Layout's stage (below its picker): the drawing of `style` with the cards acts (n, at most LV_MAX), the leader lines
+// and the strip under them, in the region p0 + avail, the first top_h of it left free. active: the lit card (in and
+// out). picker_id: the picker above the cards, where Up from a top card goes (0: none - player 2's window);
+// to_cards: the cursor comes down from it.
+enum { LV_MAX = 16 };
+static void lv_stage(int style, const LAct *acts, int n, ImVec2 p0, ImVec2 avail, float top_h, int *active_io, ImGuiID picker_id,
+                     bool *on_picker, bool to_cards) {
+    ImDrawList *dl = ImGui::GetWindowDrawList();
+    ImFont *f = ImGui::GetFont();
+    float u = ov_unit(), ln = ov_line(u);
+    g_lv_kb = style == LS_KEYBOARD;
+    int fam = style == LS_XBOX ? 1 : style == LS_DUALSENSE ? 2 : 0;  // (its button pictures and names)
     // ---- the cards' buttons and the controller's cursor: submitted before the picker's clicks
-    static int active = 2;  // (the mockup starts on Walk)
-    if (hidden[active]) active = 2;
-    float sw = fminf(avail.x, 1020 * u), top_h = 40 * u, strip_h = 30 * u, gap = 8 * u;  // (top_h: the picker's bar)
+    bool hidden[LV_MAX] = {};  // (none now: a card a controller doesn't have)
+    int &active = *active_io;
+    if (active < 0 || active >= n || hidden[active]) active = n > 2 ? 2 : 0;
+    float sw = fminf(avail.x, 1020 * u), strip_h = 30 * u, gap = 8 * u;  // (top_h: the picker's bar, above)
     sw = fminf(sw, (avail.y - top_h - strip_h - gap) * 1000 / 410);
     float sh = sw * 0.41f, s = sw / 1000;
     float body_y = p0.y + top_h, body_h = avail.y - top_h;
@@ -1202,8 +1184,8 @@ extern "C" void controls_layout_page(void) {
         *a = ImVec2(x, y), *b = ImVec2(x + cw, y + ch);
     };
     int hovered = -1, focused = -1;
-    ImGuiID ids[LACT_COUNT] = {};
-    for (int i = 0; i < LACT_COUNT; i++) {
+    ImGuiID ids[LV_MAX] = {};
+    for (int i = 0; i < n; i++) {
         if (hidden[i]) continue;
         ImVec2 a, b;
         card_rect(i, &a, &b);
@@ -1217,10 +1199,10 @@ extern "C" void controls_layout_page(void) {
         if (ImGui::IsItemHovered() || (ImGui::IsItemFocused() && ImGui::GetCurrentContext()->NavCursorVisible)) hovered = i;
         ImGui::PopID();
     }
-    if (to_cards) {
+    if (to_cards && n) {
         ImGui::SetFocusID(ids[active], ImGui::GetCurrentWindow());
         ImGui::SetNavCursorVisible(true);
-        on_picker = false;
+        *on_picker = false;
     }
     // Up / Down stay in the card's own column (owner 2026-12-06: ImGui's nearest item went back and forth between the
     // two columns); Up from a column's top card goes to the picker, Down from its bottom one: nothing
@@ -1237,7 +1219,7 @@ extern "C" void controls_layout_page(void) {
         if (left != right && acts[focused].left == right) {
             const LAct &c = acts[focused];
             int to = -1;
-            for (int i = 0; i < LACT_COUNT; i++)
+            for (int i = 0; i < n; i++)
                 if (!hidden[i] && acts[i].left != c.left && (to < 0 || fabsf(acts[i].top - c.top) < fabsf(acts[to].top - c.top)))
                     to = i;
             if (to >= 0) {
@@ -1249,14 +1231,14 @@ extern "C" void controls_layout_page(void) {
         } else if (up != down) {
             const LAct &c = acts[focused];
             int to = -1;
-            for (int i = 0; i < LACT_COUNT; i++) {  // the nearest card above / below in the same column
+            for (int i = 0; i < n; i++) {  // the nearest card above / below in the same column
                 if (hidden[i] || acts[i].left != c.left) continue;
                 if (up ? acts[i].top < c.top && (to < 0 || acts[i].top > acts[to].top)
                        : acts[i].top > c.top && (to < 0 || acts[i].top < acts[to].top))
                     to = i;
             }
             ImGui::NavMoveRequestCancel();
-            if (to < 0 && up) ImGui::SetFocusID(picker_id, ImGui::GetCurrentWindow()), ImGui::SetNavCursorVisible(true), on_picker = true;
+            if (to < 0 && up && picker_id) ImGui::SetFocusID(picker_id, ImGui::GetCurrentWindow()), ImGui::SetNavCursorVisible(true), *on_picker = true;
             if (to >= 0) {
                 ImGui::SetFocusID(ids[to], ImGui::GetCurrentWindow());
                 ImGui::SetNavCursorVisible(true);
@@ -1282,54 +1264,9 @@ extern "C" void controls_layout_page(void) {
     };
     auto lit = [&](int host) { return has(act, host); };
     auto used = [&](int host) {
-        for (int i = 0; i < LACT_COUNT; i++) if (!hidden[i] && has(acts[i], host)) return true;
+        for (int i = 0; i < n; i++) if (!hidden[i] && has(acts[i], host)) return true;
         return false;
     };
-
-    // ---- the picker: which drawing, as a bar of tabs like the menu's own, a size smaller and centred (owner 2026-12-09: a
-    // submenu, switched with ZL / ZR - L2 / R2, LT / RT - or Z / C, a click, or Left / Right with the cursor on it)
-    {
-        static const char *const names[LS_COUNT] = {"Xbox", "DualSense", "Joy-Con",
-                                                    "Keyboard and Mouse"};
-        float bar_h = 26 * u, bar_w = avail.x * 0.84f, bar_x = p0.x + (avail.x - bar_w) * 0.5f, fs_max = 11.5f * u;
-        float ends = menu_bar_ends(dl, ImVec2(bar_x, p0.y), bar_w, bar_h, u, true);
-        float lo = bar_x + ends, colw = (bar_w - 2 * ends) / LS_COUNT, fs = fs_max;
-        char up[LS_COUNT][64];
-        for (int k = 0; k < LS_COUNT; k++) {  // (the names in capitals, fitted down to 70%, as the menu's tabs)
-            snprintf(up[k], sizeof up[k], "%s", tr(names[k]));
-            tr_upper(up[k]);
-            float tw = ov_text_w(f, fs_max, up[k], 0.06f);
-            if (tw > colw - 16 * u && tw > 0) fs = fminf(fs, fmaxf(0.7f * fs_max, fs_max * (colw - 16 * u) / tw));
-        }
-        // (the chosen one in a thin pill that slides: gold with the cursor on it, else white - owner 2026-12-11)
-        static float pill, gold;
-        static int pill_frame = -2;
-        bool snap = ImGui::GetFrameCount() > pill_frame + 1;
-        ov_ease(pill, (float)style, snap);
-        ov_ease(gold, on_picker ? 1 : 0, snap);
-        pill_frame = ImGui::GetFrameCount();
-        ImVec2 pa(lo + pill * colw + 4 * u, p0.y), pb(lo + (pill + 1) * colw - 4 * u, p0.y + bar_h - 8 * u);
-        float pr = (pb.y - pa.y) * 0.5f;
-        dl->AddRectFilled(pa, pb, ov_col(255, 255, 255, 0.08f * (1 - gold)), pr);
-        dl->AddRectFilled(pa, pb, ov_col(OV_ACCENT, 0.24f * gold), pr);
-        dl->AddRect(pa, pb, ov_col(255, 255, 255, 0.6f * (1 - gold)), pr, 0, fmaxf(1, u));
-        dl->AddRect(pa, pb, ov_col(OV_ACCENT, gold), pr, 0, fmaxf(1, u));
-        for (int k = 0; k <= LS_COUNT; k++)  // (hairlines between them, as the menu's tabs; not through the sliding pill)
-            if (fabsf(k - pill - 0.5f) > 0.49f)
-                dl->AddRectFilled(ImVec2(lo + k * colw, p0.y + u), ImVec2(lo + k * colw + ln, p0.y + bar_h - 9 * u), ov_col(255, 255, 255, 0.22f));
-        for (int k = 0; k < LS_COUNT; k++) {
-            ImVec2 a(lo + k * colw, p0.y), b(a.x + colw, p0.y + bar_h);
-            ImGui::SetCursorScreenPos(a);
-            ImGui::PushID(100 + k);
-            if (ImGui::InvisibleButton("##style", ImVec2(colw, bar_h))) picked = style = k;  // (no nav: ##picker)
-            bool hov = ImGui::IsItemHovered();
-            ImGui::PopID();
-            bool on = k == style;
-            float tw = ov_text_w(f, fs, up[k], 0.06f);
-            ov_text(dl, f, fs, ImVec2(a.x + (colw - tw) * 0.5f, a.y + (bar_h - 8 * u - fs) * 0.5f),
-                    on || hov ? ov_col(255, 255, 255) : ov_col(167, 169, 173), up[k], 0.06f);
-        }
-    }
 
     // ---- the controller
     LView v = {dl, so.x, so.y, s, 0, 0};
@@ -1344,12 +1281,12 @@ extern "C" void controls_layout_page(void) {
     dl->PopClipRect();
 
     // ---- the leader lines: from the button across to a lane, then along to the card (lanes kept apart so the lines don't cross: owner's mockup look)
-    std::vector<ImVec2> lines[LACT_COUNT];
-    bool dashed[LACT_COUNT] = {};
+    std::vector<ImVec2> lines[LV_MAX];
+    bool dashed[LV_MAX] = {};
     {
         struct Up { int i; float cy, ay; };
         std::vector<Up> side[2][2];  // [left/right][going up / down]
-        for (int i = 0; i < LACT_COUNT; i++) {
+        for (int i = 0; i < n; i++) {
             if (hidden[i]) continue;
             const LAct &c = acts[i];
             if (style == LS_KEYBOARD) { lines[i] = lv_kb_leader(c.in[0], c.top / 100 * 410, keys); continue; }
@@ -1404,7 +1341,7 @@ extern "C" void controls_layout_page(void) {
         }
     }
     for (int pass = 0; pass < 2; pass++)  // (the active one last: on top)
-        for (int i = 0; i < LACT_COUNT; i++) {
+        for (int i = 0; i < n; i++) {
             bool on = i == active;
             if (on != (pass == 1) || lines[i].size() < 2) continue;
             std::vector<ImVec2> pts;
@@ -1458,7 +1395,7 @@ extern "C" void controls_layout_page(void) {
         }
         return pad_png(lv_host(in), fam);
     };
-    for (int i = 0; i < LACT_COUNT; i++) {
+    for (int i = 0; i < n; i++) {
         if (hidden[i]) continue;
         const LAct &c = acts[i];
         bool on = i == active;
@@ -1551,6 +1488,168 @@ extern "C" void controls_layout_page(void) {
         dl->AddRectFilled(ImVec2(rx, my - fmaxf(0.5f, 0.04f * fs)), ImVec2(rx + dw, my + fmaxf(0.5f, 0.04f * fs)), ov_col(212, 214, 219));
         ov_text(dl, f, fs, ImVec2(rx + dw + dg, ty), ov_col(212, 214, 219), desc.c_str());
     }
+}
+
+extern "C" void controls_layout_page(void) {
+    ImGuiIO &io = ImGui::GetIO();
+    ImDrawList *dl = ImGui::GetWindowDrawList();
+    ImFont *f = ImGui::GetFont();
+    float u = ov_unit(), ln = ov_line(u);
+    int fam_pad = bind_label_family();
+    // the drawing: the player's controller, or the one picked above the picture
+    static int picked = -1;
+    int style = picked >= 0 ? picked : kbprompts_resolved() == PROMPTS_KEYBOARD ? LS_KEYBOARD
+                                     : fam_pad == 1 ? LS_XBOX : fam_pad == 2 ? LS_DUALSENSE : LS_JOYCON;
+    {   // ZL / ZR (L2 / R2, LT / RT) or Z / C: the next / previous drawing (the picker's bar, below)
+        bool busy = ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId);
+        int step = busy ? 0 : ImGui::IsKeyPressed(ImGuiKey_GamepadR2, false) || ImGui::IsKeyPressed(ImGuiKey_C, false) ? 1
+                            : ImGui::IsKeyPressed(ImGuiKey_GamepadL2, false) || ImGui::IsKeyPressed(ImGuiKey_Z, false) ? -1 : 0;
+        if (step) picked = style = (style + step + LS_COUNT) % LS_COUNT;
+    }
+    // ... or the cursor on the picker, one stop between the menu's tabs and the cards (owner 2026-12-11): Left / Right
+    // change the drawing, Down / A go to the active card, Up to the tabs. Submitted first: going into the page lands here
+    ImGuiID picker_id = ImGui::GetID("##picker");
+    bool on_picker = false, to_cards = false;
+    {
+        ImVec2 a = ImGui::GetCursorScreenPos(), b(a.x + ImGui::GetContentRegionAvail().x, a.y + 26 * u);
+        ImGui::ItemAdd(ImRect(a, b), picker_id);
+        on_picker = ImGui::IsItemFocused() && ImGui::GetCurrentContext()->NavCursorVisible;
+        if (on_picker && !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId)) {
+            auto key = [](ImGuiKey d, ImGuiKey s, ImGuiKey k) { return ImGui::IsKeyPressed(d) || ImGui::IsKeyPressed(s) || ImGui::IsKeyPressed(k); };
+            int step = key(ImGuiKey_GamepadDpadRight, ImGuiKey_GamepadLStickRight, ImGuiKey_RightArrow)
+                     - key(ImGuiKey_GamepadDpadLeft, ImGuiKey_GamepadLStickLeft, ImGuiKey_LeftArrow);
+            to_cards = key(ImGuiKey_GamepadDpadDown, ImGuiKey_GamepadLStickDown, ImGuiKey_DownArrow) ||
+                       ImGui::GetCurrentContext()->NavActivatePressedId == picker_id;
+            if (step && style + step >= 0 && style + step < LS_COUNT) picked = style = style + step;
+            if (step || to_cards) ImGui::NavMoveRequestCancel();
+        }
+    }
+    ImVec2 p0 = ImGui::GetCursorScreenPos(), avail = ImGui::GetContentRegionAvail();
+    // the cards: the way chosen to aim the cursor (Accessibility > "Move the cursor with", input.c input_ct_aim; owner
+    // 2026-12-07) - lv_adapt
+    LAct acts[LACT_COUNT];
+    lv_adapt(style, g_settings.cursor_aim, g_settings.motion, k_lacts, acts, LACT_COUNT);
+    static int active = 2;  // (the mockup starts on Walk)
+    lv_stage(style, acts, LACT_COUNT, p0, avail, 40 * u, &active, picker_id, &on_picker, to_cards);
+    // ---- the picker: which drawing, as a bar of tabs like the menu's own, a size smaller and centred (owner 2026-12-09: a
+    // submenu, switched with ZL / ZR - L2 / R2, LT / RT - or Z / C, a click, or Left / Right with the cursor on it)
+    {
+        static const char *const names[LS_COUNT] = {"Xbox", "DualSense", "Joy-Con",
+                                                    "Keyboard and Mouse"};
+        float bar_h = 26 * u, bar_w = avail.x * 0.84f, bar_x = p0.x + (avail.x - bar_w) * 0.5f, fs_max = 11.5f * u;
+        float ends = menu_bar_ends(dl, ImVec2(bar_x, p0.y), bar_w, bar_h, u, true);
+        float lo = bar_x + ends, colw = (bar_w - 2 * ends) / LS_COUNT, fs = fs_max;
+        char up[LS_COUNT][64];
+        for (int k = 0; k < LS_COUNT; k++) {  // (the names in capitals, fitted down to 70%, as the menu's tabs)
+            snprintf(up[k], sizeof up[k], "%s", tr(names[k]));
+            tr_upper(up[k]);
+            float tw = ov_text_w(f, fs_max, up[k], 0.06f);
+            if (tw > colw - 16 * u && tw > 0) fs = fminf(fs, fmaxf(0.7f * fs_max, fs_max * (colw - 16 * u) / tw));
+        }
+        // (the chosen one in a thin pill that slides: gold with the cursor on it, else white - owner 2026-12-11)
+        static float pill, gold;
+        static int pill_frame = -2;
+        bool snap = ImGui::GetFrameCount() > pill_frame + 1;
+        ov_ease(pill, (float)style, snap);
+        ov_ease(gold, on_picker ? 1 : 0, snap);
+        pill_frame = ImGui::GetFrameCount();
+        ImVec2 pa(lo + pill * colw + 4 * u, p0.y), pb(lo + (pill + 1) * colw - 4 * u, p0.y + bar_h - 8 * u);
+        float pr = (pb.y - pa.y) * 0.5f;
+        dl->AddRectFilled(pa, pb, ov_col(255, 255, 255, 0.08f * (1 - gold)), pr);
+        dl->AddRectFilled(pa, pb, ov_col(OV_ACCENT, 0.24f * gold), pr);
+        dl->AddRect(pa, pb, ov_col(255, 255, 255, 0.6f * (1 - gold)), pr, 0, fmaxf(1, u));
+        dl->AddRect(pa, pb, ov_col(OV_ACCENT, gold), pr, 0, fmaxf(1, u));
+        for (int k = 0; k <= LS_COUNT; k++)  // (hairlines between them, as the menu's tabs; not through the sliding pill)
+            if (fabsf(k - pill - 0.5f) > 0.49f)
+                dl->AddRectFilled(ImVec2(lo + k * colw, p0.y + u), ImVec2(lo + k * colw + ln, p0.y + bar_h - 9 * u), ov_col(255, 255, 255, 0.22f));
+        for (int k = 0; k < LS_COUNT; k++) {
+            ImVec2 a(lo + k * colw, p0.y), b(a.x + colw, p0.y + bar_h);
+            ImGui::SetCursorScreenPos(a);
+            ImGui::PushID(100 + k);
+            if (ImGui::InvisibleButton("##style", ImVec2(colw, bar_h))) picked = style = k;  // (no nav: ##picker)
+            bool hov = ImGui::IsItemHovered();
+            ImGui::PopID();
+            bool on = k == style;
+            float tw = ov_text_w(f, fs, up[k], 0.06f);
+            ov_text(dl, f, fs, ImVec2(a.x + (colw - tw) * 0.5f, a.y + (bar_h - 8 * u - fs) * 0.5f),
+                    on || hov ? ov_col(255, 255, 255) : ov_col(167, 169, 173), up[k], 0.06f);
+        }
+    }
+
     ImGui::SetCursorScreenPos(p0);
     ImGui::Dummy(ImVec2(avail.x, fmaxf(1, avail.y - 1)));
+}
+
+// Player 2's window (menu.mm pick_draw, owner 2026-12-12): a device's drawing, as the Layout tab's but nothing lit and no
+// halo, fitted in the box a-b. style: 0 the Xbox-style, 1 the DualSense-style, 2 the Joy-Con, 3 the keyboard with the
+// mouse beside it (its keys plain, none named)
+extern "C" void controls_device_draw(ImDrawList *dl, ImVec2 a, ImVec2 b, int style) {
+    // (each drawing's extent on the 1000 x 410 stage)
+    static const float box[LS_COUNT][4] = {{322, 62, 682, 338}, {320, 70, 680, 330}, {378, 66, 622, 345}, {304, 47, 801, 205}};
+    if (style < 0 || style >= LS_COUNT) style = LS_XBOX;
+    const float *bx = box[style];
+    float s = fminf((b.x - a.x) / (bx[2] - bx[0]), (b.y - a.y) / (bx[3] - bx[1]));
+    LView v = {dl, (a.x + b.x) * 0.5f - (bx[0] + bx[2]) * 0.5f * s, (a.y + b.y) * 0.5f - (bx[1] + bx[3]) * 0.5f * s, s, 0, 0};
+    auto off = [](int) { return false; };
+    g_lv_plain = true;
+    if (style == LS_XBOX) lv_xbox(v, off);
+    else if (style == LS_DUALSENSE) lv_dualsense(v, off);
+    else if (style == LS_JOYCON) lv_joycon(v, off);
+    else {
+        ImVec2 num(0, 0);
+        std::vector<LKey> keys = lv_keys(off, &num);
+        lv_keyboard(v, off, off, keys, num, ImVec2(1369, 449.5f));  // (the mouse beside the keyboard, level with it)
+    }
+    g_lv_plain = false;
+}
+
+// Each player's controls (owner 2026-12-13, overlay-menu/two-players-controls-mockup.html): menu.mm two_draw shows these in
+// place of the game's own two-player screen (WindowControls), one Layout stage a player. The journey (two Toads): all the
+// actions each, the right stick's click a bubble (the cursor's centre on + alone). The assist mode (coop): player 1 the
+// character, player 2 only the cursor - its A throws a turnip.
+static const LAct k_journey[] = {
+    {"Move the camera", "Turn the camera", {BIND_L, BIND_R}, '|', true, 20.000f},
+    {"Center the camera", "Line the view up behind your character", {BIND_ZL, -1}, 0, true, 37.000f},
+    {"Walk", "Move your character", {LP_LSTICK, -1}, 0, true, 54.000f},
+    {"Run", "Move faster", {LP_LSTICK, BIND_A}, '+', true, 71.000f},
+    {"Aim the cursor", "Tilt the controller to move the pointer", {LP_GYRO, -1}, 0, true, 88.000f},
+    {"Center the cursor", "Bring the pointer back", {BIND_PLUS, -1}, 0, false, 12.000f},
+    {"Use the cursor", "Turn things on the screen on or off with the cursor", {BIND_ZR, -1}, 0, false, 25.000f},
+    {"Zoom in / out", "Change the camera's zoom", {BIND_X, -1}, 0, false, 38.000f},
+    {"Pluck / Throw", "Pick up or throw things", {BIND_A, -1}, 0, false, 51.000f},
+    {"Headlamp on / off", "Turn the headlamp on or off", {BIND_Y, -1}, 0, false, 64.000f},
+    {"Look around", "Move the camera freely", {LP_RSTICK, -1}, 0, false, 77.000f},
+    {"Bubble", "Get into a bubble that floats to the other player", {BIND_RSTICK, -1}, 0, false, 90.000f},
+};
+static const LAct k_coop1[] = {
+    {"Move the camera", "Turn the camera", {BIND_L, BIND_R}, '|', true, 20.000f},
+    {"Center the camera", "Line the view up behind your character", {BIND_ZL, -1}, 0, true, 40.000f},
+    {"Walk", "Move your character", {LP_LSTICK, -1}, 0, true, 60.000f},
+    {"Run", "Move faster", {LP_LSTICK, BIND_A}, '+', true, 80.000f},
+    {"Pluck / Throw", "Pick up or throw things", {BIND_A, -1}, 0, false, 20.000f},
+    {"Zoom in / out", "Change the camera's zoom", {BIND_X, -1}, 0, false, 40.000f},
+    {"Headlamp on / off", "Turn the headlamp on or off", {BIND_Y, -1}, 0, false, 60.000f},
+    {"Look around", "Move the camera freely", {LP_RSTICK, -1}, 0, false, 80.000f},
+};
+static const LAct k_coop2[] = {
+    {"Aim the cursor", "Tilt the controller to move the pointer", {LP_GYRO, -1}, 0, true, 35.000f},
+    {"Look around", "Move the camera freely", {LP_RSTICK, -1}, 0, true, 65.000f},
+    {"Center the cursor", "Bring the pointer back", {BIND_PLUS, BIND_RSTICK}, '|', false, 25.000f},
+    {"Use the cursor", "Turn things on the screen on or off with the cursor", {BIND_ZR, -1}, 0, false, 50.000f},
+    {"Throw a turnip", "Throw a turnip where the cursor points", {BIND_A, -1}, 0, false, 75.000f},
+};
+// One player's stage (player 0 / 1) for that device's drawing (style: as controls_device_draw) in p0 + avail; active:
+// its lit card (in and out; -1 at first: the bubble, or player 2's first in the assist mode)
+extern "C" void controls_player_stage(int player, int style, bool coop, ImVec2 p0, ImVec2 avail, int *active) {
+    const LAct *src = coop ? (player ? k_coop2 : k_coop1) : k_journey;
+    int n = coop ? (player ? IM_ARRAYSIZE(k_coop2) : IM_ARRAYSIZE(k_coop1)) : IM_ARRAYSIZE(k_journey);
+    if (style < 0 || style >= LS_COUNT) style = LS_XBOX;
+    if (*active < 0) *active = coop ? (player ? 3 : 2) : n - 1;
+    LAct acts[LV_MAX];
+    // (player 2's cursor: its own setting, its gyro fed whatever player 1's Motion controls are - input.c input_p2_aim)
+    lv_adapt(style, player ? g_settings.p2_cursor_aim : g_settings.cursor_aim, player ? true : g_settings.motion, src, acts, n);
+    bool on_picker = false;
+    ImGui::PushID(player);
+    lv_stage(style, acts, n, p0, avail, 0, active, 0, &on_picker, false);
+    ImGui::PopID();
 }

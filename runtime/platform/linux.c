@@ -625,6 +625,14 @@ int plat_proc_wait(PlatProc p, bool block) {
     pid_t r = waitpid((pid_t)p, &st, block ? 0 : WNOHANG);
     if (r == 0) return -1;
     if (r < 0) return 255;
+    if (WIFSIGNALED(st)) {  // (the log says which: "exit 255" alone hid a Legion Go 2's out-of-memory kill, 2026-12-13)
+        int sig = WTERMSIG(st);
+        LOG("[proc] process %d ended by signal %d (%s)%s", (int)r, sig, strsignal(sig), WCOREDUMP(st) ? ", core dumped" : "");
+        if (sig == SIGKILL)  // (nothing in the game sends it but a cancel: the system's out-of-memory killer, most likely)
+            LOG(" - killed from outside: most likely the system ran out of memory (RAM free now %llu MB; "
+                "journalctl -k | grep -i oom)", (unsigned long long)(plat_available_ram() >> 20));
+        LOG("\n");
+    }
     return WIFEXITED(st) ? WEXITSTATUS(st) : 255;
 }
 

@@ -681,6 +681,12 @@ int plat_proc_wait(PlatProc p, bool block) {
     if (w != WAIT_OBJECT_0) return 255;  // (not a process we can wait for: ended as far as the caller is concerned)
     DWORD code = 255;
     GetExitCodeProcess(h, &code);
+    if (code >= 0xC0000000u) {  // (a crash's NTSTATUS: which one, in the log - "exit 255" alone said nothing)
+        const char *what = code == 0xC0000005u ? "access violation" : code == 0xC0000017u || code == 0xC000012Du ? "out of memory" :
+                           code == 0xC00000FDu ? "stack overflow" : code == 0xC0000409u ? "stack buffer overrun / abort" :
+                           code == 0xC000001Du ? "illegal instruction" : code == 0xC0000374u ? "heap corruption" : "a crash";
+        LOG("[proc] process %lu ended with %#lx (%s)\n", (unsigned long)GetProcessId(h), (unsigned long)code, what);
+    }
     CloseHandle(h);
     return code > 255 ? 255 : (int)code;  // (a crash's NTSTATUS, e.g. 0xC0000409, is not "still running" (-1))
 }

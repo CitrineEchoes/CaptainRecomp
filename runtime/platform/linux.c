@@ -197,7 +197,18 @@ static void log_to_file_without_terminal(void) {
     const char *env = getenv("CTOAD_DATA_ROOT"), *xdg = getenv("XDG_DATA_HOME"), *home = getenv("HOME");
     struct stat st;
     if (env && *env) snprintf(dir, sizeof dir, "%s", env);
-    else if (stat("extracted", &st) == 0 && S_ISDIR(st.st_mode)) return;  // dev mode: wherever stderr goes already
+    // A folder with the game's files as the start folder: the data root there (paths.c rt_paths_init). A source
+    // checkout's dev mode keeps stderr wherever it goes already; an AppImage writes the log there - Steam starts a
+    // shortcut in the AppImage's folder, which the portable setup fills, so every game started from Steam had its
+    // log in Steam's output and the file kept the setup's (a Steam Deck and a Legion Go 2, 2026-12-13).
+    else if (stat("extracted", &st) == 0 && S_ISDIR(st.st_mode)) {
+        const char *ai = getenv("APPIMAGE");
+        if (!ai || !*ai || !getcwd(dir, sizeof dir)) return;
+        // (a process the game started - the shader preparation, the re-exec - has its stderr in a file already:
+        // cache/prepare.log, or this log)
+        struct stat es;
+        if (fstat(STDERR_FILENO, &es) == 0 && S_ISREG(es.st_mode)) return;
+    }
     // where the data root goes (the folder named in the installer, the program's own folder, RecompLauncher's data folder):
     // the log with the rest of what the app makes
     else rt_launcher_data_root(dir, sizeof dir);

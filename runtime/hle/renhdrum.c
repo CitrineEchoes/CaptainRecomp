@@ -124,8 +124,10 @@ static bool load(void) {
     return loaded = 1;
 }
 
+static _Atomic int driven_player;  // whose controller it is: 0 player 1, 1 player 2 (renhdrum_frame)
 static int strength(void) {
-    int s = g_settings.rumble_strength > 0 && g_settings.rumble_strength <= 100 ? g_settings.rumble_strength : 100;
+    int r = atomic_load(&driven_player) ? g_settings.p2_rumble_strength : g_settings.rumble_strength;
+    int s = r > 0 && r <= 100 ? r : 100;
     return s < 10 ? 10 : s;
 }
 
@@ -503,25 +505,29 @@ static bool xbox_vibration(uint32_t id, int side, const float a[4]) {
 void renhdrum_frame(void) {
     if (!load()) return;
     if (log_on < 0) log_on = getenv("CTOAD_LOG_RUMBLE") != NULL;
-    uint32_t id = input_primary_id(), have = atomic_load(&driven_id);
-    SDL_Gamepad *p = id ? SDL_GetGamepadFromID(id) : NULL;
-    bool ds = p && SDL_GetGamepadType(p) == SDL_GAMEPAD_TYPE_PS5;
+    extern uint32_t input_p2_id(void);
+    const uint32_t p1 = input_primary_id(), two = input_p2_id();
+    SDL_Gamepad *pad1 = p1 ? SDL_GetGamepadFromID(p1) : NULL, *pad2 = two ? SDL_GetGamepadFromID(two) : NULL;
+    // The DualSense it drives (speaker, HD rumble): player 1's; when player 1 has none - the keyboard and mouse, another
+    // controller - player 2's (owner 2026-12-14: player 2's DualSense was silent). Two DualSenses: player 1's.
+    bool ds1 = pad1 && SDL_GetGamepadType(pad1) == SDL_GAMEPAD_TYPE_PS5, ds2 = pad2 && SDL_GetGamepadType(pad2) == SDL_GAMEPAD_TYPE_PS5;
+    const int who = ds1 || !ds2 ? 0 : 1;
+    uint32_t id = who ? two : p1, have = atomic_load(&driven_id);
+    SDL_Gamepad *p = who ? pad2 : pad1;
+    bool ds = who ? ds2 : ds1;
     static uint32_t tried;  // (a controller it didn't open: not again until another is player 1)
-    if (have && (have != id || !ds || strength() != volume)) stop(), have = 0, tried = 0;  // (a new strength: again)
+    if (have && (have != id || !ds || atomic_load(&driven_player) != who)) stop(), have = 0, tried = 0;
+    atomic_store(&driven_player, who);
+    if (have && strength() != volume) stop(), have = 0, tried = 0;  // (a new strength: again)
     if (!have && ds && tried != id) {
         if (atomic_load(&bt36_id) != id) atomic_store(&bt36_id, 0);  // (another controller: 0x32 until its speaker plays)
         tried = id;
         start(p);
     }
     if (!ds) tried = 0;
-    xbox_frame(id, p);
-    triggers_frame(0, atomic_load(&driven_id) ? p : NULL);
-    {   // (player 2's R2, if its controller is a DualSense too; its vibration is SDL's)
-        extern uint32_t input_p2_id(void);
-        uint32_t two = input_p2_id();
-        SDL_Gamepad *p2 = two ? SDL_GetGamepadFromID(two) : NULL;
-        triggers_frame(1, p2 && SDL_GetGamepadType(p2) == SDL_GAMEPAD_TYPE_PS5 ? p2 : NULL);
-    }
+    xbox_frame(p1, pad1);  // (player 1's Xbox controller)
+    triggers_frame(0, ds1 && atomic_load(&driven_id) == p1 ? pad1 : NULL);
+    triggers_frame(1, ds2 ? pad2 : NULL);  // (player 2's R2, if its controller is a DualSense)
     // The microphone muted (owner 2026-12-07): ONCE per controller taken, 0.5 s after, with its mute light off - SDL's
     // DS5 effects block: [1] 0x01 mic light + 0x02 power save controlled, [8] the light (off), [9] 0x10 mic muted
     static uint32_t mic_id;
@@ -561,7 +567,8 @@ bool renhdrum_vibration(uint32_t id, int side, const float v[4]) {
     float a[4];
     for (int b = 0; b < 2; b++) {
         float amp = v[2 * b], f = v[2 * b + 1];
-        a[2 * b] = isfinite(amp) && g_settings.rumble ? fminf(fmaxf(amp, 0), 1) : 0;
+        bool on = atomic_load(&driven_player) && atomic_load(&driven_id) == id ? g_settings.p2_rumble : g_settings.rumble;
+        a[2 * b] = isfinite(amp) && on ? fminf(fmaxf(amp, 0), 1) : 0;
         a[2 * b + 1] = isfinite(f) && f > 0 ? f : b ? 320 : 160;  // (the bands' neutral frequencies)
     }
     if (xbox_vibration(id, side, a)) return true;

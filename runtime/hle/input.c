@@ -2308,9 +2308,10 @@ void input_vibration(uint32_t handle, const float value[4]) {
     const int rumble_pct = player ? g_settings.p2_rumble_strength : g_settings.rumble_strength;
     float amp_low = value[0], amp_high = value[2];
     lo[player][side] = isfinite(amp_low) ? amp_low : 0, hi[player][side] = isfinite(amp_high) ? amp_high : 0;
-    {   // (player 1's DualSense with RenHDrum: the game's own values on its actuators - runtime/hle/renhdrum.c)
+    {   // (the DualSense RenHDrum drives - player 1's, or player 2's when player 1 has none: the game's own values on its
+        // actuators - runtime/hle/renhdrum.c; SDL's rumble would fight it on the same controller)
         extern bool renhdrum_vibration(uint32_t id, int side, const float v[4]);
-        if (player == 0 && renhdrum_vibration(input_primary_id(), side, value)) return;
+        if (renhdrum_vibration(player ? input_p2_id() : input_primary_id(), side, value)) return;
     }
     {   // (a Switch 2 controller over Bluetooth: the game's own values, both sides, as they come)
         uint32_t id = player == 1 ? input_p2_id() : input_primary_id();

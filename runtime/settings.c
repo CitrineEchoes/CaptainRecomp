@@ -84,9 +84,10 @@ Settings g_settings = {
     .cursor_aim = 0,  // (owner 2026-12-07: one way at a time, chosen in Accessibility; the gyro first)
     .fov = 100,
     // First start (owner, 2026-11-16): the Switch's docked setup (always docked: owner 2026-12-05), its dynamic resolution off
-    // (always the full resolution) and VSync off (owner 2026-11-20, after a day of Fast: Off again for new players).
+    // (always the full resolution) and VSync On (owner 2026-12-13, for 1.1.0: Off before - with Off, vi.c's timer isn't kept in step
+    // with the display and a Steam Deck's Gaming Mode showed images twice, a stutter most seen when turning the camera).
     .game_dynres = false,
-    .vsync = VSYNC_OFF,
+    .vsync = VSYNC_ON,
     .res_mode = RES_DISPLAY,  // (100%: the display's resolution - owner 2026-11-20)
     .memory = MEMORY_NORMAL,  // (owner 2026-11-20; Auto picked Low under 12 GB of RAM)
     .low_gpu_memory = false,  // (owner 2026-11-20: opt-in, not chosen by the GPU memory's size)

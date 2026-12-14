@@ -919,7 +919,7 @@ static void device_wait_idle(void) {
 }
 static VkPresentModeKHR present_mode(void) {
     // The menu's VSync (Display tab: settings.h VSYNC_*, named as in Savage Wind Recomp): On FIFO, Fast MAILBOX,
-    // Adaptive FIFO_RELAXED, Off IMMEDIATE (the default). Fast and Off never make the game wait for the display: it
+    // Adaptive FIFO_RELAXED, Off IMMEDIATE (On is the default: settings.c). Fast and Off never make the game wait for the display: it
     // paces itself (vi.c's emulated 60 Hz vsync). With FIFO every submission queues behind the one waiting for a
     // window image, so a throttled / captured / busy compositor slows the whole game (4-21 fps with the GPU mostly
     // idle; mailbox: 60). CTOAD_VK_PRESENT=fifo|mailbox|relaxed|immediate overrides it (tests).

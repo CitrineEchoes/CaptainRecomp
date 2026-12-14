@@ -15,7 +15,7 @@ static const OptionNote k_option_notes[] = {
     {"Display resolution", "The size of the window, or of the screen mode in exclusive full screen.", "Desktop (the default)."},
     {"Refresh rate", "How many times a second the screen updates (exclusive full screen only).", "The one shown first (the default): the highest a multiple of the frame rate."},
     {"VSync", "Lines the frames up with the screen's refreshes, so the picture never tears (splits in two).",
-     "Off for the lowest input delay (the default). Fast if you see tearing. On with a G-Sync / FreeSync screen."},
+     "On for the smoothest picture (the default). Off for the lowest input delay. Fast if you see tearing."},
     {"Aspect ratio", "The picture's shape. 16:9 is the Switch's.", "16:9 for the Switch's picture; Match display to fill your screen."},
     {"Narrow picture view", "What a picture narrower than 16:9 (16:10, 4:3) shows: cut sides, or the full width and more above and below.",
      "Full width shows the whole picture; Cropped sides (the default) keeps the 16:9 view's height."},

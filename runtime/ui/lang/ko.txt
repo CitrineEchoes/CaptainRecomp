@@ -247,7 +247,7 @@ The size of the window, or of the screen mode in exclusive full screen. ||| 창�
 Desktop (the default). ||| 데스크톱(기본값).
 How many times a second the screen updates (exclusive full screen only). ||| 화면이 1초에 몇 번 갱신되는지입니다(전용 전체 화면에서만).
 Lines the frames up with the screen's refreshes, so the picture never tears (splits in two). ||| 프레임을 화면 갱신에 맞춰 화면이 찢어지지(둘로 갈라지지) 않게 합니다.
-Off for the lowest input delay (the default). Fast if you see tearing. On with a G-Sync / FreeSync screen. ||| 입력 지연이 가장 적은 끄기(기본값). 찢어짐이 보이면 빠름. G-Sync / FreeSync 화면에서는 켜기.
+On for the smoothest picture (the default). Off for the lowest input delay. Fast if you see tearing. ||| 가장 부드러운 화면은 켜기(기본값). 입력 지연이 가장 적은 끄기. 찢어짐이 보이면 빠름.
 The picture's shape. 16:9 is the Switch's. ||| 화면의 비율입니다. 16:9가 Switch의 비율입니다.
 16:9 for the Switch's picture; Fill on wide screens. ||| Switch 화면은 16:9, 넓은 화면에서는 채우기.
 Where the coin counters and other HUD go on a picture wider than 16:9. ||| 화면이 16:9보다 넓을 때 코인 카운터 같은 HUD가 놓이는 위치입니다.

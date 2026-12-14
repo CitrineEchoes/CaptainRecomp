@@ -1557,7 +1557,7 @@ static void tab_display(void) {
         static const int vs_mode[] = {VSYNC_ON, VSYNC_FAST, VSYNC_ADAPTIVE, VSYNC_OFF};
         int vi = 3;
         for (int i = 0; i < 4; i++) if (vs_mode[i] == g_settings.vsync) vi = i;
-        if (opt_choice("VSync", &vi, vs, 4, 3,  /* (the default, Off: settings.c) */
+        if (opt_choice("VSync", &vi, vs, 4, 0,  /* (the default, On: settings.c) */
                        "On: classic vsync - each frame waits for the screen's next refresh, no tearing (a late frame waits "
                        "a whole refresh; with G-Sync / FreeSync the screen follows the game instead). Fast (Mailbox): no "
                        "tearing and no waiting - the screen shows the newest finished frame at each refresh. Adaptive "

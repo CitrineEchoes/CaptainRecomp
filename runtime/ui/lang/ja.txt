@@ -346,7 +346,7 @@ Desktop (the default). ||| デスクトップ(初期設定)。
 How many times a second the screen updates (exclusive full screen only). ||| 画面が1秒間に更新される回数です(排他的フルスクリーンのみ)。
 The one shown first (the default): the highest a multiple of the frame rate. ||| 最初に表示されているもの(初期設定)。フレームレートの倍数で最も高い値です。
 Lines the frames up with the screen's refreshes, so the picture never tears (splits in two). ||| フレームを画面の更新に合わせ、画面が上下にずれて見えるのを防ぎます。
-Off for the lowest input delay (the default). Fast if you see tearing. On with a G-Sync / FreeSync screen. ||| 入力の遅れを最小にするならオフ(初期設定)。画面の乱れが見えるなら高速。G-Sync / FreeSyncの画面ならオン。
+On for the smoothest picture (the default). Off for the lowest input delay. Fast if you see tearing. ||| 最もなめらかな画面にするならオン(初期設定)。入力の遅れを最小にするならオフ。画面の乱れが見えるなら高速。
 The picture's shape. 16:9 is the Switch's. ||| 画面の形です。16:9はSwitchと同じです。
 16:9 for the Switch's picture; Match display to fill your screen. ||| Switchと同じ画面なら16:9。画面いっぱいに表示するなら「画面に合わせる」。
 How many pixels the game draws: more is sharper but more work for the graphics card. ||| ゲームが描画するピクセル数です。多いほどくっきりしますが、グラフィックカードの負荷も増えます。

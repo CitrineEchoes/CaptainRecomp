@@ -346,7 +346,7 @@ Desktop (the default). ||| Bureau (par défaut).
 How many times a second the screen updates (exclusive full screen only). ||| Combien de fois par seconde l'écran se rafraîchit (plein écran exclusif uniquement).
 The one shown first (the default): the highest a multiple of the frame rate. ||| La première affichée (par défaut) : la plus élevée qui soit un multiple des FPS.
 Lines the frames up with the screen's refreshes, so the picture never tears (splits in two). ||| Aligne les images sur les rafraîchissements de l'écran, pour que l'image ne se coupe jamais en deux.
-Off for the lowest input delay (the default). Fast if you see tearing. On with a G-Sync / FreeSync screen. ||| Désactivé pour le délai le plus court (par défaut). Rapide si vous voyez des déchirures. Activé avec un écran G-Sync / FreeSync.
+On for the smoothest picture (the default). Off for the lowest input delay. Fast if you see tearing. ||| Activé pour l'image la plus fluide (par défaut). Désactivé pour le délai le plus court. Rapide si vous voyez des déchirures.
 The picture's shape. 16:9 is the Switch's. ||| La forme de l'image. 16:9 est celle de la Switch.
 16:9 for the Switch's picture; Match display to fill your screen. ||| 16:9 pour l'image de la Switch ; Adapté à l'écran pour remplir le vôtre.
 How many pixels the game draws: more is sharper but more work for the graphics card. ||| Le nombre de pixels que le jeu dessine : plus il y en a, plus c'est net, mais plus la carte graphique travaille.

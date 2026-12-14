@@ -245,7 +245,7 @@ The size of the window, or of the screen mode in exclusive full screen. ||| 窗�
 Desktop (the default). ||| 桌面（默认）。
 How many times a second the screen updates (exclusive full screen only). ||| 屏幕每秒刷新多少次（仅限独占全屏）。
 Lines the frames up with the screen's refreshes, so the picture never tears (splits in two). ||| 使帧与屏幕刷新对齐，画面永不撕裂（分成两半）。
-Off for the lowest input delay (the default). Fast if you see tearing. On with a G-Sync / FreeSync screen. ||| 关可获得最低输入延迟（默认）。看到撕裂时用快速。G-Sync / FreeSync 屏幕上用开。
+On for the smoothest picture (the default). Off for the lowest input delay. Fast if you see tearing. ||| 开可获得最流畅的画面（默认）。关可获得最低输入延迟。看到撕裂时用快速。
 The picture's shape. 16:9 is the Switch's. ||| 画面的形状。16:9 为 Switch 的形状。
 16:9 for the Switch's picture; Fill on wide screens. ||| Switch 画面用 16:9；宽屏上用填充窗口。
 Where the coin counters and other HUD go on a picture wider than 16:9. ||| 比 16:9 更宽的画面上，金币计数和其他 HUD 的位置。

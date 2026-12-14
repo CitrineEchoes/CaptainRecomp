@@ -245,7 +245,7 @@ The size of the window, or of the screen mode in exclusive full screen. ||| O ta
 Desktop (the default). ||| Área de trabalho (o padrão).
 How many times a second the screen updates (exclusive full screen only). ||| Quantas vezes por segundo a tela se atualiza (só na tela cheia exclusiva).
 Lines the frames up with the screen's refreshes, so the picture never tears (splits in two). ||| Alinha os quadros com as atualizações da tela, para a imagem nunca rasgar (dividir em duas).
-Off for the lowest input delay (the default). Fast if you see tearing. On with a G-Sync / FreeSync screen. ||| Desligado para o menor atraso de entrada (o padrão). Rápido se você vir a imagem rasgar. Ligado com uma tela G-Sync / FreeSync.
+On for the smoothest picture (the default). Off for the lowest input delay. Fast if you see tearing. ||| Ligado para a imagem mais fluida (o padrão). Desligado para o menor atraso de entrada. Rápido se você vir a imagem rasgar.
 The picture's shape. 16:9 is the Switch's. ||| O formato da imagem. 16:9 é o do Switch.
 16:9 for the Switch's picture; Fill on wide screens. ||| 16:9 para a imagem do Switch; Preencher em telas largas.
 Where the coin counters and other HUD go on a picture wider than 16:9. ||| Onde os contadores de moedas e o resto do HUD ficam numa imagem mais larga que 16:9.

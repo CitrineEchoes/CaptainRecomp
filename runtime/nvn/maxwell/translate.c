@@ -83,6 +83,7 @@ typedef struct {
     // GLSL (fields kept last: the MSL path's layout, including its out-of-range reg_used writes, is unchanged)
     bool bloom_prefilter;
     bool soft_shadow;   // (key->soft_shadow: 2D (array) shadow compares through softShadow)
+    uint8_t shadow_sharp;  // (key->shadow_sharp: Shadow quality High / Ultra's light pass - cbuf_ref, sharpShadow)
     bool glow_chain;    // (key->glow_chain: the glow chain drawn larger - its 2D reads through glowTap, #102)
     bool bloom_smooth;  // (the HDR composite, key->glow_comp: its 2D inputs read through bloomUp, steered per input)
     bool comp_hdr;      // (the same composite: its body a function, comp_, run by an HDR / grading main - see comp_main)
@@ -155,6 +156,14 @@ static const char *cbuf_ref(Ctx *c, int idx, int64_t off, const char *dyn, char 
     if (dyn) c->info->cbuf_dynamic |= 1u << idx;
     if (!dyn && idx < 18 && off >= 0 && (uint32_t)(off >> 4) + 1 > c->cbuf_need[idx]) c->cbuf_need[idx] = (uint32_t)(off >> 4) + 1;
     if (dyn) sprintf(buf, "cbr(cb%d, (%s) + %lldu)", idx, dyn, (long long)off);
+    // Captain Toad's light pass with Shadow quality High / Ultra (key->shadow_sharp; its 18 programs with a shadow-map
+    // compare, owner 2026-12-14): the point looked up is moved along the surface's normal by c13[0x110] - the
+    // G-buffer's normal, with the textures' bumps, so the shadow's edge wavered with the ground's relief - and four
+    // compares around it, c12[0x1c] apart in a square, are averaged - which repeated the map's texel steps. Both are
+    // zero here: the shadow map is drawn with a depth bias instead of the offset (exec.c), and each compare is a disc
+    // (sharpShadow).
+    else if (c->shadow_sharp && ((idx == 13 && off == 0x110) || (idx == 12 && off == 0x1c)))
+        sprintf(buf, "0u");
     else sprintf(buf, "cb%d[%lld][%lld]", idx, (long long)(off >> 4), (long long)((off >> 2) & 3));
     return buf;
 }
@@ -703,6 +712,10 @@ static void glsl_sample(Ctx *c, char *out, int slot, const char *const *co, cons
         c->stage == STAGE_FRAGMENT) {
         c->uses_rscale = true;
         snprintf(e, sizeof e, "farSample(t0, %s, rscale[1])", P);
+    } else if (c->shadow_sharp && t->shadow && c->stage == STAGE_FRAGMENT && lod_kind == 0 && type == TEXTYPE_2D &&
+               !layer) {
+        c->uses_rscale = true;
+        snprintf(e, sizeof e, "sharpShadow(t%d, %s, rscale[%d])", slot, P, slot + 1);
     } else if (c->soft_shadow && t->shadow && c->stage == STAGE_FRAGMENT && lod_kind == 0 &&
                ((type == TEXTYPE_2D && !layer) || (type == TEXTYPE_2D_ARRAY && layer))) {
         c->uses_rscale = true;
@@ -2392,6 +2405,31 @@ static ShaderInfo *glsl_finish(Ctx *c, bool any_branch, bool dbg) {
                "    return color / (footprint.x * footprint.y);\n"
                "}\n");
     }
+    if (c->shadow_sharp) {
+        // Shadow quality High / Ultra (key->shadow_sharp): one shadow-map compare becomes the average of 16 (each the hardware's
+        // 2x2 compare) on a small disc - SHARP_R game texels across its radius, times the map's enlargement - turned per
+        // pixel: the map's texel steps become a fine gradient, the edge stays defined
+        {
+            const char *e = getenv("CTOAD_SHARP_RADIUS");
+            sp(&s, "const float SHARP_R = %.3f;\n", e ? (float)atof(e) : 1.0f);
+        }
+        sp(&s, "const vec2 SHARP_DISC[16] = vec2[16](vec2(-0.942, -0.399), vec2(0.946, -0.769), vec2(-0.094, -0.929),\n"
+               "    vec2(0.345, 0.294), vec2(-0.916, 0.458), vec2(-0.815, -0.879), vec2(-0.383, 0.277), vec2(0.975, 0.756),\n"
+               "    vec2(0.443, -0.975), vec2(0.537, -0.474), vec2(-0.265, -0.419), vec2(0.792, 0.191), vec2(-0.242, 0.997),\n"
+               "    vec2(-0.814, 0.914), vec2(0.200, 0.786), vec2(0.144, -0.141));\n"
+               "float sharpShadow(sampler2DShadow src, vec3 p, vec4 rs) {\n"
+               "    vec2 texel = 1.0 / vec2(textureSize(src, 0));\n"
+               "    float a = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2831853;\n"
+               "    float r = SHARP_R * max(rs.x, 1.0) * 0.75, cs = cos(a), sn = sin(a);\n"
+               "    float sum = 0.0;\n"
+               "    for (int i = 0; i < 16; i++) {\n"
+               "        vec2 o = SHARP_DISC[i];\n"
+               "        o = vec2(o.x * cs - o.y * sn, o.x * sn + o.y * cs) * r * texel;\n"
+               "        sum += texture(src, vec3(p.xy + o, p.z));\n"
+               "    }\n"
+               "    return sum * 0.0625;\n"
+               "}\n");
+    }
     if (c->soft_shadow) {
         // Shadow edges Soft: one shadow-map compare becomes the average of 8 (each itself the hardware's 2x2 compare)
         // on a disc 4 game texels across - times the map's own enlargement (Shadow quality: rs.x), so the softness
@@ -2949,6 +2987,7 @@ ShaderInfo *maxwell_translate(const uint8_t *blob, size_t max_size, int stage, c
             c->bloom_smooth = key->glow_comp;
             c->glow_chain = key->glow_chain && !key->glow_comp;
             c->soft_shadow = key->soft_shadow != 0;
+            c->shadow_sharp = key->shadow_sharp;
             {   // CTOAD_HDR_COMP=0 (tests): the composite as before, without the HDR / grading main
                 static int on = -1;
                 if (on < 0) { const char *e = getenv("CTOAD_HDR_COMP"); on = !e || atoi(e) != 0; }

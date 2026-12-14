@@ -3905,7 +3905,7 @@ static uint64_t variant_code_hash(const uint8_t *code, size_t max, int stage) {
 static bool key_has_variant(const ShaderKey *k) {
     bool rt = false;
     for (int i = 0; i < 8; i++) rt |= k->rt_kind[i] >= 3;
-    return k->hud_filter || k->glow_comp || k->glow_chain || k->soft_shadow || k->alpha_func || rt;
+    return k->hud_filter || k->glow_comp || k->glow_chain || k->soft_shadow || k->alpha_func || k->shadow_sharp || rt;
 }
 static void variant_append(const VariantRec *r);
 static void variant_record(const Prog *p) {
@@ -4788,6 +4788,7 @@ uint64_t prog_key_hash(const NvnProgram *np, const ShaderKey *vkey, const Shader
     uint8_t fs_bits[4] = {fkey->hud_filter, fkey->glow_comp, fkey->glow_chain, fkey->soft_shadow};
     h = hash_words(h, fs_bits, sizeof fs_bits);
     if (fkey->alpha_func) h = hash_words(h, &fkey->alpha_func, 1);  // (only then: the other keys hash as before)
+    if (fkey->shadow_sharp) h = hash_words(h, &fkey->shadow_sharp, 1);  // (the same)
     h ^= h >> 32;
     return h ? h : 1;
 }
@@ -9820,6 +9821,15 @@ static void draw_(CmdRec *r, bool indexed) {
             vkey.glow_comp = fkey.glow_comp = 1;
     }
     bool want_soft = false;  // (picked below, once the program's own shadow textures are known)
+    // Shadow quality High / Ultra (Captain Toad, owner 2026-12-14): with its shadow map drawn larger - made once, at the
+    // start: textures.c shadow_map_drawn_scale - the light pass in its version for it (ShaderKey.shadow_sharp).
+    // CTOAD_SHADOW_SHARP=0 (tests): the game's own light pass on the larger map.
+    bool want_sharp = false;
+    {
+        static int env = -2;
+        if (env == -2) env = getenv("CTOAD_SHADOW_SHARP") ? atoi(getenv("CTOAD_SHADOW_SHARP")) : 1;
+        want_sharp = env != 0 && game_is_captain_toad() && shadow_map_drawn_scale() > 1;
+    }
     {   // Shadow edges Soft (settings shadow_soft; CTOAD_SOFT_SHADOW=0/1 overrides, tests): the variant whose shadow-map
         // compares are averaged over a small disc (translate.c softShadow)
         static int env = -2;
@@ -9900,6 +9910,25 @@ static void draw_(CmdRec *r, bool indexed) {
                 logged[n++] = ps;
                 LOG("[shadow] soft shadow edges for fs %llx (frame %llu)\n", (unsigned long long)ps->code[1],
                     (unsigned long long)renderer_present_count());
+            }
+        }
+    }
+    if (want_sharp && pr && pr->fi) {
+        bool shadow = false;
+        for (int i = 0; i < pr->fi->ntex && !shadow; i++) shadow = pr->fi->tex[i].shadow;
+        if (shadow) {
+            fkey.shadow_sharp = 1;
+            Prog *ps = get_program(st.program, &vkey, &fkey);
+            if (ps) pr = ps;
+            else fkey.shadow_sharp = 0;
+            static Prog *logged[8];
+            static int n;
+            bool seen = false;
+            for (int i = 0; i < n; i++) seen |= logged[i] == ps;
+            if (ps && !seen && n < 8) {
+                logged[n++] = ps;
+                LOG("[shadow] sharper shadow edges (map %gx) for fs %llx\n", shadow_map_drawn_scale(),
+                    (unsigned long long)ps->code[1]);
             }
         }
     }
@@ -10260,6 +10289,21 @@ have_pipe:
         bool on = (st.poly[3] & 4) && !off;
         if (on) memcpy(f, st.poly_offset, sizeof f);
         if (equal_tol) { f[1] -= 8; on = true; }  // (see the EQUAL comment above: a few depth ulps nearer)
+        // Shadow quality High / Ultra (Captain Toad): the shadow map drawn with a slope-scaled depth bias, in place of
+        // the light pass's normal offset (taken out there: translate.c cbuf_ref). CTOAD_SHADOW_BIAS=slope,constant.
+        static int sb = -1;
+        static float sb_slope = 4.0f, sb_const = 16.0f;  // (1.5, 4: lines of acne on lit faces - owner 2026-12-14)
+        if (sb < 0) {
+            const char *e = getenv("CTOAD_SHADOW_SHARP");
+            sb = !(e && atoi(e) == 0) && game_is_captain_toad();
+            const char *b = getenv("CTOAD_SHADOW_BIAS");
+            if (b) sscanf(b, "%f,%f", &sb_slope, &sb_const);
+            if (sb) LOG("[shadow] shadow map depth bias: slope %.2f, constant %.1f\n", sb_slope, sb_const);
+        }
+        if (sb && st.rt.depth && st.rt.depth->backend && ((TexBackend *)st.rt.depth->backend)->shadow) {
+            f[0] += sb_slope, f[1] += sb_const;
+            on = true;
+        }
         if (ss_need(SS_DBE, ss.dbe == (VkBool32)on)) { ss.dbe = on; D_dyn(cb, DQD_DBE, on); }
         if (ss_need(SS_DB, !memcmp(ss.db, f, sizeof f))) { memcpy(ss.db, f, sizeof f); D_depth_bias(cb, f[1], f[2], f[0]); }
     }

@@ -153,7 +153,7 @@ Texture detail ||| テクスチャの細かさ
 High (2x) ||| 高 (2x)
 Ultra (4x) ||| 最高 (4x)
 Shadow quality ||| 影の品質
-Draws the game's shadow maps at 2x or 4x their size: sharper, steadier shadow edges without the stair steps. Costs some GPU time and video memory (Ultra: about 300 MB more). Switch: as on the Switch. Applies from the next area loaded. ||| 影を2倍または4倍のサイズで描画します。影の輪郭が段差なくくっきりして安定します。グラフィックの処理時間とメモリを少し使います(最高は約300 MB増)。Switch: Switchと同じです。次に読み込むエリアから反映されます。
+Draws the game's shadow maps at 2x or 4x their size: sharper, steadier shadow edges without the stair steps. Costs some GPU time and video memory (Ultra: about 300 MB more). Switch: as on the Switch. Applies after restarting the game. ||| 影を2倍または4倍のサイズで描画します。影の輪郭が段差なくくっきりして安定します。グラフィックの処理時間とメモリを少し使います(最高は約300 MB増)。Switch: Switchと同じです。ゲームの再起動後に反映されます。
 Smooth color gradients ||| なめらかな色の変化
 Fixes color banding: in night skies, fog, water and dark rooms the game's colors change in visible steps (bands or rings) instead of a smooth fade - on the Switch too. On: the game's picture is kept in more precise colors until it reaches the screen, with a fine, invisible grain there that hides the steps. Costs almost nothing. Off: the picture exactly as on the Switch. ||| 色の段差を直します。夜空、霧、水、暗い部屋では、Switchでもゲームの色がなめらかに変わらず、帯や輪のような段差が見えます。オン: 画面に出るまで色をより正確に保ち、目に見えない細かな粒子で段差を隠します。負荷はほとんどありません。オフ: Switchとまったく同じ画面です。
 Frame rate counter ||| FPSカウンター

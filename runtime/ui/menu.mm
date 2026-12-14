@@ -1828,7 +1828,7 @@ static void tab_graphics(void) {
         opt_choice("Shadow quality", &g_settings.shadow_quality, sq, 3, 0,
                    "Draws the game's shadow maps at 2x or 4x their size: sharper, steadier shadow edges without the "
                    "stair steps. Costs some GPU time and video memory (Ultra: about 300 MB more). Switch: as on the "
-                   "Switch. Applies from the next area loaded.", false);
+                   "Switch. Applies after restarting the game.", false);
     }
     opt_toggle("Smooth color gradients", &g_settings.deband, true,
                "Fixes color banding: in night skies, fog, water and dark rooms the game's colors change in visible steps "

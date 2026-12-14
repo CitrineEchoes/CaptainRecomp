@@ -182,7 +182,7 @@ High (2x) ||| Alto (2x)
 Ultra (4x) ||| Ultra (4x)
 Shadow quality ||| Qualidade das sombras
 Draw distance ||| Distância de visão
-Draws the game's shadow maps at 2x or 4x their size: sharper, steadier shadow edges without the stair steps. Costs some GPU time and video memory (Ultra: about 300 MB more). Switch: as on the Switch. Applies from the next area loaded. ||| Desenha os mapas de sombra do jogo com 2x ou 4x o tamanho: bordas de sombra mais nítidas e estáveis, sem degraus. Custa algum tempo de GPU e memória de vídeo (Ultra: cerca de 300 MB a mais). Switch: como no Switch. Aplica-se a partir da próxima área carregada.
+Draws the game's shadow maps at 2x or 4x their size: sharper, steadier shadow edges without the stair steps. Costs some GPU time and video memory (Ultra: about 300 MB more). Switch: as on the Switch. Applies after restarting the game. ||| Desenha os mapas de sombra do jogo com 2x ou 4x o tamanho: bordas de sombra mais nítidas e estáveis, sem degraus. Custa algum tempo de GPU e memória de vídeo (Ultra: cerca de 300 MB a mais). Switch: como no Switch. Aplica-se ao reiniciar o jogo.
 Early frame hand-off ||| Entrega antecipada de quadros
 Multithreaded rendering ||| Renderização multithread
 Only set up shaders seen before ||| Preparar só shaders já vistos

@@ -218,6 +218,8 @@ static float shadow_factor(void) {
     int q = env > 0 ? env : g_settings.shadow_quality == 2 ? 4 : g_settings.shadow_quality == 1 ? 2 : 1;
     return q >= 4 ? 4.0f : q >= 2 ? 2.0f : 1.0f;
 }
+static float shadow_map_scale;  // the size the shadow map was made at (Captain Toad makes one, at the start)
+float shadow_map_drawn_scale(void) { return shadow_map_scale; }
 // Half-size effects (tests): the game draws some effects into half-size (800x450) targets - Sand's dust and sand clouds
 // over a half-size copy of the depth, the Wooded Kingdom's light shafts' source - and lays them over its picture.
 // CTOAD_HALF_FULL=1 draws those at the picture's full size. Tried as a setting for 1.0.0 and left out: in Sand,
@@ -328,6 +330,19 @@ static __thread bool t_prefetch;  // (vk_tex_prefetch, below) uploading ahead of
 static void count_image(TexBackend *b);  // (the menu's memory estimates: below)
 static void create_image(NvnTexture *t, TexBackend *b) {
     VkFmt mf = fmt_of(t->format);
+    {   // Shadow quality High / Ultra: Captain Toad's G-buffer target with the scene's linear depth (RG16F, 1920x1080 -
+        // only drawn: scalable) kept in 32-bit floats. Its light pass rebuilds each pixel's position from it: in half
+        // floats that position comes in steps, and the shadows' edges in a saw, at any shadow-map size (owner
+        // 2026-12-14). CTOAD_GBUF_DEPTH32=0/1 (tests) overrides.
+        static int env = -2;
+        if (env == -2) env = getenv("CTOAD_GBUF_DEPTH32") ? atoi(getenv("CTOAD_GBUF_DEPTH32")) : -1;
+        bool on = env >= 0 ? env != 0 : shadow_factor() > 1;
+        if (on && game_is_captain_toad() && b->scalable && t->format == 0x11 && t->width >= 640) {
+            mf.vf = VK_FORMAT_R32G32_SFLOAT;
+            static int nlog;
+            if (nlog++ < 4) LOG("[res] %ux%u RG16F target kept in 32-bit floats\n", t->width, t->height);
+        }
+    }
     b->sx = b->scalable ? tex_factor(b, t, false) : 1;
     b->sy = b->scalable ? tex_factor(b, t, true) : 1;
     uint32_t tw = t->width ? t->width : 1, th = t->height ? t->height : 1;
@@ -682,6 +697,7 @@ static TexBackend *tex_backend(NvnTexture *t) {
             t->target, t->format, t->flags, t->samples, b->scalable);
     if (!b->scalable && tex_shadow_map(t) && shadow_factor() > 1) {
         b->scalable = b->shadow = true;
+        shadow_map_scale = shadow_factor();
         static int nlog;
         if (nlog++ < 8) LOG("[res] shadow map %ux%u (%u layers) drawn at %gx\n", t->width, t->height, t->target == 4 ? t->depth : 1,
                             tex_factor(b, t, false));

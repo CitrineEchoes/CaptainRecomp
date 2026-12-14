@@ -182,7 +182,7 @@ High (2x) ||| 高 (2x)
 Ultra (4x) ||| 超高 (4x)
 Shadow quality ||| 阴影质量
 Draw distance ||| 视距
-Draws the game's shadow maps at 2x or 4x their size: sharper, steadier shadow edges without the stair steps. Costs some GPU time and video memory (Ultra: about 300 MB more). Switch: as on the Switch. Applies from the next area loaded. ||| 以 2 倍或 4 倍尺寸绘制游戏的阴影贴图：阴影边缘更锐利、更稳定，没有阶梯感。消耗一些 GPU 时间和显存（超高：约多占 300 MB）。Switch：与 Switch 相同。从下一个加载的场景起生效。
+Draws the game's shadow maps at 2x or 4x their size: sharper, steadier shadow edges without the stair steps. Costs some GPU time and video memory (Ultra: about 300 MB more). Switch: as on the Switch. Applies after restarting the game. ||| 以 2 倍或 4 倍尺寸绘制游戏的阴影贴图：阴影边缘更锐利、更稳定，没有阶梯感。消耗一些 GPU 时间和显存（超高：约多占 300 MB）。Switch：与 Switch 相同。重新启动游戏后生效。
 Early frame hand-off ||| 提前交帧
 Multithreaded rendering ||| 多线程渲染
 Only set up shaders seen before ||| 仅预置已见过的着色器

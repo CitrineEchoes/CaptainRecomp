@@ -162,6 +162,7 @@ VmaMemoryUsage vk_tex_memory_usage(void);  // the game's textures: GPU memory, o
 void vk_tex_memory(uint64_t out[3]);  // the game's textures' bytes: [0] internal-resolution targets, [1] shadow maps, [2] rest
 VkFormat vk_format(uint32_t nvn_format);
 bool vk_format_alpha_one(uint32_t nvn_format);
+float shadow_map_drawn_scale(void);  // the shadow map's scale as made (Shadow quality: 1, 2 or 4; 0 before it is made)
 // View of t (optionally through an NVN texture view) for rendering or sampling.
 VkImageView vk_view(NvnTexture *t, const NvnTextureView *v, bool has_view, bool render, int want_textype);
 VkImageView vk_storage_view(NvnTexture *t, const NvnTextureView *v, const ShaderImage *img);

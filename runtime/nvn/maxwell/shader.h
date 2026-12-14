@@ -64,6 +64,9 @@ typedef struct {
                             // 8 ALWAYS = none): colour target 0's alpha against the draw's alpha reference (the Tint
                             // uniform's ltint[2].x), a failing fragment discarded. A layout's alpha compare (the title's
                             // dot wipe) uses it. In the padding, as above.
+    uint8_t shadow_sharp;   // (fragment, GLSL; Captain Toad) Shadow quality High / Ultra: the light pass without its
+                            // normal offset (the shadow map drawn with a depth bias instead: exec.c) and each
+                            // shadow-map compare a disc (translate.c cbuf_ref, sharpShadow). In the padding, as above.
 } ShaderKey;
 
 typedef struct {

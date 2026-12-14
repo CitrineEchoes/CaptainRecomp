@@ -193,7 +193,7 @@ High (2x) ||| 높음 (2x)
 Ultra (4x) ||| 울트라 (4x)
 Shadow quality ||| 그림자 품질
 Draw distance ||| 표시 거리
-Draws the game's shadow maps at 2x or 4x their size: sharper, steadier shadow edges without the stair steps. Costs some GPU time and video memory (Ultra: about 300 MB more). Switch: as on the Switch. Applies from the next area loaded. ||| 게임의 그림자 맵을 2배 또는 4배 크기로 그립니다: 계단 현상 없이 더 선명하고 안정적인 그림자 가장자리. GPU 시간과 비디오 메모리를 조금 더 씁니다(울트라: 약 300 MB 추가). Switch: Switch와 같음. 다음에 불러오는 지역부터 적용됩니다.
+Draws the game's shadow maps at 2x or 4x their size: sharper, steadier shadow edges without the stair steps. Costs some GPU time and video memory (Ultra: about 300 MB more). Switch: as on the Switch. Applies after restarting the game. ||| 게임의 그림자 맵을 2배 또는 4배 크기로 그립니다: 계단 현상 없이 더 선명하고 안정적인 그림자 가장자리. GPU 시간과 비디오 메모리를 조금 더 씁니다(울트라: 약 300 MB 추가). Switch: Switch와 같음. 게임을 다시 시작하면 적용됩니다.
 Early frame hand-off ||| 빠른 프레임 전달
 Multithreaded rendering ||| 멀티스레드 렌더링
 Only set up shaders seen before ||| 이전에 본 셰이더만 미리 준비

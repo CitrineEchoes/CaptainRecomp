@@ -1678,9 +1678,18 @@ static const struct { const char *arc, *name; int slot; const char *like; int pl
     // (the same A as a single Joy-Con's - the right one of the four, filled: the game shows it with two players, player 1
     // on a Joy-Con (L) - input.c; on the book's level picture too. Owner 2026-12-13)
     {"IconAParts", "SKP_BtnIcnGenericR^t", BIND_A},
+    // (... and the left Joy-Con's: its right arrow, the A's place held sideways - the same windows' third picture)
+    {"IconAParts", "SKP_BtnIcnArrowR2^t", BIND_A},
     {"ButtonBackParts", "SKP_BtnIcnB1^t", BIND_B},      // (the back button)
+    // (... and its single Joy-Con's - the four, the bottom one filled: pane img_iconGenericD, shown with two players as
+    // the A's GenericR above; owner 2026-12-13, player 2 on a DualSense - and the left Joy-Con's down arrow, pane
+    // img_iconArrowD of the same button)
+    {"ButtonBackParts", "SKP_BtnIcnS^t", BIND_B},
+    {"ButtonBackParts", "SKP_BtnIcnArrowD^t", BIND_B},
     {"AmiiboButtonParts", "SKP_BtnIcnPlus^t", BIND_PLUS},
+    {"AmiiboButtonParts", "SKP_BtnIcnSL^t", BIND_PLUS},  // (a single Joy-Con's for the same button)
     {"ButtonPixelToadParts", "SKP_BtnIcnZR^t", BIND_ZR},
+    {"ButtonPixelToadParts", "SKP_BtnIcnSR^t", BIND_ZR},  // (a single Joy-Con's for the same button)
     // (the guide balloons; with two players on different devices, the ZR of a balloon the game marks player 2's - its
     // pink ring - is shown in the picture of the Switch held in hand, never shown here (always docked), made player 2's
     // ZR: hle/captain_toad.c point_icon. Owner 2026-12-13: a balloon each, each its player's button)

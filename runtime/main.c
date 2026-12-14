@@ -259,6 +259,10 @@ int main(int argc, char **argv) {
         for (size_t i = 0; i < sizeof vars / sizeof *vars && strlen(line) < sizeof line - 64; i++)
             if (getenv(vars[i])) snprintf(line + strlen(line), sizeof line - strlen(line), " %s=%s", vars[i], getenv(vars[i]));
         if (line[0]) LOG("[start]%s\n", line);
+        // (not in the shader preparation's own processes: one per round, all in cache/prepare.log)
+        bool prep_child = false;
+        for (int i = 1; i < argc; i++) prep_child |= !strcmp(argv[i], "--prepare-shaders");
+        if (!prep_child) diagnostics_log_system();
     }
     if (getenv("CTOAD_MEM_TRACE")) SDL_DetachThread(SDL_CreateThread(mem_trace, "memtrace", NULL));
 #ifdef _WIN32

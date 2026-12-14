@@ -9,6 +9,12 @@
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
+#ifndef _WIN32
+#include <sys/utsname.h>
+#endif
+#ifdef __APPLE__
+#include <sys/sysctl.h>
+#endif
 #if defined(__i386__) || defined(__x86_64__)
 #include <cpuid.h>
 #endif
@@ -212,6 +218,192 @@ static void cpu_features(char *out, size_t n) {
 #endif
 }
 
+// ---- The log's first lines: this PC (2026-12-14: a Steam Deck's and a Legion Go 2's problems took days of asking
+// for files by hand). What the machine is, its system, processor, memory and how the game was started - nothing
+// personal (no user, host or serial number).
+
+static void trim(char *s) {
+    s[strcspn(s, "\r\n")] = 0;
+    for (size_t n = strlen(s); n && (s[n - 1] == ' ' || s[n - 1] == '\t'); n--) s[n - 1] = 0;
+}
+
+// (a maker's placeholder in the firmware, not a name)
+static bool placeholder(const char *s) {
+    static const char *const junk[] = {"To be filled", "Default string", "System Product Name", "System Version",
+                                       "System manufacturer", "Not Applicable", "Not Specified", "None", "O.E.M."};
+    if (strlen(s) < 2) return true;
+    for (size_t i = 0; i < sizeof junk / sizeof *junk; i++)
+        if (strstr(s, junk[i])) return true;
+    return false;
+}
+
+static void add_word(char *out, size_t n, const char *word) {
+    char w[128];
+    snprintf(w, sizeof w, "%s", word);
+    trim(w);
+    if (placeholder(w) || strstr(out, w)) return;  // (a model already in the maker's name or the other way round)
+    size_t len = strlen(out);
+    snprintf(out + len, n - len, "%s%s", len ? " " : "", w);
+}
+
+#ifdef __linux__
+static bool read_line(const char *path, char *out, size_t n) {
+    FILE *f = fopen(path, "r");
+    if (!f) return false;
+    bool ok = fgets(out, (int)n, f) != NULL;
+    fclose(f);
+    if (ok) trim(out);
+    return ok && out[0];
+}
+#endif
+
+static void machine_name(char *out, size_t n) {
+    out[0] = 0;
+#ifdef __linux__
+    static const char *const dmi[] = {"/sys/class/dmi/id/sys_vendor", "/sys/class/dmi/id/product_name",
+                                      "/sys/class/dmi/id/product_version"};
+    char v[128];
+    for (size_t i = 0; i < 3; i++)
+        if (read_line(dmi[i], v, sizeof v)) add_word(out, n, v);
+    if (!out[0] && read_line("/proc/device-tree/model", v, sizeof v)) add_word(out, n, v);  // (ARM boards)
+#elif defined(_WIN32)
+    static const char *const names[] = {"SystemManufacturer", "SystemProductName", "SystemFamily"};
+    for (size_t i = 0; i < 3; i++) {
+        char v[128];
+        DWORD size = sizeof v;
+        if (RegGetValueA(HKEY_LOCAL_MACHINE, "HARDWARE\\DESCRIPTION\\System\\BIOS", names[i], RRF_RT_REG_SZ, NULL, v,
+                         &size) == ERROR_SUCCESS)
+            add_word(out, n, v);
+    }
+#elif defined(__APPLE__)
+    char v[128];
+    size_t size = sizeof v;
+    if (!sysctlbyname("hw.model", v, &size, NULL, 0)) add_word(out, n, v);
+#endif
+    if (!out[0]) snprintf(out, n, "unknown");
+}
+
+static void os_name(char *out, size_t n) {
+    snprintf(out, n, "%s", SDL_GetPlatform());
+#ifdef _WIN32
+    LONG (WINAPI *version)(OSVERSIONINFOW *) = (void *)GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "RtlGetVersion");
+    OSVERSIONINFOW v = {.dwOSVersionInfoSize = sizeof v};
+    if (version && !version(&v)) snprintf(out, n, "Windows %lu.%lu build %lu", v.dwMajorVersion, v.dwMinorVersion, v.dwBuildNumber);
+#else
+    char name[128] = "";
+#ifdef __linux__
+    // (the host's: in Steam's runtime or a flatpak /etc/os-release is the container's)
+    static const char *const files[] = {"/run/host/os-release", "/etc/os-release", "/usr/lib/os-release"};
+    for (size_t i = 0; i < 3 && !name[0]; i++) {
+        FILE *f = fopen(files[i], "r");
+        if (!f) continue;
+        char line[256];
+        while (fgets(line, sizeof line, f))
+            if (!strncmp(line, "PRETTY_NAME=", 12)) {
+                char *v = line + 12;
+                trim(v);
+                if (*v == '"' || *v == '\'') { v++; size_t l = strlen(v); if (l && (v[l - 1] == '"' || v[l - 1] == '\'')) v[l - 1] = 0; }
+                snprintf(name, sizeof name, "%s", v);
+                break;
+            }
+        fclose(f);
+    }
+#elif defined(__APPLE__)
+    char ver[64];
+    size_t vs = sizeof ver;
+    if (!sysctlbyname("kern.osproductversion", ver, &vs, NULL, 0)) snprintf(name, sizeof name, "macOS %s", ver);
+#endif
+    struct utsname u;
+    bool have_u = uname(&u) == 0;
+    if (name[0] && have_u) snprintf(out, n, "%s (%s %s, %s)", name, u.sysname, u.release, u.machine);
+    else if (name[0]) snprintf(out, n, "%s", name);
+    else if (have_u) snprintf(out, n, "%s %s (%s)", u.sysname, u.release, u.machine);
+#endif
+}
+
+static void memory_line(char *out, size_t n) {
+    unsigned long long total = 0, avail = 0, swap = 0, swap_free = 0;
+#ifdef __linux__
+    FILE *f = fopen("/proc/meminfo", "r");
+    char line[128];
+    unsigned long long v;
+    while (f && fgets(line, sizeof line, f)) {
+        if (sscanf(line, "MemTotal: %llu kB", &v) == 1) total = v << 10;
+        else if (sscanf(line, "MemAvailable: %llu kB", &v) == 1) avail = v << 10;
+        else if (sscanf(line, "SwapTotal: %llu kB", &v) == 1) swap = v << 10;
+        else if (sscanf(line, "SwapFree: %llu kB", &v) == 1) swap_free = v << 10;
+    }
+    if (f) fclose(f);
+#elif defined(_WIN32)
+    MEMORYSTATUSEX m = {.dwLength = sizeof m};
+    if (GlobalMemoryStatusEx(&m)) {
+        total = m.ullTotalPhys, avail = m.ullAvailPhys;
+        // (the page file: the commit limit beyond RAM)
+        swap = m.ullTotalPageFile > m.ullTotalPhys ? m.ullTotalPageFile - m.ullTotalPhys : 0;
+        swap_free = m.ullAvailPageFile > m.ullAvailPhys ? m.ullAvailPageFile - m.ullAvailPhys : 0;
+    }
+#elif defined(__APPLE__)
+    uint64_t mem = 0;
+    size_t size = sizeof mem;
+    if (!sysctlbyname("hw.memsize", &mem, &size, NULL, 0)) total = mem;
+#endif
+    if (!total) total = plat_total_ram();
+    if (!avail) avail = plat_available_ram();
+    const double gb = 1024.0 * 1024 * 1024;
+    int len = snprintf(out, n, "%.1f GB RAM (%.1f GB free)", total / gb, avail / gb);
+#ifdef _WIN32
+    const char *swap_name = "page file";
+#else
+    const char *swap_name = "swap";
+#endif
+    if (len > 0 && (size_t)len < n) {
+        if (swap) snprintf(out + len, n - len, ", %s %.1f GB (%.1f GB free)", swap_name, swap / gb, swap_free / gb);
+#ifndef __APPLE__
+        else snprintf(out + len, n - len, ", no %s", swap_name);
+#endif
+    }
+}
+
+// How the game was started: by what, under Steam, in a container, gamescope, an AppImage; the desktop session
+static void launch_line(char *out, size_t n) {
+    snprintf(out, n, "by %s", parent);
+    size_t len = strlen(out);
+#define ADD(...) do { if (len < n) { int k_ = snprintf(out + len, n - len, __VA_ARGS__); if (k_ > 0) len += (size_t)k_; } } while (0)
+    const char *e;
+    if ((e = getenv("SteamGameId")) && *e) ADD(", Steam (game id %s)", e);
+    else if ((e = getenv("SteamAppId")) && *e) ADD(", Steam (app %s)", e);
+    else if (getenv("STEAM_COMPAT_CLIENT_INSTALL_PATH") || getenv("SteamEnv")) ADD(", Steam");
+#ifdef __linux__
+    struct stat st;
+    if ((e = getenv("FLATPAK_ID")) && *e) ADD(", flatpak %s", e);
+    else if (stat("/.flatpak-info", &st) == 0) ADD(", flatpak");
+    if (getenv("PRESSURE_VESSEL_RUNTIME") || stat("/run/pressure-vessel", &st) == 0) ADD(", Steam Linux Runtime");
+    if (getenv("GAMESCOPE_WAYLAND_DISPLAY")) ADD(", gamescope");
+    if ((e = getenv("APPIMAGE")) && *e) ADD(", AppImage");
+    const char *type = getenv("XDG_SESSION_TYPE"), *desk = getenv("XDG_CURRENT_DESKTOP");
+    if ((type && *type) || (desk && *desk))
+        ADD("; session %s%s%s", type && *type ? type : "", type && *type && desk && *desk ? " " : "", desk && *desk ? desk : "");
+    else if (getenv("WAYLAND_DISPLAY")) ADD("; session wayland");
+    else if (getenv("DISPLAY")) ADD("; session x11");
+#endif
+#undef ADD
+}
+
+void diagnostics_log_system(void) {
+    char machine[256], os[256], cpu[128], feats[128], mem[160], launch[384];
+    machine_name(machine, sizeof machine);
+    os_name(os, sizeof os);
+    cpu_description(cpu);
+    cpu_features(feats, sizeof feats);
+    memory_line(mem, sizeof mem);
+    launch_line(launch, sizeof launch);
+    fprintf(stderr, "[system] machine: %s\n", machine);
+    fprintf(stderr, "[system] OS: %s\n", os);
+    fprintf(stderr, "[system] CPU: %s, %d logical processors (%s)\n", cpu, SDL_GetNumLogicalCPUCores(), feats);
+    fprintf(stderr, "[system] memory: %s\n", mem);
+    fprintf(stderr, "[system] started %s\n", launch);
+}
+
 static bool has(const char *s, const char *a) { return strstr(s, a) != NULL; }
 
 // crashed: false for a report made from the menu with nothing wrong
@@ -385,13 +577,9 @@ static bool write_report(char *path, size_t capacity, bool crash) {
     if (!out) { close(fd); remove(path); path[0] = 0; return false; }
     char cpu[128];
     cpu_description(cpu);
-    char os[128];
-    snprintf(os, sizeof os, "%s", SDL_GetPlatform());
-#ifdef _WIN32
-    LONG (WINAPI *version)(OSVERSIONINFOW *) = (void *)GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "RtlGetVersion");
-    OSVERSIONINFOW v = {.dwOSVersionInfoSize = sizeof v};
-    if (version && !version(&v)) snprintf(os, sizeof os, "Windows %lu.%lu build %lu", v.dwMajorVersion, v.dwMinorVersion, v.dwBuildNumber);
-#endif
+    char os[256], machine[256];
+    os_name(os, sizeof os);
+    machine_name(machine, sizeof machine);
     // ---- Summary: what a player or a developer reads first (format 2, 2026-11-17; 3: the reason first, 2026-11-19)
     extern uint64_t renderer_present_count(void);
     Module *main = loader_module("main");
@@ -434,9 +622,9 @@ static bool write_report(char *path, size_t capacity, bool crash) {
             g_settings.frame_gen == FG_FSR ? "AMD FSR" : g_settings.frame_gen == FG_DLSS ? "NVIDIA DLSS" : "off",
             (unsigned long long)(plat_resident_bytes() >> 20), (unsigned long long)(plat_private_bytes() >> 20),
             (unsigned long long)(plat_total_ram() >> 20), game, build_id, parent, signature);
-    fprintf(out, "=== This PC ===\nApp: %s\nExecutable fingerprint: %s\nUTC: %s\nOS: %s\n"
+    fprintf(out, "=== This PC ===\nApp: %s\nExecutable fingerprint: %s\nUTC: %s\nMachine: %s\nOS: %s\n"
                  "CPU: %s (%s)\nLogical processors: %d\nRAM: %llu MiB\nGPU / driver: %s\n"
-                 "Fault: %s\n", APP_VERSION, build, date, os, cpu, feats, SDL_GetNumLogicalCPUCores(),
+                 "Fault: %s\n", APP_VERSION, build, date, machine, os, cpu, feats, SDL_GetNumLogicalCPUCores(),
                  (unsigned long long)(plat_total_ram() >> 20), atomic_load(&gpu_ready) ? gpu : "unavailable (see log)",
                  faulted ? fault : "no processor exception (see Crash reason at the top, and the log's last lines)");
     if (main) {

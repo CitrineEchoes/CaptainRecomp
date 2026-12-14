@@ -163,6 +163,32 @@ static void create_instance(void) {
         r = create(&ci, NULL, &g_vk.inst);
     }
     if (r != VK_SUCCESS) FATAL("vkCreateInstance: %d (is a Vulkan 1.3 driver installed?)\n", r);
+    {   // (the log: the Vulkan layers on this system - Steam's overlay and Fossilize, gamescope's, MangoHud, OBS... load
+        // themselves into the game, and the variables that switch layers on or off)
+        uint32_t nl = 0;
+        vkEnumerateInstanceLayerProperties(&nl, NULL);
+        VkLayerProperties *lp = calloc(nl ? nl : 1, sizeof *lp);
+        vkEnumerateInstanceLayerProperties(&nl, lp);
+        char line[2048] = "";
+        size_t len = 0;
+        for (uint32_t i = 0; i < nl && len < sizeof line - 1; i++) {
+            int k = snprintf(line + len, sizeof line - len, "%s%s", i ? ", " : "", lp[i].layerName);
+            if (k > 0) len += (size_t)k;
+        }
+        free(lp);
+        LOG("[vk] layers on this system: %s\n", nl ? line : "none");
+        static const char *const vars[] = {"VK_INSTANCE_LAYERS", "VK_LOADER_LAYERS_ENABLE", "VK_LOADER_LAYERS_DISABLE",
+                                           "VK_ICD_FILENAMES", "VK_DRIVER_FILES", "DISABLE_VK_LAYER_VALVE_steam_overlay_1",
+                                           "DISABLE_VK_LAYER_VALVE_steam_fossilize_1", "MANGOHUD", "ENABLE_VKBASALT"};
+        line[0] = 0, len = 0;
+        for (size_t i = 0; i < sizeof vars / sizeof *vars && len < sizeof line - 1; i++) {
+            const char *v = getenv(vars[i]);
+            if (!v) continue;
+            int k = snprintf(line + len, sizeof line - len, " %s=%s", vars[i], v);
+            if (k > 0) len += (size_t)k;
+        }
+        if (line[0]) LOG("[vk] layer settings:%s\n", line);
+    }
     if (validate) {
         PFN_vkCreateDebugUtilsMessengerEXT f =
             (PFN_vkCreateDebugUtilsMessengerEXT)vkGetInstanceProcAddr(g_vk.inst, "vkCreateDebugUtilsMessengerEXT");
@@ -270,6 +296,7 @@ static void pick_device(void) {
              g_vk.props.vendorID, g_vk.props.deviceID, VK_API_VERSION_MAJOR(g_vk.props.apiVersion),
              VK_API_VERSION_MINOR(g_vk.props.apiVersion), VK_API_VERSION_PATCH(g_vk.props.apiVersion));
     diagnostics_gpu(info);
+    LOG("[vk] driver: %s\n", info);
 #ifndef _WIN32
     // RADV on Rembrandt (Radeon 660M / 680M, Mesa 26.0.5; #139): the GPU reset at the opening's first 3D frame ("the
     // context is innocent") with pipeline libraries on and textures' ASTC decoded on the GPU; with both off it plays

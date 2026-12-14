@@ -644,6 +644,7 @@ Starts without compiling. The shaders are made while you play, which shows as sh
 %d:%02d so far, about %d:%02d left in this step ||| %d:%02d 경과, 이 단계는 약 %d:%02d 남음
 %d:%02d so far ||| %d:%02d 경과
 The game closed unexpectedly last time ||| 지난번에 게임이 예기치 않게 종료되었습니다
+No error was recorded: the system may have ended the game (for example, when it ran out of memory), or it was forced to close. ||| 기록된 오류가 없습니다. 시스템이 게임을 종료했거나(예: 메모리 부족) 강제로 종료되었을 수 있습니다.
 Continue to the game ||| 게임으로 계속
 Could not copy it. Attach the file instead. ||| 복사할 수 없습니다. 대신 파일을 첨부하세요.
 To report it: paste its text into the bug report. ||| 신고하려면 내용을 버그 보고서에 붙여 넣으세요.

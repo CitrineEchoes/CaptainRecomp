@@ -10,6 +10,7 @@
 #include <time.h>
 #include <unistd.h>
 #ifndef _WIN32
+#include <signal.h>
 #include <sys/utsname.h>
 #endif
 #ifdef __APPLE__
@@ -41,6 +42,12 @@ static uint64_t where_off;
 static atomic_bool where_ready;
 static uint64_t start_ns;          // (the session's length in a report)
 static char parent[96] = "unknown";  // what started the game: Explorer, a launcher, Steam...
+// A report about the previous session (diagnostics_session_check): its log instead of this one's
+static const char *prev_log;
+static bool prev_session;
+#define PREV_SESSION_REASON "No error was recorded: the system may have ended the game (for example, when it ran out " \
+                            "of memory), or it was forced to close."
+static const char *report_log(void) { return prev_session ? (prev_log ? prev_log : "") : plat_log_path(); }
 
 void diagnostics_fault_where(const char *sym, uint64_t off) {
     snprintf(where_sym, sizeof where_sym, "%s", sym && *sym ? sym : "?");
@@ -162,7 +169,7 @@ static const char *place_of(bool located) {
 // The log's last "FATAL: " line, or its last "*** " line (an exception, abort()) when that came later
 static bool last_error_line(char *out, size_t n) {
     out[0] = 0;
-    const char *log = plat_log_path();
+    const char *log = report_log();
     if (!log || !*log) return false;
     fflush(stderr);
     FILE *f = fopen(log, "rb");
@@ -422,6 +429,12 @@ static void classify(bool crashed, char *head, size_t hn, char *advice, size_t a
     long long low = memory_low_mb();
     snprintf(advice, an, "Attach this report to a bug report.");
     snprintf(detail, dn, "%s", error ? line : faulted ? fault_short : "none recorded (see the log's last lines)");
+    if (prev_session) {  // (nothing of this process: the last session's log only)
+        snprintf(head, hn, "%s", PREV_SESSION_REASON);
+        snprintf(advice, an, "If it happens again, attach this report: the log's last lines show what the game was doing.");
+        if (!error) snprintf(detail, dn, "none recorded (see the log's last lines)");
+        return;
+    }
 #ifdef _WIN32
     const char *driver = "Install the latest graphics driver (NVIDIA, AMD or Intel).";
 #else
@@ -595,6 +608,11 @@ static bool write_report(char *path, size_t capacity, bool crash) {
     classify(crash, head, sizeof head, advice, sizeof advice, detail, sizeof detail);
     cpu_features(feats, sizeof feats);
     fprintf(out, "Crash reason: %s\nWhat to try: %s\nError: %s\n\n", head, advice, detail);
+    if (prev_session) {  // (made at the next start: this process's frame, memory and fault say nothing about it)
+        fprintf(out, "CaptainRecomp %s crash report (format 3)\n\n=== Summary ===\n"
+                     "What happened: the previous session ended without closing the game and without an error; this "
+                     "report was made at the next start\nGame: Captain Toad: Treasure Tracker\n\n", APP_VERSION);
+    } else {
     static const char *const tech[TEMPORAL_BACKEND_COUNT] = {"NVIDIA DLSS", "AMD FSR 3.1", "AMD FSR 4", "Intel XeSS", "AMD FSR 2"};
     static const char *const modes[DLSS_MODE_COUNT] = {"off", "native AA", "quality", "balanced", "performance"};
     int tb = g_settings.temporal_backend, tm = *settings_temporal_mode();
@@ -622,6 +640,7 @@ static bool write_report(char *path, size_t capacity, bool crash) {
             g_settings.frame_gen == FG_FSR ? "AMD FSR" : g_settings.frame_gen == FG_DLSS ? "NVIDIA DLSS" : "off",
             (unsigned long long)(plat_resident_bytes() >> 20), (unsigned long long)(plat_private_bytes() >> 20),
             (unsigned long long)(plat_total_ram() >> 20), game, build_id, parent, signature);
+    }
     fprintf(out, "=== This PC ===\nApp: %s\nExecutable fingerprint: %s\nUTC: %s\nMachine: %s\nOS: %s\n"
                  "CPU: %s (%s)\nLogical processors: %d\nRAM: %llu MiB\nGPU / driver: %s\n"
                  "Fault: %s\n", APP_VERSION, build, date, machine, os, cpu, feats, SDL_GetNumLogicalCPUCores(),
@@ -635,7 +654,8 @@ static bool write_report(char *path, size_t capacity, bool crash) {
     fprintf(out, "Contains saved settings and a bounded log, copied as-is and including local paths. No process memory dump or additional game/key/save files are collected.\n");
     fflush(stderr);
     append_file(out, "Saved settings", settings_current_file(), 65536, false);
-    append_file(out, "Log (startup and most recent entries)", plat_log_path(), 1024 * 1024, true);
+    append_file(out, prev_session ? "Log of the previous session (startup and most recent entries)" :
+                     "Log (startup and most recent entries)", report_log(), 1024 * 1024, true);
     bool ok = !ferror(out);
     if (fclose(out)) ok = false;
     if (!ok) { remove(path); path[0] = 0; }
@@ -670,11 +690,115 @@ static void marker_write(const char *name, const char *reason, bool seen) {
 }
 
 bool diagnostics_capture_crash(char *path, size_t capacity) {
+    diagnostics_session_end();  // (reported here: not again at the next start)
     if (!write_report(path, capacity, true)) return false;
     char head[256], advice[8], detail[8];
     classify(true, head, sizeof head, advice, sizeof advice, detail, sizeof detail);
     const char *a = strrchr(path, '/'), *b = strrchr(path, '\\');
     marker_write((a > b ? a : b) + 1, head, false);
+    return true;
+}
+
+// ---- A session that ended without closing (2026-12-14): the system's out-of-memory killer, a power cut, a forced
+// close, leave no report and no error in the log. reports/.session is there while the game runs - its process id and
+// its log - and goes when it closes (plat_terminate, plat_exec) or a crash is reported; found at the next start, it
+// becomes a report from that session's log (rotated to name.1.log by then) and the last crash's notice.
+static bool session_path(char *marker, size_t n) {
+    char directory[1024];
+    if (!report_directory(directory)) return false;
+    return snprintf(marker, n, "%s/.session", directory) < (int)n;
+}
+
+static char session_marker[1100];
+
+void diagnostics_session_begin(void) {
+    char directory[1024];
+    if (!report_directory(directory) || !session_path(session_marker, sizeof session_marker)) return;
+    mkdir(directory, 0755);
+#ifdef _WIN32
+    SetFileAttributesA(session_marker, FILE_ATTRIBUTE_NORMAL);
+    unsigned long pid = (unsigned long)GetCurrentProcessId();
+#else
+    unsigned long pid = (unsigned long)getpid();
+#endif
+    FILE *out = fopen(session_marker, "wb");
+    if (!out) { session_marker[0] = 0; return; }
+    fprintf(out, "%lu\n%s\n", pid, plat_log_path());
+    fclose(out);
+#ifdef _WIN32
+    SetFileAttributesA(session_marker, FILE_ATTRIBUTE_HIDDEN);
+#endif
+}
+
+void diagnostics_session_end(void) {
+    if (!session_marker[0]) return;
+#ifdef _WIN32
+    SetFileAttributesA(session_marker, FILE_ATTRIBUTE_NORMAL);
+#endif
+    remove(session_marker);
+    session_marker[0] = 0;
+}
+
+// (the game itself still running with that id: a second start, not an ended session)
+static bool game_running(unsigned long pid) {
+#ifdef _WIN32
+    if (pid == (unsigned long)GetCurrentProcessId()) return true;
+    HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, (DWORD)pid);
+    if (!h) return false;
+    DWORD code = 0;
+    char name[MAX_PATH];
+    DWORD len = sizeof name;
+    bool alive = GetExitCodeProcess(h, &code) && code == STILL_ACTIVE && QueryFullProcessImageNameA(h, 0, name, &len) &&
+                 strstr(name, "CaptainToad");
+    CloseHandle(h);
+    return alive;
+#else
+    if (pid == (unsigned long)getpid()) return true;  // (plat_exec on Linux / macOS keeps the id)
+    if (kill((pid_t)pid, 0) != 0) return false;
+#ifdef __linux__
+    char path[64], exe[1024];
+    snprintf(path, sizeof path, "/proc/%lu/exe", pid);
+    ssize_t n = readlink(path, exe, sizeof exe - 1);
+    if (n <= 0) return errno == EACCES;  // (not ours to read: someone else's process, kept as running)
+    exe[n] = 0;
+    return strstr(exe, "CaptainToad") != NULL;
+#else
+    return true;
+#endif
+#endif
+}
+
+bool diagnostics_session_check(void) {
+    char marker[1100], line[1100] = "", log[1100] = "";
+    if (!session_path(marker, sizeof marker)) return false;
+    FILE *in = fopen(marker, "rb");
+    if (!in) return false;
+    unsigned long pid = 0;
+    bool read = fgets(line, sizeof line, in) && sscanf(line, "%lu", &pid) == 1;
+    if (read && fgets(log, sizeof log, in)) log[strcspn(log, "\r\n")] = 0;
+    fclose(in);
+    if (read && game_running(pid)) return false;
+#ifdef _WIN32
+    SetFileAttributesA(marker, FILE_ATTRIBUTE_NORMAL);
+#endif
+    remove(marker);
+    // That session's log: this start's log, when it is the same file, has moved it to name.1.log (plat_rotate_log)
+    static char prev[1100];
+    const char *now = plat_log_path();
+    size_t n = strlen(log);
+    if (n > 4 && now && !strcmp(now, log) && !strcmp(log + n - 4, ".log"))
+        snprintf(prev, sizeof prev, "%.*s.1.log", (int)(n - 4), log);
+    else snprintf(prev, sizeof prev, "%s", log);
+    prev_log = prev[0] ? prev : NULL;
+    prev_session = true;
+    char path[1200];
+    bool ok = write_report(path, sizeof path, true);
+    prev_session = false;
+    prev_log = NULL;
+    if (!ok) return false;
+    const char *a = strrchr(path, '/'), *b = strrchr(path, '\\');
+    marker_write((a > b ? a : b) + 1, PREV_SESSION_REASON, false);
+    fprintf(stderr, "[report] the last session ended without closing the game (process %lu): %s\n", pid, path);
     return true;
 }
 

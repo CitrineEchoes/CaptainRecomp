@@ -1055,7 +1055,7 @@ static void crash_page(float scale) {
     ImDrawList *dl = ImGui::GetWindowDrawList();
     pg_center(dl, cx, y, 26 * u, kWhiteCol, tr("The game closed unexpectedly last time"));
     y += 40 * u;
-    y += pg_wrap(dl, ImVec2(padx + w * 0.1f, y), w * 0.8f, 13 * u, kBodyCol, g_crash_reason, true) + 20 * u;
+    y += pg_wrap(dl, ImVec2(padx + w * 0.1f, y), w * 0.8f, 13 * u, kBodyCol, tr(g_crash_reason), true) + 20 * u;
     if (pg_button("Continue to the game", ImVec2(padx, y), w, true)) g_config_result = 1;
     y += 36 * u + 26 * u;
     const char *a = strrchr(g_crash_path, '/'), *b = strrchr(g_crash_path, '\\');

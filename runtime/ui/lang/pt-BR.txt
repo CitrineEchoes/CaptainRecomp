@@ -597,6 +597,7 @@ Starts without compiling. The shaders are made while you play, which shows as sh
 %d:%02d so far, about %d:%02d left in this step ||| %d:%02d até agora, faltam cerca de %d:%02d nesta etapa
 %d:%02d so far ||| %d:%02d até agora
 The game closed unexpectedly last time ||| O jogo fechou de forma inesperada da última vez
+No error was recorded: the system may have ended the game (for example, when it ran out of memory), or it was forced to close. ||| Nenhum erro foi registrado: o sistema pode ter encerrado o jogo (por exemplo, por falta de memória) ou ele foi fechado à força.
 Continue to the game ||| Continuar para o jogo
 Copied: paste it into the bug report (Ctrl+V). ||| Copiado: cole no relatório de erro (Ctrl+V).
 Copying... ||| Copiando...

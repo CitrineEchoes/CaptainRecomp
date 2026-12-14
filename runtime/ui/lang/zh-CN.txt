@@ -597,6 +597,7 @@ Starts without compiling. The shaders are made while you play, which shows as sh
 %d:%02d so far, about %d:%02d left in this step ||| 已用 %d:%02d，此步骤还剩约 %d:%02d
 %d:%02d so far ||| 已用 %d:%02d
 The game closed unexpectedly last time ||| 上次游戏意外关闭
+No error was recorded: the system may have ended the game (for example, when it ran out of memory), or it was forced to close. ||| 没有记录到错误：可能是系统结束了游戏（例如内存不足），或游戏被强制关闭。
 Continue to the game ||| 继续进入游戏
 Copied: paste it into the bug report (Ctrl+V). ||| 已复制：请粘贴到错误报告中（Ctrl+V）。
 Copying... ||| 正在复制...

@@ -471,6 +471,7 @@ Compiling the shaders ||| シェーダーをコンパイル中
 Stop and play ||| 中止してプレイ
 What is compiled so far is kept; the rest is made while you play. ||| ここまでのコンパイル結果は残ります。残りはプレイ中に作られます。
 The game closed unexpectedly last time ||| 前回、ゲームが予期せず終了しました
+No error was recorded: the system may have ended the game (for example, when it ran out of memory), or it was forced to close. ||| エラーは記録されていません。システムがゲームを終了させた（メモリ不足など）か、強制終了された可能性があります。
 Continue to the game ||| ゲームに進む
 Copied: paste it into the bug report (Ctrl+V). ||| コピーしました。不具合報告に貼り付けてください (Ctrl+V)。
 Copying... ||| コピー中...

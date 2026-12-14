@@ -6,7 +6,12 @@
 // Cache driver information while the device is healthy; crash reporting never
 // queries a lost device. A report contains text only, not process memory.
 void diagnostics_init(void);
-void diagnostics_log_system(void);  // the log's [system] lines: machine, OS, CPU, memory, how it was started
+void diagnostics_log_system(void);
+// reports/.session while the game runs: begin when it starts, end when it closes; check at the next start - a session
+// that ended without closing becomes a report and the last crash's notice (true: made)
+void diagnostics_session_begin(void);
+void diagnostics_session_end(void);
+bool diagnostics_session_check(void);  // the log's [system] lines: machine, OS, CPU, memory, how it was started
 void diagnostics_gpu(const char *description);
 void diagnostics_fault(const char *what, uint64_t address, uint64_t pc, uint64_t lr);
 bool diagnostics_write_report(char *path, size_t capacity);   // (from the menu: not a crash)

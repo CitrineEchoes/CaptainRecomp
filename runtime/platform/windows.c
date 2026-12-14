@@ -423,6 +423,7 @@ static void append_arg(char *out, size_t cap, const char *a) {
 #define PROC_THREAD_ATTRIBUTE_JOB_LIST 0x0002000D
 #endif
 void plat_exec(char *const argv[]) {
+    diagnostics_session_end();  // (closed as it should: the new process starts its own)
     PROCESS_INFORMATION pi;
     BOOL ok = FALSE;
     fflush(stdout);
@@ -703,7 +704,7 @@ bool plat_remove_tree(const char *dir) {
 }
 
 // End the process at once, skipping DLL teardown (from an atexit handler, after flushing). Exit status 0.
-void plat_terminate(void) { TerminateProcess(GetCurrentProcess(), 0); }
+void plat_terminate(void) { diagnostics_session_end(); TerminateProcess(GetCurrentProcess(), 0); }
 
 // CTOAD_SAMPLE=<file> (profiling): from the first plat_sample_this_thread() call, every thread of the process is
 // sampled ~1000 times a second - its instruction pointer and up to 7 callers (unwound through the modules' unwind

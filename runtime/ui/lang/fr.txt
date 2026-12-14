@@ -471,6 +471,7 @@ Compiling the shaders ||| Compilation des shaders
 Stop and play ||| Arrêter et jouer
 What is compiled so far is kept; the rest is made while you play. ||| Ce qui est déjà compilé est gardé ; le reste est créé pendant que vous jouez.
 The game closed unexpectedly last time ||| Le jeu s'est fermé de façon inattendue la dernière fois
+No error was recorded: the system may have ended the game (for example, when it ran out of memory), or it was forced to close. ||| Aucune erreur n'a été enregistrée : le système a peut-être fermé le jeu (par exemple, faute de mémoire), ou sa fermeture a été forcée.
 Continue to the game ||| Continuer vers le jeu
 Copied: paste it into the bug report (Ctrl+V). ||| Copié : collez-le dans le rapport de bug (Ctrl+V).
 Copying... ||| Copie...

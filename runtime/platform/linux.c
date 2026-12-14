@@ -317,6 +317,7 @@ static char **self_argv(void) {
 }
 
 void plat_exec(char *const argv[]) {
+    diagnostics_session_end();  // (closed as it should: the new process starts its own)
     if (argv) { execv(argv[0], argv); return; }
     char path[4096];
     char **av = self_argv();
@@ -651,6 +652,6 @@ bool plat_remove_tree(const char *dir) { return nftw(dir, rm_entry, 16, FTW_DEPT
 
 // End the process at once, skipping the library teardown: as on Windows, the GPU driver's threads crashed in exit()
 // while the game's threads still submitted work.
-void plat_terminate(void) { _exit(0); }
+void plat_terminate(void) { diagnostics_session_end(); _exit(0); }
 
 void plat_sample_this_thread(uint64_t now_ms) { (void)now_ms; }  // (Windows only)

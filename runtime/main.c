@@ -355,8 +355,12 @@ int main(int argc, char **argv) {
     // The game files: Captain Toad: Treasure Tracker 1.4 (README). Not set up yet (first start), or no game code built for this
     // version of the app (an update): the setup page (runtime/ui/setup.mm) - the player's own files copied in, the game
     // code recompiled here. A source checkout has extracted/ and build/ctoad_game.* already.
-    if (!setup_ready(root) && !setup_run(root)) return 0;
-    if (!config_run()) return 0;  // (only if there's something to ask: shaders to compile, the last crash - runtime/ui/setup.mm)
+    // (the last session ended without closing the game: a report from its log, shown by config_run's crash notice)
+    bool ready = setup_ready(root);
+    if (ready) diagnostics_session_check();
+    if (!ready && !setup_run(root)) return 0;
+    if (!config_run()) return 0;
+    diagnostics_session_begin();  // (reports/.session until the game closes)  // (only if there's something to ask: shaders to compile, the last crash - runtime/ui/setup.mm)
     // (a source checkout: the RomFS image made from extracted/romfs first if it isn't there yet, as --build-romfs)
     {
         char dir[1100], out[1100], why[256];

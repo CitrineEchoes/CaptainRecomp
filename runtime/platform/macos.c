@@ -17,6 +17,7 @@
 
 #include "../platform.h"
 #include "../rt.h"  // GUEST_LO / GUEST_HI (the window the aliases live in)
+#include "../diagnostics.h"
 
 static mach_timebase_info_data_t tb;
 
@@ -196,6 +197,7 @@ bool plat_exe_path(char *buf, size_t size) {
 }
 
 void plat_exec(char *const argv[]) {
+    diagnostics_session_end();  // (closed as it should: the new process starts its own)
     if (argv) { execv(argv[0], argv); return; }
     char path[4096];
     if (plat_exe_path(path, sizeof path)) execv(path, *_NSGetArgv());
@@ -310,4 +312,4 @@ bool plat_remove_tree(const char *dir) { return nftw(dir, rm_entry, 16, FTW_DEPT
 
 void plat_sample_this_thread(uint64_t now_ms) { (void)now_ms; }  // (Windows only)
 // (the Vulkan backend's quick exit - runtime/nvn/vulkan/device.c; the Metal one quits through exit()'s handlers)
-void vk_exit_now(void) { exit(0); }
+void vk_exit_now(void) { diagnostics_session_end(); exit(0); }

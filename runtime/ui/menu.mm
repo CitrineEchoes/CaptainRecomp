@@ -2196,7 +2196,7 @@ static void tab_about(void) {
                              "The same for up and down while you look through Toad's eyes.");
         if (camera) g_settings.camera_invert_set = true;
     };
-    auto aim_gyro_rows = [&]() {
+    auto aim_row = [&]() {
         {   // runtime/hle/input.c input_ct_aim (owner 2026-12-07: one way at a time)
             static const char *const names[] = {"Gyro", "Right stick", "Touchpad"};
             opt_choice("Move the cursor with", &g_settings.cursor_aim, names, 3, 0,
@@ -2206,6 +2206,8 @@ static void tab_about(void) {
                        "controllers): slide a finger on it, like a laptop's. A controller without the one chosen uses the "
                        "right stick. Pressing or tapping the touchpad touches, except with the right stick (R2 / ZR touches).");
         }
+    };
+    auto gyro_rows = [&]() {
         opt_toggle("Invert gyro X", &g_settings.motion_invert_x, false,
                    "If a motion move goes the wrong way on your controller: X turns tilting forward / back the other way "
                    "round.");
@@ -2230,6 +2232,23 @@ static void tab_about(void) {
                 g_settings.rumble_strength = pct[i];
         }
     };
+    // (owner 2026-12-13: with two players right below Controller, before the players' sections - it was below them)
+    auto dualsense_rows = [&]() {
+        opt_section("DualSense");
+        // (owner 2026-12-09; when they work: hle/input.c input_ct_triggers)
+        if (!g_settings.rumble) opt_disable_next();
+        opt_toggle("Adaptive triggers", &g_settings.adaptive_triggers, true,
+                   "DualSense controllers: R2 vibrates and resists with what the cursor touches - enemies, coins, switches. For "
+                   "each player with a DualSense who moves the cursor with the gyro or the right stick: not with the touchpad, "
+                   "the mouse or another controller. Needs Vibration on. Off: R2 stays loose.");
+        // (owner 2026-12-11: the sounds the owner chose, hle/ct_sounds.c; played by hle/renhdrum.c)
+        opt_toggle("Controller speaker", &g_settings.pad_speaker, true,
+                   "Some of the game's sounds - the level book, the touch panels, items, power-ups, damage - come from the "
+                   "DualSense's speaker instead of the PC's. Player 1's controller only.");
+        if (!g_settings.pad_speaker) opt_disable_next();
+        opt_int_slider("Speaker volume", &g_settings.pad_speaker_volume, 0, 100, 5, 60, "%d%%",
+                       "How loud the DualSense's speaker plays those sounds.");
+    };
     if (!two) {
         opt_section("Camera");
         camera_rows();
@@ -2251,7 +2270,7 @@ static void tab_about(void) {
     opt_toggle("Motion controls", &g_settings.motion, true,
                "The controller's gyro and accelerometer for the game's motion moves: tilt or shake it where the game "
                "asks. Needs a controller with motion sensors (PlayStation, Switch Pro).");
-    if (!two) aim_gyro_rows();
+    if (!two) aim_row(), gyro_rows();
     {   // Calibrate gyro (runtime/hle/input.c input_motion_calibrate)
         int st = input_motion_calibration();
         if (st == 1 || st < 0) opt_disable_next();
@@ -2287,18 +2306,17 @@ static void tab_about(void) {
 #endif
 
     if (two) {
+        dualsense_rows();
+        // (owner 2026-12-13: "Move the cursor with" first in each player's section - it was lost among the rest)
         opt_section("Player 1");
+        aim_row();
         camera_rows();
-        aim_gyro_rows();
+        gyro_rows();
         vibration_rows();
 
         // (hle/input.c input_p2_aim, input_p2_motion_event, input_vibration; hle/input_players.c its camera)
         ImGui::PushID("p2");  // (the same labels as player 1's rows: their own ImGui IDs)
         opt_section("Player 2");
-        opt_toggle("Invert camera left / right", &g_settings.p2_camera_invert_x, false,
-                   "Moving player 2's right stick left turns the camera right instead.");
-        opt_toggle("Invert camera up / down", &g_settings.p2_camera_invert_y, false,
-                   "Moving player 2's right stick up turns the camera down instead.");
         {
             static const char *const names[] = {"Gyro", "Right stick", "Touchpad"};
             opt_choice("Move the cursor with", &g_settings.p2_cursor_aim, names, 3, 0,
@@ -2306,6 +2324,10 @@ static void tab_about(void) {
                        "stick: hold L2 / ZL and move the right stick. Touchpad (PlayStation controllers): slide a finger on "
                        "it. A controller without the one chosen uses the right stick. The keyboard and mouse use the mouse.");
         }
+        opt_toggle("Invert camera left / right", &g_settings.p2_camera_invert_x, false,
+                   "Moving player 2's right stick left turns the camera right instead.");
+        opt_toggle("Invert camera up / down", &g_settings.p2_camera_invert_y, false,
+                   "Moving player 2's right stick up turns the camera down instead.");
         opt_toggle("Invert gyro X", &g_settings.p2_motion_invert_x, false,
                    "If a motion move goes the wrong way on player 2's controller: X turns tilting forward / back the other "
                    "way round.");
@@ -2329,20 +2351,7 @@ static void tab_about(void) {
         ImGui::PopID();
     }
 
-    opt_section("DualSense");
-    // (owner 2026-12-09; when they work: hle/input.c input_ct_triggers)
-    if (!g_settings.rumble) opt_disable_next();
-    opt_toggle("Adaptive triggers", &g_settings.adaptive_triggers, true,
-               "DualSense controllers: R2 vibrates and resists with what the cursor touches - enemies, coins, switches. For "
-               "each player with a DualSense who moves the cursor with the gyro or the right stick: not with the touchpad, "
-               "the mouse or another controller. Needs Vibration on. Off: R2 stays loose.");
-    // (owner 2026-12-11: the sounds the owner chose, hle/ct_sounds.c; played by hle/renhdrum.c)
-    opt_toggle("Controller speaker", &g_settings.pad_speaker, true,
-               "Some of the game's sounds - the level book, the touch panels, items, power-ups, damage - come from the "
-               "DualSense's speaker instead of the PC's. Player 1's controller only.");
-    if (!g_settings.pad_speaker) opt_disable_next();
-    opt_int_slider("Speaker volume", &g_settings.pad_speaker_volume, 0, 100, 5, 60, "%d%%",
-                   "How loud the DualSense's speaker plays those sounds.");
+    if (!two) dualsense_rows();
 
     opt_section("Sticks");
     opt_int_slider("Left stick deadzone", &g_settings.stick_deadzone_l, 0, 50, 1, 5, "%d%%",

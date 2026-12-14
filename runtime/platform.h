@@ -96,6 +96,7 @@ uint64_t plat_process_cpu_ns(void);  // CPU time this process has used, all thre
 uint64_t plat_private_bytes(void);  // memory committed by this process (the status line; 0 where unknown)
 uint64_t plat_resident_bytes(void);  // this process's memory in RAM (Task Manager's "memory", RSS; 0 where unknown)
 uint64_t plat_total_ram(void);       // the machine's RAM (0 where unknown)
+uint64_t plat_available_ram(void);   // RAM the system can still give out now, without swapping (0 where unknown)
 uint64_t plat_guest_bytes(void);    // ... of it in the guest address space (0 where unknown)
 uint64_t plat_heap_bytes(void);     // ... of it in the process's heaps (malloc; 0 where unknown)
 void plat_heap_histogram(void);     // the heaps' blocks by size, to stderr (CTOAD_HEAP_HIST; Windows)

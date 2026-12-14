@@ -361,6 +361,15 @@ uint64_t plat_resident_bytes(void) {
     return rss * (uint64_t)sysconf(_SC_PAGESIZE);
 }
 uint64_t plat_total_ram(void) { return (uint64_t)sysconf(_SC_PHYS_PAGES) * (uint64_t)sysconf(_SC_PAGESIZE); }
+uint64_t plat_available_ram(void) {  // (the kernel's MemAvailable: free memory plus the caches it can drop)
+    FILE *f = fopen("/proc/meminfo", "r");
+    char line[256];
+    unsigned long long kb = 0;
+    while (f && fgets(line, sizeof line, f))
+        if (sscanf(line, "MemAvailable: %llu", &kb) == 1) break;
+    if (f) fclose(f);
+    return (uint64_t)kb << 10;
+}
 uint64_t plat_guest_bytes(void) { return 0; }
 uint64_t plat_heap_bytes(void) {  // (malloc's memory in use: small blocks plus its own mmap'd big ones)
     struct mallinfo2 m = mallinfo2();

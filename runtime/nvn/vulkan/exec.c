@@ -5567,12 +5567,16 @@ static bool pm_build_compute(Prog *p, const uint32_t *spv, size_t size, const ui
 }
 
 static _Atomic int pm_driver_only;
+// The program each worker is on (-1: none) - where the next round starts when this one is ended for the system's
+// memory (pm_out_of_memory)
+static _Atomic int pm_cur[NT_MAX];
 static void *pm_worker(void *arg) {
-    (void)arg;
+    int slot = (int)(intptr_t)arg;
     for (bool first = true;; first = false) {  // (each worker takes one at least: every round gets somewhere)
         if (!first && pm_mem_limit && (long long)plat_private_bytes() > pm_mem_limit) break;
         int i = atomic_fetch_add(&pm_next, 1);
         if (i >= pm_n) break;
+        atomic_store(&pm_cur[slot], i);
         Prog *p = calloc(1, sizeof *p);
         const FullPrepItem *item = &pm_items[i];
         p->spv_key[0] = item->program.spv[0];
@@ -5634,9 +5638,37 @@ static void *pm_worker(void *arg) {
         free(sf);
         free(p);
         atomic_fetch_add(&pm_done, 1);
+        atomic_store(&pm_cur[slot], -1);
     }
     atomic_fetch_add(&pm_exited, 1);
     return NULL;
+}
+
+// The system running out of memory during a round of the precompile. The round's own limit (pm_mem_limit) is only
+// looked at between programs, and a driver can take far more than that while it compiles: a Legion Go 2 (Radeon
+// 780M, Mesa with Vulkan 1.4.363, 2026-12-13) went to 7.7 GB in 19 s with 15 workers, none of their programs done -
+// the kernel killed the round, and the setup with it (SIGBUS: its AppImage could no longer be read), closing the
+// window with nothing in the log. Now the round ends itself first, while the system still has pm_mem_floor: the
+// next round starts at the lowest program in progress; a round that ends on its own first program leaves that one
+// for the game to build when it draws it, so every round gets past where the last one ended.
+static uint64_t pm_mem_floor;
+static void pm_out_of_memory(int workers) {
+    int low = pm_n;
+    for (int s = 0; s < workers; s++) {
+        int c = atomic_load(&pm_cur[s]);
+        if (c >= 0 && c < low) low = c;
+    }
+    if (low == pm_n) low = atomic_load(&pm_next) < pm_n ? atomic_load(&pm_next) : pm_n;
+    bool skip = low == pm_base && low < pm_n;
+    int next = skip ? low + 1 : low;
+    LOG("[prep] the system is low on memory (%llu MB left): round ended at program %d of %d%s\n",
+        (unsigned long long)(plat_available_ram() >> 20), low, pm_n,
+        skip ? " - that one left for the game to build when it draws it" : "");
+    FILE *f = fopen(PRECOMPILE_NEXT, "w");
+    if (f) { fprintf(f, "%d\n", next); fclose(f); }
+    fflush(stderr);
+    fflush(stdout);
+    _Exit(2);  // (the workers are in the driver: no clean way out - the next round's process starts clean)
 }
 
 // The game's RomFS contains NintendoWare BNSH and agl BAHS programs, some inside Yaz0/SARC containers.
@@ -6333,6 +6365,19 @@ int vk_prepare_main(const char *list) {
         list = PRECOMPILE_LIST;
         const char *e = getenv("CTOAD_PRECOMPILE_MEM_MB");  // (a round's memory; default 3 GB)
         pm_mem_limit = (e ? atoll(e) : 3072) << 20;
+        // The workers by the memory the system has left as well as by its cores: ~768 MB each above the floor the
+        // round ends at (pm_out_of_memory: 1/12 of the RAM, 768 MB at least; CTOAD_PREP_MEM_FLOOR_MB, 0: off).
+        uint64_t total = plat_total_ram(), avail = plat_available_ram();
+        const char *fl = getenv("CTOAD_PREP_MEM_FLOOR_MB");
+        pm_mem_floor = fl ? (uint64_t)atoll(fl) << 20 : total / 12 > (768ull << 20) ? total / 12 : 768ull << 20;
+        if (avail && pm_mem_floor && !getenv("CTOAD_PREP_THREADS")) {
+            int by_mem = avail > pm_mem_floor ? (int)((avail - pm_mem_floor) / (768ull << 20)) : 1;
+            if (by_mem < 1) by_mem = 1;
+            if (by_mem < nt) nt = by_mem;
+        }
+        LOG("[prep] %d workers (%d logical cores, %llu of %llu MB of RAM free; a round ends below %llu MB free)\n", nt,
+            SDL_GetNumLogicalCPUCores(), (unsigned long long)(avail >> 20), (unsigned long long)(total >> 20),
+            (unsigned long long)(pm_mem_floor >> 20));
     }
     FILE *f = fopen(list, "rb");
     if (!f) { LOG("[prep] no %s\n", list); return 1; }
@@ -6365,10 +6410,15 @@ int vk_prepare_main(const char *list) {
         pm_mem_limit = 0;
     }
     pthread_t th[NT_MAX];
+    for (int s = 0; s < NT_MAX; s++) atomic_store(&pm_cur[s], -1);
     int workers = 0;
-    while (workers < nt && !pthread_create(&th[workers], NULL, pm_worker, NULL)) workers++;
-    if (!workers) pm_worker(NULL);
+    while (workers < nt && !pthread_create(&th[workers], NULL, pm_worker, (void *)(intptr_t)workers)) workers++;
+    if (!workers) pm_worker((void *)(intptr_t)0);
     for (int last = -1; atomic_load(&pm_exited) < workers; SDL_Delay(100)) {  // (the game's window shows it)
+        if (all && pm_mem_floor) {
+            uint64_t avail = plat_available_ram();
+            if (avail && avail < pm_mem_floor) pm_out_of_memory(workers);
+        }
         int d = pm_base + atomic_load(&pm_done);
         if (d != last && (f = fopen("cache/prepare.progress", "w"))) { fprintf(f, "%d %d 1\n", d, pm_n); fclose(f); last = d; }
     }

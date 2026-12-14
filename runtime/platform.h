@@ -116,6 +116,27 @@ static inline bool plat_configure_mode(void) {
     return e && *e && strcmp(e, "0") != 0;
 }
 static inline const char *plat_log_name(void) { return plat_configure_mode() ? "CaptainToadConfiguration" : "CaptainToadRecomp"; }
+// Before a log file is started again: name.log -> name.1.log -> ... -> name.<keep>.log (the oldest goes). A player who
+// starts the game again after a problem still has its log, and the ones before (2026-12-14: a Steam Deck's play log
+// was replaced by the next start's before anyone copied it).
+#include <stdio.h>
+static inline void plat_rotate_log(const char *path, int keep) {
+    size_t n = strlen(path);
+    if (n < 5 || n > 1000 || strcmp(path + n - 4, ".log")) return;
+    char from[1024], to[1024];
+    int stem = (int)(n - 4);
+    snprintf(to, sizeof to, "%.*s.%d.log", stem, path, keep);
+    remove(to);
+    for (int i = keep - 1; i >= 1; i--) {
+        snprintf(from, sizeof from, "%.*s.%d.log", stem, path, i);
+        snprintf(to, sizeof to, "%.*s.%d.log", stem, path, i + 1);
+        rename(from, to);  // (a missing one: nothing)
+    }
+    snprintf(to, sizeof to, "%.*s.1.log", stem, path);
+    rename(path, to);
+}
+#define PLAT_LOGS_KEPT 4        // the game's log: the previous starts' logs kept
+#define PLAT_PREP_LOGS_KEPT 3   // cache/prepare*.log: the previous preparations' kept
 // A line for the program that started this one, on the stdout it gave (a launcher reading RecompLauncher's "progress"
 // lines), also when stdout was moved into the log file; and in the log.
 void plat_parent_line(const char *line);

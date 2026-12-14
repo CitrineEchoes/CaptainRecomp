@@ -158,10 +158,11 @@ static void log_to_file_without_console(void) {
         }
         fclose(probe);
     }
-    if (!append) {  // (the last session's log kept: a player who restarts after a freeze still has the log of the freeze)
+    if (!append) {  // (the last sessions' logs kept: a player who restarts after a freeze still has the log of the freeze)
         char prev[MAX_PATH + 16];
         snprintf(prev, sizeof prev, "%s%s.previous.log", exe, plat_log_name());
-        MoveFileExA(g_log_path, prev, MOVEFILE_REPLACE_EXISTING);
+        remove(prev);  // (1.0's single previous log: now name.1.log ... name.4.log)
+        plat_rotate_log(g_log_path, PLAT_LOGS_KEPT);
     }
     if (!freopen(g_log_path, append ? "ab" : "wb", stderr)) { g_log_path[0] = 0; return; }
     setvbuf(stderr, NULL, _IONBF, 0);

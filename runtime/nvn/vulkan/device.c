@@ -2554,6 +2554,13 @@ void ui_window_init(void) {
 SDL_Window *ui_window(void) { return window; }
 
 // Show the progress of a full shader preparation round. Closing the window leaves the cache entries already saved.
+// A preparation's rounds all append to cache/prepare.log and prepare-pipelines.log: a new preparation starts them again,
+// the last ones kept (they grew without end: a Legion Go 2's was 800 KB after a few tries, 2026-12-13)
+static void prep_rotate_logs(void) {
+    plat_rotate_log("cache/prepare.log", PLAT_PREP_LOGS_KEPT);
+    plat_rotate_log("cache/prepare-pipelines.log", PLAT_PREP_LOGS_KEPT);
+}
+
 static int prep_run(SDL_Renderer *r, uint64_t t0, const char *pass, const char *log) {
     char exe[1024];
     if (!plat_exe_path(exe, sizeof exe)) return -2;
@@ -2820,6 +2827,7 @@ static void prepare_before_start(void) {
     int code = 0;
     bool vonly = g_prep_variants_only;  // (the settings' shader variants only: one short pass, see VARIANTS_MARK)
     prep_variants_env(vonly);
+    prep_rotate_logs();
     for (int round = 0; round < 1000 && (code = prep_run(r, t0, "all", "cache/prepare.log")) == 2; round++)
         remove("cache/prepare.progress");
     prep_variants_env(false);
@@ -2900,6 +2908,7 @@ static int vk_prepare_install_passes(const char *exe, void (*progress)(int phase
     int code = 0;
     bool vonly = g_prep_variants_only;  // (the settings' shader variants only: the first pass, see VARIANTS_MARK)
     prep_variants_env(vonly);
+    prep_rotate_logs();
     for (int pass = 0; pass < (vonly ? 1 : 2) && code == 0; pass++) {
         for (int round = 0; round < 1000; round++) {
             remove("cache/prepare.progress");

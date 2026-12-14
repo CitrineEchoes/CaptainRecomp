@@ -218,6 +218,7 @@ static void log_to_file_without_terminal(void) {
     mkdir(dir, 0755);
     snprintf(g_log_path, sizeof g_log_path, "%s/%s.log", dir, plat_log_name());
     bool append = getenv("CTOAD_LOG_APPEND") != NULL;
+    if (!append) plat_rotate_log(g_log_path, PLAT_LOGS_KEPT);
     if (!freopen(g_log_path, append ? "a" : "w", stderr)) { g_log_path[0] = 0; return; }
     fflush(stdout);
     g_parent_stdout = dup(STDOUT_FILENO);  // (plat_parent_line: RecompLauncher reads the setup step's lines there)

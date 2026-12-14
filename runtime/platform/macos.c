@@ -41,6 +41,7 @@ static void log_to_file_without_terminal(void) {
     mkdir(dir, 0755);
     snprintf(path, sizeof path, "%s/%s.log", dir, plat_log_name());
     bool append = getenv("CTOAD_LOG_APPEND") != NULL;
+    if (!append) plat_rotate_log(path, PLAT_LOGS_KEPT);
     if (!freopen(path, append ? "a" : "w", stderr)) return;
     snprintf(g_log_path, sizeof g_log_path, "%s", path);
     fflush(stdout);

@@ -1,0 +1,77 @@
+name: Bug report
+description: Something doesn't work, looks wrong, stutters or crashes.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting it. The most useful thing you can attach is a **report file**: it holds this PC's details
+        (system, processor, memory, graphics card and driver), your settings and the game's recent logs.
+
+        **How to make one (1.1.0 and later):** in the game, press **Esc** > **Game** > **Report a problem** >
+        **Create a report**. The menu shows where the file was saved (`reports/` in the game's folder);
+        **Show the report file** opens that folder. If the game closed by itself, the next start offers the same file.
+
+        **1.0.x:** attach `CaptainToadRecomp.log` from the game's folder. Copy it **before** starting the game again:
+        each start begins a new log.
+
+        **Never attach game files:** nothing from `extracted/` or `dlc/`, and not the whole folder.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where and how
+      description: The level or menu, what you were doing, and the steps to make it happen again if you know them.
+      placeholder: "Episode 1, level 1-3: after the minecart, the camera ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: often
+    attributes:
+      label: How often
+      options:
+        - Every time
+        - Sometimes
+        - Once
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Esc > Updates > This version (or the AppImage's name).
+      placeholder: "1.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: started
+    attributes:
+      label: How you start the game
+      options:
+        - The AppImage, from the desktop
+        - Added to Steam (desktop mode)
+        - Added to Steam (Gaming Mode / Big Picture)
+        - Another launcher
+        - Other (say below)
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report file
+      description: |
+        Drag the report file (`report-....txt`) here. On 1.0.x, the log (`CaptainToadRecomp.log`).
+        If the problem is the shader preparation at the first start, also attach `cache/prepare.log`.
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Screenshots or a short video help with anything you can see.

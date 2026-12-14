@@ -97,9 +97,19 @@ Switch Pro, Joy-Con) give the game its motion controls.
 The install folder holds:
 
 - your game data, the game code built from it, and the DLC if you added it
-- `save/` (your saves), `cache/` (compiled shaders), `settings.ini`, and the log, `CaptainToadRecomp.log`
+- `save/` (your saves), `cache/` (compiled shaders), `settings.ini`
+- the log, `CaptainToadRecomp.log`, and the last four starts' logs (`CaptainToadRecomp.1.log` is the one before)
+- `reports/`: the reports made for a problem
 
-Never share the install folder: it holds Nintendo's game. To report a problem, the log is enough.
+Never share the install folder: it holds Nintendo's game.
+
+## Reporting a problem
+
+In the game, press **Esc** > **Game** > **Report a problem** > **Create a report**. The menu shows where the file was
+saved, and **Show the report file** opens its folder. Attach that file to a
+[bug report](https://github.com/CitrineEchoes/CaptainRecomp/issues/new?template=bug_report.yml): it holds what's needed
+(your system, processor, memory, graphics card and driver, your settings and the game's recent logs). Nothing is sent
+by the game itself. If the game closed by itself, the next start offers the same file.
 
 ## Building from source
 

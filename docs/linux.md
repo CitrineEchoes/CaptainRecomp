@@ -48,8 +48,10 @@ In the AppImage's own folder, or in the one you chose in the installer:
 - `save/`: your saves
 - `cache/`: compiled shaders
 - `settings.ini`: your settings
-- `reports/`: crash reports
-- `CaptainToadRecomp.log`: the log of the last start
+- `reports/`: the reports made for a problem (Esc > Game > Report a problem, or after a crash)
+- `CaptainToadRecomp.log`: the log of this start; `CaptainToadRecomp.1.log` to `.4.log`: the four before
+- `cache/prepare.log`, `cache/prepare-pipelines.log`: the last shader preparation's logs (`.1.log` to `.3.log`: the
+  ones before)
 
 `data-folder.txt`, next to the AppImage, holds the folder you chose. If the AppImage's folder can't be written to,
 `~/.local/share/captain-toad-pc-recomp` (or `$XDG_DATA_HOME/captain-toad-pc-recomp`) is used.
@@ -60,8 +62,12 @@ To uninstall, delete those files and the AppImage (keep `save/` if you want your
 
 ## Reporting a problem
 
-Say your distribution, your graphics card and its driver version, and what happened, and attach the log (and the crash
-report, if there is one). Never attach game files: nothing from `extracted/` or `dlc/`.
+In the game: **Esc** > **Game** > **Report a problem** > **Create a report**, then attach that file to a
+[bug report](https://github.com/CitrineEchoes/CaptainRecomp/issues/new?template=bug_report.yml) and say what happened
+and where. The report has your distribution, kernel, processor, memory, graphics card, driver, Vulkan layers and how
+the game was started, your settings, this start's log, the one before and the shader preparation's. If the game
+closed by itself (out of memory, for example), the next start makes the report from that session's log and offers it.
+Never attach game files: nothing from `extracted/` or `dlc/`.
 
 ## Building it
 

@@ -635,3 +635,11 @@ If a motion move goes the wrong way on player 2's controller: Y turns turning le
 How far turning player 2's controller turns their cursor. 100% is the controller's own movement. ||| Quanto ruotare il controller del giocatore 2 sposta il suo cursore. 100% è il movimento del controller stesso.
 Player 2's controller's rumble, as the game sends it. Off: no rumble on it at all. ||| La vibrazione del controller del giocatore 2, come la invia il gioco. Disattivata: nessuna vibrazione.
 How strong player 2's controller's rumble is. ||| Quanto vibra forte il controller del giocatore 2.
+Report a problem ||| Segnala un problema
+Create a report ||| Crea un rapporto
+Saved ||| Salvato
+Couldn't save it ||| Impossibile salvarlo
+Couldn't open the folder ||| Impossibile aprire la cartella
+The report was saved here: ||| Il rapporto è stato salvato qui:
+Saves a report for a bug report: this PC, your settings and the game's recent logs.\n\nNothing is sent: you choose what to do with it. ||| Salva un rapporto per una segnalazione: questo PC, le tue impostazioni e i registri recenti del gioco.\n\nNon viene inviato nulla: decidi tu cosa farne.
+Opens its folder, so you can attach the file to the bug report. ||| Apre la sua cartella, così puoi allegare il file alla segnalazione.

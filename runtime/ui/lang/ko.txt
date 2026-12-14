@@ -805,3 +805,11 @@ If a motion move goes the wrong way on player 2's controller: Y turns turning le
 How far turning player 2's controller turns their cursor. 100% is the controller's own movement. ||| 2P 컨트롤러를 돌렸을 때 커서가 움직이는 정도입니다. 100%는 컨트롤러 자체의 움직임입니다.
 Player 2's controller's rumble, as the game sends it. Off: no rumble on it at all. ||| 게임이 보내는 그대로의 2P 컨트롤러 진동입니다. 끄기: 전혀 진동하지 않습니다.
 How strong player 2's controller's rumble is. ||| 2P 컨트롤러 진동의 세기입니다.
+Report a problem ||| 문제 신고
+Create a report ||| 보고서 만들기
+Saved ||| 저장됨
+Couldn't save it ||| 저장할 수 없습니다
+Couldn't open the folder ||| 폴더를 열 수 없습니다
+The report was saved here: ||| 보고서가 저장된 위치:
+Saves a report for a bug report: this PC, your settings and the game's recent logs.\n\nNothing is sent: you choose what to do with it. ||| 버그 신고용 보고서를 저장합니다: 이 PC, 설정, 게임의 최근 로그가 들어 있습니다.\n\n아무것도 전송되지 않습니다: 어떻게 할지는 직접 정하세요.
+Opens its folder, so you can attach the file to the bug report. ||| 폴더를 엽니다. 파일을 버그 신고에 첨부할 수 있습니다.

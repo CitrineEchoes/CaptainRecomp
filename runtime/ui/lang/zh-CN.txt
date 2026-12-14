@@ -760,3 +760,11 @@ If a motion move goes the wrong way on player 2's controller: Y turns turning le
 How far turning player 2's controller turns their cursor. 100% is the controller's own movement. ||| 转动玩家 2 的控制器时其光标移动的幅度。100% 即控制器本身的移动。
 Player 2's controller's rumble, as the game sends it. Off: no rumble on it at all. ||| 玩家 2 控制器的震动，与游戏发送的一致。关闭：完全不震动。
 How strong player 2's controller's rumble is. ||| 玩家 2 控制器震动的强度。
+Report a problem ||| 报告问题
+Create a report ||| 创建报告
+Saved ||| 已保存
+Couldn't save it ||| 无法保存
+Couldn't open the folder ||| 无法打开文件夹
+The report was saved here: ||| 报告已保存到：
+Saves a report for a bug report: this PC, your settings and the game's recent logs.\n\nNothing is sent: you choose what to do with it. ||| 保存一份用于报告错误的报告：包括这台电脑、你的设置和游戏最近的日志。\n\n不会发送任何内容：由你决定如何处理。
+Opens its folder, so you can attach the file to the bug report. ||| 打开其所在文件夹，以便你将文件附到错误报告中。

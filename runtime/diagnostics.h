@@ -31,7 +31,5 @@ bool diagnostics_last_crash_info(char *path, size_t capacity, char *reason, size
 void diagnostics_last_crash_seen(void);  // (the next start's notice was shown: not again)
 
 // Attaching a report: its text (trimmed to fit an issue comment) to the clipboard, or the file shown in the file manager
-bool diagnostics_copy_report(const char *path);
-int diagnostics_copy_status(void); // 1 copied, 0 queued, -1 failed
 bool diagnostics_show_report(const char *path);
 void diagnostics_fatal_dialog(const char *message);

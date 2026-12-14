@@ -635,3 +635,11 @@ If a motion move goes the wrong way on player 2's controller: Y turns turning le
 How far turning player 2's controller turns their cursor. 100% is the controller's own movement. ||| Hoe ver het draaien van de controller van speler 2 zijn cursor beweegt. 100% is de eigen beweging van de controller.
 Player 2's controller's rumble, as the game sends it. Off: no rumble on it at all. ||| Het trillen van de controller van speler 2, zoals de game het stuurt. Uit: hij trilt helemaal niet.
 How strong player 2's controller's rumble is. ||| Hoe sterk de controller van speler 2 trilt.
+Report a problem ||| Een probleem melden
+Create a report ||| Een rapport maken
+Saved ||| Opgeslagen
+Couldn't save it ||| Opslaan lukt niet
+Couldn't open the folder ||| De map kan niet worden geopend
+The report was saved here: ||| Het rapport is hier opgeslagen:
+Saves a report for a bug report: this PC, your settings and the game's recent logs.\n\nNothing is sent: you choose what to do with it. ||| Slaat een rapport op voor een foutmelding: deze pc, je instellingen en de recente logboeken van het spel.\n\nEr wordt niets verstuurd: jij bepaalt wat je ermee doet.
+Opens its folder, so you can attach the file to the bug report. ||| Opent de map, zodat je het bestand aan het foutrapport kunt toevoegen.

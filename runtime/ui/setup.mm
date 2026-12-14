@@ -1045,7 +1045,7 @@ float menu_hint_bar_height(float scale);
 // file shown for a bug report (on Linux the crash's own box can't have buttons, so this is where they are)
 static char g_crash_path[1200], g_crash_reason[256];
 static bool g_crash_notice;
-static int g_crash_action;  // 1 copied (see diagnostics_copy_status), 2 shown, 3 not shown
+static int g_crash_action;  // 2 shown, 3 not shown (no copy to the clipboard: it froze the Esc menu, owner 2026-12-14)
 static void crash_page(float scale) {
     static int shown = -1;
     pg_page_changed(&shown, 1);
@@ -1060,14 +1060,13 @@ static void crash_page(float scale) {
     y += 36 * u + 26 * u;
     const char *a = strrchr(g_crash_path, '/'), *b = strrchr(g_crash_path, '\\');
     const char *name = a > b ? a + 1 : b ? b + 1 : g_crash_path;
-    int copy = diagnostics_copy_status();
-    const char *cs = g_crash_action == 1 ? (copy > 0 ? "Copied: paste it into the bug report (Ctrl+V)." : copy == 0 ? "Copying..." : "Could not copy it. Attach the file instead.")
-                   : g_crash_action == -1 ? "Could not copy it. Attach the file instead." : "To report it: paste its text into the bug report.";
-    if (pg_card("copy", ImVec2(padx, y), w, g_crash_action == 1 && copy > 0 ? IC_CHECK : IC_PLUS, kGoldCol, tr("Copy the crash report"), tr(cs), tr("Copy")))
-        g_crash_action = diagnostics_copy_report(g_crash_path) ? 1 : -1;
-    y += (kCardH + 9) * u;
-    if (pg_card("show", ImVec2(padx, y), w, IC_FOLDER, kGoldCol, tr("Show the report file"), g_crash_action == 3 ? g_crash_path : name, tr("Open")))
+    if (pg_card("show", ImVec2(padx, y), w, IC_FOLDER, kGoldCol, tr("Show the report file"),
+                g_crash_action == 3 ? tr("Couldn't open the folder") : name, tr("Open")))
         g_crash_action = diagnostics_show_report(g_crash_path) ? 2 : 3;
+    y += (kCardH + 9) * u + 12 * u;
+    // (where it is, whole: to attach it to the bug report)
+    std::string where = std::string(tr("The report was saved here:")) + "\n" + g_crash_path;
+    pg_wrap(dl, ImVec2(padx + w * 0.05f, y), w * 0.9f, 12 * u, kBodyCol, where.c_str(), true);
     pg_footer(scale, 28 * scale, 3);
 }
 

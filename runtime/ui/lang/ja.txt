@@ -635,3 +635,11 @@ If a motion move goes the wrong way on player 2's controller: Y turns turning le
 How far turning player 2's controller turns their cursor. 100% is the controller's own movement. ||| 2Pのコントローラーを回したとき、カーソルがどれだけ動くかです。100%はコントローラーの動きそのままです。
 Player 2's controller's rumble, as the game sends it. Off: no rumble on it at all. ||| 2Pのコントローラーの振動です (ゲームが送るとおり)。オフ: まったく振動しません。
 How strong player 2's controller's rumble is. ||| 2Pのコントローラーの振動の強さです。
+Report a problem ||| 問題を報告
+Create a report ||| レポートを作成
+Saved ||| 保存しました
+Couldn't save it ||| 保存できませんでした
+Couldn't open the folder ||| フォルダーを開けませんでした
+The report was saved here: ||| レポートの保存先:
+Saves a report for a bug report: this PC, your settings and the game's recent logs.\n\nNothing is sent: you choose what to do with it. ||| 不具合報告用のレポートを保存します。このPC、設定、ゲームの最近のログが含まれます。\n\n何も送信されません。どうするかはあなたが決めます。
+Opens its folder, so you can attach the file to the bug report. ||| フォルダーを開きます。ファイルを不具合報告に添付できます。

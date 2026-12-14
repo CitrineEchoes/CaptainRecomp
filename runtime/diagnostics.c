@@ -34,8 +34,6 @@ static char gpu[1024], fault[256], fault_short[128];  // (short: what and the ad
 static atomic_bool gpu_ready, fault_ready;
 static atomic_flag fault_claimed = ATOMIC_FLAG_INIT;
 static atomic_uint sequence;
-static atomic_int copy_status = -1;
-int diagnostics_copy_status(void) { return atomic_load(&copy_status); }
 static char build[128] = "unavailable";
 static char where_sym[160];        // the faulting code's symbol (dispatch.c rt_fault_report): f_<guest>, module, function
 static uint64_t where_off;
@@ -656,6 +654,29 @@ static bool write_report(char *path, size_t capacity, bool crash) {
     append_file(out, "Saved settings", settings_current_file(), 65536, false);
     append_file(out, prev_session ? "Log of the previous session (startup and most recent entries)" :
                      "Log (startup and most recent entries)", report_log(), 1024 * 1024, true);
+    // (owner 2026-12-14: the last session's log - a problem from before this start - and the shader preparation's,
+    // which a Steam Deck's and a Legion Go 2's problems needed; their ends, bounded)
+    const char *log = plat_log_path();
+    size_t ln = log ? strlen(log) : 0;
+    if (!prev_session && ln > 4 && !strcmp(log + ln - 4, ".log")) {
+        char before[1100];
+        snprintf(before, sizeof before, "%.*s.1.log", (int)(ln - 4), log);
+        struct stat st;
+        if (stat(before, &st) == 0) append_file(out, "Log of the previous session (startup and most recent entries)", before,
+                                                256 * 1024, true);
+    }
+    const char *root = rt_data_root();
+    if (root && *root) {
+        static const char *const prep[] = {"cache/prepare.log", "cache/prepare-pipelines.log"};
+        for (int i = 0; i < 2; i++) {
+            char p[1100];
+            struct stat st;
+            snprintf(p, sizeof p, "%s/%s", root, prep[i]);
+            if (stat(p, &st) == 0 && st.st_size > 0)
+                append_file(out, i ? "Shader preparation, pipelines (last run)" : "Shader preparation (last run)", p,
+                            i ? 64 * 1024 : 192 * 1024, true);
+        }
+    }
     bool ok = !ferror(out);
     if (fclose(out)) ok = false;
     if (!ok) { remove(path); path[0] = 0; }
@@ -843,114 +864,6 @@ void diagnostics_last_crash_seen(void) {
 
 // ---- Attaching a report
 
-// The report's text for pasting into an issue: GitHub takes 65,536 characters in a comment, so a long report keeps its
-// first part (reason, summary, PC, settings) and the log's last lines. Markdown: the reason visible, the rest folded.
-static char *clip_text(const char *path) {
-    FILE *f = fopen(path, "rb");
-    if (!f) return NULL;
-    fseek(f, 0, SEEK_END);
-    long size = ftell(f);
-    if (size < 0 || size > (64l << 20)) { fclose(f); return NULL; }
-    fseek(f, 0, SEEK_SET);
-    char *text = malloc((size_t)size + 1);
-    if (!text) { fclose(f); return NULL; }
-    size_t got = fread(text, 1, (size_t)size, f);
-    fclose(f);
-    text[got] = 0;
-    for (size_t i = 0; i < got; i++) if (!text[i]) text[i] = ' ';
-    const char *a = strrchr(path, '/'), *b = strrchr(path, '\\'), *name = (a > b ? a : b) ? (a > b ? a : b) + 1 : path;
-    char reason[300] = "";
-    if (!strncmp(text, "Crash reason: ", 14)) snprintf(reason, sizeof reason, "%.*s", (int)strcspn(text + 14, "\r\n"), text + 14);
-    enum { BUDGET = 60000, HEAD = 20000 };
-    size_t head = got, tail_from = got;
-    const char *log = strstr(text, "\n--- Log");
-    if (got > BUDGET) {
-        head = log ? (size_t)(log - text) + 1 : HEAD;
-        if (head > HEAD) head = HEAD;
-        while (head && text[head - 1] != '\n') head--;
-        tail_from = got - (BUDGET - head);
-        while (tail_from < got && text[tail_from - 1] != '\n') tail_from++;
-    }
-    size_t cap = head + (got - tail_from) + 1024;
-    char *out = malloc(cap);
-    if (!out) { free(text); return NULL; }
-    int n = snprintf(out, cap, "**Crash report:** %s\n\n<details><summary>%s</summary>\n\n````text\n",
-                     reason[0] ? reason : "(see below)", name);
-    memcpy(out + n, text, head);
-    n += (int)head;
-    if (tail_from < got) {
-        n += snprintf(out + n, cap - n, "\n[... trimmed to fit a comment: the file %s has all of it ...]\n\n", name);
-        memcpy(out + n, text + tail_from, got - tail_from);
-        n += (int)(got - tail_from);
-    }
-    snprintf(out + n, cap - n, "\n````\n\n</details>\n");
-    free(text);
-    return out;
-}
-
-#ifndef _WIN32
-typedef struct { char *text; unsigned id; } ClipboardRequest;
-static atomic_uint copy_sequence;
-static void SDLCALL copy_on_event_thread(void *data) {
-    ClipboardRequest *request = data;
-    if (atomic_load(&copy_sequence) == request->id) {
-        bool copied = SDL_SetClipboardText(request->text);
-        if (atomic_load(&copy_sequence) == request->id) atomic_store(&copy_status, copied ? 1 : -1);
-    }
-    free(request->text);
-    SDL_free(request);
-}
-#endif
-
-// text: malloc'd UTF-8, taken over
-static bool copy_text(char *text) {
-    atomic_store(&copy_status, -1);
-#ifdef _WIN32
-    // (the log is UTF-8; a path in it may be in the ANSI code page: then the whole text as ANSI)
-    UINT cp = CP_UTF8;
-    int count = MultiByteToWideChar(cp, MB_ERR_INVALID_CHARS, text, -1, NULL, 0);
-    if (!count) cp = CP_ACP, count = MultiByteToWideChar(cp, 0, text, -1, NULL, 0);
-    if (!count) { free(text); return false; }
-    HGLOBAL data = GlobalAlloc(GMEM_MOVEABLE, (size_t)count * sizeof(wchar_t));
-    if (!data) { free(text); return false; }
-    wchar_t *wide = GlobalLock(data);
-    if (!wide) { GlobalFree(data); free(text); return false; }
-    MultiByteToWideChar(cp, 0, text, -1, wide, count);
-    GlobalUnlock(data);
-    free(text);
-    bool ok = false;
-    // EmptyClipboard needs a real owner for SetClipboardData. A message-only
-    // window also works before SDL creates its game window after an early fault.
-    HWND owner = CreateWindowExW(0, L"STATIC", L"", 0, 0, 0, 0, 0, HWND_MESSAGE, NULL, GetModuleHandleW(NULL), NULL);
-    if (owner && OpenClipboard(owner)) {
-        if (EmptyClipboard() && SetClipboardData(CF_UNICODETEXT, data)) ok = true;
-        CloseClipboard();
-    }
-    if (owner) DestroyWindow(owner);
-    if (!ok) GlobalFree(data);
-    atomic_store(&copy_status, ok ? 1 : -1);
-    return ok;
-#else
-    // SDL clipboard APIs are main-thread-only (called from the main thread, SDL runs it at once). Do not wait while
-    // the renderer owns its lock: the event thread might itself be waiting for rendering.
-    ClipboardRequest *request = SDL_malloc(sizeof *request);
-    if (!request) { free(text); return false; }
-    request->text = text;
-    request->id = atomic_fetch_add(&copy_sequence, 1) + 1;
-    atomic_store(&copy_status, 0);
-    if (SDL_RunOnMainThread(copy_on_event_thread, request, false)) return true;
-    free(request->text); SDL_free(request);
-    atomic_store(&copy_status, -1);
-    return false;
-#endif
-}
-
-bool diagnostics_copy_report(const char *path) {
-    char *text = clip_text(path);
-    if (!text) { atomic_store(&copy_status, -1); return false; }
-    return copy_text(text);
-}
-
 // The report in the file manager: Explorer with the file selected; elsewhere its folder (file managers differ in
 // how to select a file)
 bool diagnostics_show_report(const char *path) {
@@ -966,41 +879,65 @@ bool diagnostics_show_report(const char *path) {
     CloseHandle(pi.hProcess);
     return true;
 #else
-    char url[3700] = "file://";
-    size_t n = strlen(url);
+    // file:// addresses of the file and of its folder
+    char file_url[3700] = "file://", dir_url[3700];
+    size_t n = strlen(file_url), dir_n = 0;
     const char *a = strrchr(path, '/');
-    size_t len = a ? (size_t)(a - path) : strlen(path);
-    for (size_t i = 0; i < len && n + 4 < sizeof url; i++) {
+    size_t dir_len = a ? (size_t)(a - path) : strlen(path);
+    for (size_t i = 0; path[i] && n + 4 < sizeof file_url; i++) {
+        if (i == dir_len) dir_n = n;
         unsigned char c = (unsigned char)path[i];
-        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || strchr("/-_.~", c)) url[n++] = (char)c;
-        else n += (size_t)snprintf(url + n, sizeof url - n, "%%%02X", c);
+        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || strchr("/-_.~", c)) file_url[n++] = (char)c;
+        else n += (size_t)snprintf(file_url + n, sizeof file_url - n, "%%%02X", c);
     }
-    url[n] = 0;
-    return SDL_OpenURL(url);
+    file_url[n] = 0;
+    if (!dir_n) dir_n = n;
+    snprintf(dir_url, sizeof dir_url, "%.*s", (int)dir_n, file_url);
+#ifdef __linux__
+    // The file manager asked directly (FileManager1.ShowItems: the folder, the file selected; else xdg-open on the
+    // folder), without a startup notice: SDL_OpenURL's - through the desktop portal, with an activation token - left
+    // GNOME's busy cursor on until the folder's window was closed (owner 2026-12-14). sh ends at once (its commands
+    // in the background), so the wait is short.
+    char arg[3800];
+    snprintf(arg, sizeof arg, "['%s']", file_url);
+    const char *script =
+        "unset XDG_ACTIVATION_TOKEN DESKTOP_STARTUP_ID; "
+        "( gdbus call --session --dest org.freedesktop.FileManager1 --object-path /org/freedesktop/FileManager1 "
+        "--method org.freedesktop.FileManager1.ShowItems \"$1\" '' >/dev/null 2>&1 || "
+        "dbus-send --session --print-reply --dest=org.freedesktop.FileManager1 /org/freedesktop/FileManager1 "
+        "org.freedesktop.FileManager1.ShowItems array:string:\"$2\" string:'' >/dev/null 2>&1 || "
+        "xdg-open \"$3\" >/dev/null 2>&1 ) &";
+    const char *argv[] = {"/bin/sh", "-c", script, "sh", arg, file_url, dir_url, NULL};
+    PlatProc p = plat_spawn(argv, NULL, false);
+    if (!p) return SDL_OpenURL(dir_url);
+    return plat_proc_wait(p, true) == 0;
+#else
+    return SDL_OpenURL(dir_url);
+#endif
 #endif
 }
 
 void diagnostics_fatal_dialog(const char *message) {
     // Save before displaying the dialog: closing it or restarting the game must
     // not erase the only fault log. Export remains best-effort after corruption.
+    // (No copy to the clipboard: the report's file, its path shown, owner 2026-12-14.)
     char path[1200];
     bool saved = diagnostics_capture_crash(path, sizeof path);
     static char text[4096];
-    snprintf(text, sizeof text, "%s\n\n%s", message, saved ?
-             "A crash report was saved. To report this: Copy report text, then paste it into the issue - or Show report "
-             "file and attach that file." : "No crash report could be saved: attach the log named above.");
+    if (saved) snprintf(text, sizeof text, "%s\n\nA crash report was saved. To report this, attach this file to the bug "
+                        "report:\n%s", message, path);
+    else snprintf(text, sizeof text, "%s\n\nNo crash report could be saved: attach the log named above.", message);
     const SDL_MessageBoxButtonData buttons[] = {
         {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT | SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "Close"},
-        {0, 1, "Copy report text"},
         {0, 2, "Show report file"}};
     SDL_MessageBoxData box = {.flags = SDL_MESSAGEBOX_ERROR, .title = "CaptainRecomp",
-        .message = text, .numbuttons = saved ? 3 : 1, .buttons = buttons};
-    // (CTOAD_TEST_CRASH_DIALOG=copy / show / close: tests press that button without showing the box)
+        .message = text, .numbuttons = saved ? 2 : 1, .buttons = buttons};
+    // (CTOAD_TEST_CRASH_DIALOG=show / close: tests press that button without showing the box)
     const char *test = getenv("CTOAD_TEST_CRASH_DIALOG");
     for (int round = 0; round < 8; round++) {
         int selected = 0;
         if (test && *test) {
-            selected = !strcmp(test, "copy") ? 1 : !strcmp(test, "show") ? 2 : 0;
+            selected = !strcmp(test, "show") ? 2 : 0;
             fprintf(stderr, "[report] dialog (test): %s\n", text);
             if (round) selected = 0;
         } else if (!SDL_ShowMessageBox(&box, &selected)) {
@@ -1012,14 +949,12 @@ void diagnostics_fatal_dialog(const char *message) {
 #endif
             return;
         }
-        if (selected != 1 && selected != 2) return;
-        bool done = selected == 1 ? diagnostics_copy_report(path) && diagnostics_copy_status() == 1 : diagnostics_show_report(path);
-        fprintf(stderr, "[report] %s: %s\n", selected == 1 ? "copy report text" : "show report file", done ? "done" : "failed");
+        if (selected != 2) return;
+        bool done = diagnostics_show_report(path);
+        fprintf(stderr, "[report] show report file: %s\n", done ? "done" : "failed");
         snprintf(text, sizeof text, "%s\n\n%s\n%s", message,
-                 selected == 1 ? (done ? "The report's text is copied. Paste it into the bug report (Ctrl+V)." :
-                                         "The text could not be copied. Use Show report file and attach the file:")
-                               : (done ? "The report file is selected in its folder: attach it to the bug report." :
-                                         "The folder could not be opened. The report file is:"),
+                 done ? "The report file is selected in its folder: attach it to the bug report." :
+                        "The folder could not be opened. The report file is:",
                  path);
     }
 }

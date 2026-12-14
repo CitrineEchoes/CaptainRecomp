@@ -1,10 +1,12 @@
 # Diagnostic and crash reports
 
-F1 / Esc > Quit > **Copy crash report** creates one text file and copies its
-**text** (not its path) to the clipboard: paste it straight into the issue.
-**Show report file** opens its folder (Explorer with the file selected; on
-Linux the folder) to attach the file instead. This action saves the current
-settings before collecting them. Nothing is uploaded automatically.
+Esc > Game > **Report a problem** (above Quit) > **Create a report** saves one
+text file in `reports/` inside the game's folder and shows its whole path;
+**Show the report file** opens its folder with the file selected (Explorer on
+Windows; on Linux the file manager's `FileManager1.ShowItems`, else `xdg-open`
+on the folder) to attach the file to the issue. Nothing is uploaded
+automatically, and nothing is copied to the clipboard: the copy froze the Esc
+menu on Linux (2026-12-14), so the file is the one way to share a report.
 
 ## Reason first (format 3, 2026-11-19)
 
@@ -29,16 +31,16 @@ crash with no error line.
 
 ## Crash dialog and the next start
 
-Windows: the error dialog leads with the reason and has **Copy report text**
-and **Show report file** (the dialog comes back after each, until Close). A
+Windows: the error dialog leads with the reason and the report's path, and has
+**Show report file** (the dialog comes back after it, until Close). A
 report is saved before the dialog opens, even if the player chooses Close.
 
 Linux: the error box (no buttons: zenity can hang) shows the
 reason and the report's path.
 
 Both: the next start shows one page before the game, once: **The game closed
-unexpectedly last time**, the reason, **Continue to the game**, **Copy the crash
-report** and **Show the report file**. Scripted runs
+unexpectedly last time**, the reason, **Continue to the game**, **Show the
+report file** and the report's whole path. Scripted runs
 (`CTOAD_NO_CONFIG=1`, `--play`) skip it. The reports stay in the
 `reports/` folder (the in-game menu doesn't list them).
 
@@ -50,10 +52,13 @@ next start's card was shown. It used to be `last-crash.txt`, holding only the
 report's name, and a player attached that instead of the report (#75); an
 older `last-crash.txt` is still read, and removed at the next crash.
 
-The copied text is markdown for an issue comment: the reason in bold, the report
-folded in a `<details>` block. GitHub takes 65,536 characters in a comment, so a
-longer report keeps its first part (reason, summary, PC, settings) and the log's
-last ~40 KB, and says that the file has all of it.
+A session that ended without closing the game - the system's out-of-memory
+killer, a power cut, a forced close - leaves no report of its own:
+`reports/.session` (hidden; the process id and its log) is there while the game
+runs and goes when it closes, restarts or reports a crash. Found at the next
+start, it becomes a report from that session's log (by then rotated to
+`CaptainToadRecomp.1.log`) and the next start's page, with the reason "No error
+was recorded: the system may have ended the game ...".
 
 ## Forced crashes (tests)
 
@@ -62,7 +67,7 @@ last ~40 KB, and says that the file has all of it.
 `ram`, `devlost`, `illegal` (a real illegal instruction), `fatal`, `segv`,
 `ram-segv` (a real access violation with memory reported low,
 `CTOAD_TEST_MEMORY_LOW`), `missing-file` (the RomFS image opened under a name
-that isn't there, services/fs.c). `CTOAD_TEST_CRASH_DIALOG=copy|show|close`
+that isn't there, services/fs.c). `CTOAD_TEST_CRASH_DIALOG=show|close`
 presses that dialog button without showing it (the dialog's text goes to the
 log). The game only writes a report when it logs to a file, i.e. started without
 a console (e.g. PowerShell `Start-Process`).
@@ -78,6 +83,9 @@ The report contains:
   the fault/backtrace/guest call chain already written to the log.
 - Saved settings (up to 64 KiB), startup log (64 KiB for oversized logs) and
   most recent log entries (up to 1 MiB).
+- The last session's log (`.1.log`, its start and its last 256 KiB) and the
+  last shader preparation's logs (`cache/prepare.log`, `prepare-pipelines.log`:
+  their start and their last 192 / 64 KiB).
 
 Only the host executable is read for the startup fingerprint. Bundle contents
 come from the settings and log, without collecting game assets, saves, a
@@ -90,12 +98,6 @@ forced termination, or failures before logging/handlers initialize can prevent
 capture. Original logging remains in place. Failed exports do not overwrite an
 existing report. Missing GPU/game metadata is labeled unavailable rather than
 queried from a failed device.
-
-Windows clipboard ownership works before a game window exists. Other platforms
-queue copying on SDL's event thread without blocking rendering; the menu shows
-Copy pending until completion, following the requirements of
-[SDL_SetClipboardText](https://wiki.libsdl.org/SDL3/SDL_SetClipboardText) and
-[SDL_RunOnMainThread](https://wiki.libsdl.org/SDL3/SDL_RunOnMainThread).
 
 ## Validation
 

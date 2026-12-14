@@ -2030,11 +2030,41 @@ static void dlc_rows(void) {
         dlc_restart();
 }
 
+// Report a problem (owner 2026-12-14, above Quit): a report made now - this PC, the settings, this session's log, the
+// last session's and the shader preparation's (runtime/diagnostics.c) - in the game's folder (reports/), its whole path
+// shown, and its folder opened to attach the file. Nothing is sent. (No copy to the clipboard here: it froze the menu,
+// owner 2026-12-14.)
+static void report_rows(void) {
+    static char path[1200];
+    static int made;   // 0 not yet, 1 saved, -1 couldn't
+    static bool unshown;  // the folder couldn't be opened
+    opt_section("Report a problem");
+    static std::string saved_desc;
+    if (made > 0) saved_desc = std::string(tr("The report was saved here:")) + "\n" + path;
+    if (opt_action("Create a report", made > 0 ? "Saved" : made < 0 ? "Couldn't save it" : "",
+                   made > 0 ? saved_desc.c_str() :
+                   "Saves a report for a bug report: this PC, your settings and the game's recent logs.\n\nNothing is "
+                   "sent: you choose what to do with it.")) {
+        made = diagnostics_write_report(path, sizeof path) ? 1 : -1;
+        unshown = false;
+        LOG("[report] from the menu: %s\n", made > 0 ? path : "couldn't be saved");
+    }
+    if (made <= 0) return;
+    const char *a = strrchr(path, '/'), *b = strrchr(path, '\\');
+    const char *name = a > b ? a + 1 : b ? b + 1 : path;
+    static std::string show_desc;
+    show_desc = std::string(tr(unshown ? "Couldn't open the folder" : "Opens its folder, so you can attach the file to the bug report.")) +
+                "\n\n" + path;
+    if (opt_action("Show the report file", name, show_desc.c_str())) unshown = !diagnostics_show_report(path);
+}
+
 // The last page (Game; it was Quit until the DLC came to it: owner 2026-12-10)
 static void tab_quit(float scale) {
-    // (owner 2026-12-06: only closing the game - Restore defaults, the crash reports and the menu recorder left out)
+    // (owner 2026-12-06: only closing the game - Restore defaults, the crash reports and the menu recorder left out;
+    // 2026-12-14: Report a problem back, above Quit)
     opt_begin("##quit", scale);
     dlc_rows();
+    if (!plat_configure_mode()) report_rows();
     opt_section("Quit");
     if (opt_action("Quit to Desktop", "", "Progress since your last save will be lost.")) {  // (at once, no question: owner 2026-12-10)
         settings_save();

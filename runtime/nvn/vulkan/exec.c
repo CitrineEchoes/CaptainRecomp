@@ -6415,10 +6415,18 @@ int vk_prepare_main(const char *list) {
     int workers = 0;
     while (workers < nt && !pthread_create(&th[workers], NULL, pm_worker, (void *)(intptr_t)workers)) workers++;
     if (!workers) pm_worker((void *)(intptr_t)0);
+    uint64_t mem_logged = plat_now_ns();
     for (int last = -1; atomic_load(&pm_exited) < workers; SDL_Delay(100)) {  // (the game's window shows it)
+        uint64_t avail = 0;
         if (all && pm_mem_floor) {
-            uint64_t avail = plat_available_ram();
+            avail = plat_available_ram();
             if (avail && avail < pm_mem_floor) pm_out_of_memory(workers);
+        }
+        if (plat_now_ns() - mem_logged >= 5000000000ull) {  // (memory in the log every 5 s: how a round grows, 2026-12-14)
+            mem_logged = plat_now_ns();
+            if (!avail) avail = plat_available_ram();
+            LOG("[prep] memory: %llu MB free, this process %llu MB; %d of %d programs\n", (unsigned long long)(avail >> 20),
+                (unsigned long long)(plat_resident_bytes() >> 20), pm_base + atomic_load(&pm_done), pm_n);
         }
         int d = pm_base + atomic_load(&pm_done);
         if (d != last && (f = fopen("cache/prepare.progress", "w"))) { fprintf(f, "%d %d 1\n", d, pm_n); fclose(f); last = d; }

@@ -95,10 +95,11 @@ static void st_report(uint64_t now) {
         p50 = st.iv[st.niv / 2], p99 = st.iv[(st.niv * 99) / 100], mx = st.iv[st.niv - 1];
     }
     LOG("[display] %.0fs: %llu shown, %llu dropped, %llu held (%llu unknown); spacing p50 %.2f p99 %.2f max %.2f ms; "
-        "present to screen %.1f ms (max %.1f; GPU done after %.1f); timer phase %+.2f ms\n",
+        "present to screen %.1f ms (max %.1f; GPU done after %.1f); timer phase %+.2f ms; RAM free %llu MB, game %llu MB\n",
         (now - st.t0) / 1e9, (unsigned long long)st.shown, (unsigned long long)st.dropped, (unsigned long long)st.held,
         (unsigned long long)st.lost, p50, p99, mx, st.nlat ? st.lat_sum / st.nlat : 0, st.lat_max, st.ngpu ? st.gpu_sum / st.ngpu : 0,
-        st.nlat ? st.ph_sum / st.nlat / 1e6 : 0);
+        st.nlat ? st.ph_sum / st.nlat / 1e6 : 0, (unsigned long long)(plat_available_ram() >> 20),
+        (unsigned long long)(plat_resident_bytes() >> 20));
     uint64_t last = st.last_shown;
     memset(&st, 0, sizeof st);
     st.t0 = now, st.last_shown = last;

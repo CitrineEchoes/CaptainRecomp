@@ -196,6 +196,7 @@ static void log_to_file_without_terminal(void) {
     char dir[900];
     const char *env = getenv("CTOAD_DATA_ROOT"), *xdg = getenv("XDG_DATA_HOME"), *home = getenv("HOME");
     struct stat st;
+    bool in_game_folder = false;
     if (env && *env) snprintf(dir, sizeof dir, "%s", env);
     // A folder with the game's files as the start folder: the data root there (paths.c rt_paths_init). A source
     // checkout's dev mode keeps stderr wherever it goes already; an AppImage writes the log there - Steam starts a
@@ -204,10 +205,7 @@ static void log_to_file_without_terminal(void) {
     else if (stat("extracted", &st) == 0 && S_ISDIR(st.st_mode)) {
         const char *ai = getenv("APPIMAGE");
         if (!ai || !*ai || !getcwd(dir, sizeof dir)) return;
-        // (a process the game started - the shader preparation, the re-exec - has its stderr in a file already:
-        // cache/prepare.log, or this log)
-        struct stat es;
-        if (fstat(STDERR_FILENO, &es) == 0 && S_ISREG(es.st_mode)) return;
+        in_game_folder = true;
     }
     // where the data root goes (the folder named in the installer, the program's own folder, RecompLauncher's data folder):
     // the log with the rest of what the app makes
@@ -218,6 +216,15 @@ static void log_to_file_without_terminal(void) {
     mkdir(dir, 0755);
     snprintf(g_log_path, sizeof g_log_path, "%s/%s.log", dir, plat_log_name());
     bool append = getenv("CTOAD_LOG_APPEND") != NULL;
+    // A process the game started - the shader preparation, the re-exec - has its stderr in a file already:
+    // cache/prepare.log, or this log. Kept: moved into this log (CTOAD_LOG_APPEND: the game writes it), the shader
+    // preparation's lines were lost - written over by the game, which writes from its own position - whenever
+    // CTOAD_DATA_ROOT was set (2026-12-14).
+    struct stat es, ls;
+    if ((append || in_game_folder) && fstat(STDERR_FILENO, &es) == 0 && S_ISREG(es.st_mode)) {
+        if (stat(g_log_path, &ls) != 0 || ls.st_dev != es.st_dev || ls.st_ino != es.st_ino) g_log_path[0] = 0;
+        return;
+    }
     if (!append) plat_rotate_log(g_log_path, PLAT_LOGS_KEPT);
     if (!freopen(g_log_path, append ? "a" : "w", stderr)) { g_log_path[0] = 0; return; }
     fflush(stdout);

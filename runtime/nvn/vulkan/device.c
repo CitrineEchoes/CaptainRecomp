@@ -291,6 +291,12 @@ void vk_translation_mode(const char *driver_info) {
     const char *e = getenv("CTOAD_SWITCH_BREAK");
     maxwell_switch_break = e && *e ? atoi(e) != 0 : !strncmp(info, "Mesa", 4);
     if (maxwell_switch_break) LOG("[vk] shader translation: jumps leave the switch with break (%s)\n", info);
+    {   // bounded BRX through the compiler constants' table (translate.c brx_table); CTOAD_BRX_TABLE=0: off
+        extern bool maxwell_brx_table;
+        const char *b = getenv("CTOAD_BRX_TABLE");
+        maxwell_brx_table = !(b && *b) || atoi(b) != 0;
+        if (maxwell_brx_table) LOG("[vk] shader translation: bounded BRX through its table\n");
+    }
 }
 
 static void pick_device(void) {

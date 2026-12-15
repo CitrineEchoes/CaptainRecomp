@@ -110,6 +110,7 @@ typedef struct {
     bool uses_tint;        // fragment: reads the per-draw tint (buffer 19, float4[2]) applied to color target 0
     bool uses_rscale;       // reads the resolution-scale table (fragment/compute buffer 18): float4 [0] = render
                             // target scale, [1 + i] = allocation scale of texture i
+    bool brx_table;         // (GLSL) a bounded BRX through its table (translate.c brx_table): exec.c logs its first draw
     uint32_t local_mem;     // bytes of local memory
     uint32_t num_insts;
     char error[256];        // set when translation fails
@@ -140,5 +141,7 @@ void maxwell_free(ShaderInfo *s);
 size_t maxwell_code_extent(const uint8_t *blob, size_t max_size, int stage);  // the bytes a translation reads
 uint64_t maxwell_translator_stamp(void);  // differs between builds of the translator
 extern bool maxwell_switch_break;  // (translate.c: set by the Vulkan device, before any translation)
+extern bool maxwell_brx_table;  // (translate.c brx_table: on unless CTOAD_BRX_TABLE=0, before any translation)
+void maxwell_consts(const uint8_t *p, size_t n);  // this thread's next translations: the program's compiler constants (c1)
 // Disassemble for debugging (writes text to f).
 void maxwell_disassemble(const uint8_t *code, size_t max_size, int stage, void *file);

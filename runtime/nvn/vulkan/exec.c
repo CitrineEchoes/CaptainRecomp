@@ -3318,6 +3318,7 @@ static void clear(int index, int kind, const void *color, uint32_t mask, bool de
 struct Prog {
     ShaderInfo *vi, *fi;
     uint64_t code[2], cmax[2];  // translation inputs (copied: translated on the translator thread)
+    uint32_t csize[2];          // (the compiler constants' size, at code + cmax: translate.c brx_table; 0: none)
     ShaderKey vkey, fkey;
     VkShaderModule vs, fs;
     VkBindingInfo binds[MAX_BIND];
@@ -3339,8 +3340,16 @@ struct Prog {
     uint64_t tkey;          // its translation's key (tcache): 0 = not saved
     bool from_tcache;       // translated in an earlier run: its SPIR-V keys and bindings come from there (no GLSL)
     bool fs_discard, fs_discard_known;  // its fragment shader can discard (gpl_lto; looked up from its SPIR-V once)
+    bool brx_checked;       // (bounded BRX tables: its first draw once ready looked at - get_program)
     _Atomic int state;  // 0 building, 1 ready, 2 failed
 };
+// One of a program's stages translated, with its compiler constants (translate.c brx_table)
+static ShaderInfo *prog_translate(const Prog *p, int i, const ShaderKey *key) {
+    maxwell_consts(p->csize[i] ? (const uint8_t *)(uintptr_t)(p->code[i] + p->cmax[i]) : NULL, p->csize[i]);
+    ShaderInfo *si = maxwell_translate((const uint8_t *)(uintptr_t)p->code[i], p->cmax[i], i ? STAGE_FRAGMENT : STAGE_VERTEX, key);
+    maxwell_consts(NULL, 0);
+    return si;
+}
 // translation, then SPIR-V + modules (compile), then (g_vk.gpl) the libraries; programs set up ahead stop before
 // the libraries until a draw needs them (PSTEP_LIBS: see compile_program)
 enum { PSTEP_TRANSLATE, PSTEP_TRANSLATING, PSTEP_COMPILE, PSTEP_COMPILING, PSTEP_LIBS, PSTEP_LIBSING, PSTEP_DONE };
@@ -3403,10 +3412,10 @@ static bool prog_modules(Prog *p) {
             free(sv), free(sf);
             sv = sf = NULL;
             ShaderKey fk = p->fkey;
-            ShaderInfo *vi = maxwell_translate((const uint8_t *)(uintptr_t)p->code[0], p->cmax[0], STAGE_VERTEX, &p->vkey), *fi = NULL;
+            ShaderInfo *vi = prog_translate(p, 0, &p->vkey), *fi = NULL;
             if (vi && vi->msl) {
                 fk.vs_out_mask = vi->out_mask;
-                fi = maxwell_translate((const uint8_t *)(uintptr_t)p->code[1], p->cmax[1], STAGE_FRAGMENT, &fk);
+                fi = prog_translate(p, 1, &fk);
             }
             if (vi && vi->msl && fi && fi->msl) {
                 uint32_t *a = vk_glsl_to_spirv(vi->msl, STAGE_VERTEX, "vs", &nv);
@@ -4100,10 +4109,10 @@ static void translate_program(void *arg) {
             return;
         }
     }
-    p->vi = maxwell_translate((const uint8_t *)(uintptr_t)p->code[0], p->cmax[0], STAGE_VERTEX, &p->vkey);
+    p->vi = prog_translate(p, 0, &p->vkey);
     if (p->vi->msl) {
         p->fkey.vs_out_mask = p->vi->out_mask;
-        p->fi = maxwell_translate((const uint8_t *)(uintptr_t)p->code[1], p->cmax[1], STAGE_FRAGMENT, &p->fkey);
+        p->fi = prog_translate(p, 1, &p->fkey);
     }
     shader_time_log("translate vs+fs", p->code[1], t0);
     {   // CTOAD_LOG_GLSL=<code address, hex>: the GLSL a vertex or fragment shader at that address becomes
@@ -4238,6 +4247,7 @@ static Prog *program_for(NvnProgram *np, const ShaderKey *vkey, const ShaderKey 
     for (int i = 0; i < 2; i++) {
         p->code[i] = np->stages[i].code_addr;
         p->cmax[i] = np->stages[i].const_offset ? np->stages[i].const_offset : 0x10000;
+        p->csize[i] = np->stages[i].const_offset ? np->stages[i].const_size : 0;
     }
     p->vkey = *vkey;
     p->fkey = *fkey;
@@ -4464,6 +4474,13 @@ void renderer_program_hint(NvnProgram *np, bool bulk) {
 static Prog *get_program(NvnProgram *np, ShaderKey *vkey, ShaderKey *fkey) {
     Prog *p = program_for(np, vkey, fkey, PF_DRAW);
     if (!p) return NULL;
+    if (!p->brx_checked && maxwell_brx_table && atomic_load(&p->state) == 1) {
+        // (which places draw the shaders the BRX tables changed - translate.c brx_table: none seen in play so far)
+        p->brx_checked = true;
+        if (p->fi && p->fi->brx_table)
+            LOG("[brx] used: vs=%llx fs=%llx spv=%016llx (frame %llu)\n", (unsigned long long)p->code[0], (unsigned long long)p->code[1],
+                (unsigned long long)p->spv_key[1], (unsigned long long)renderer_present_count());
+    }
     if (!p->drawn) {
         p->drawn = true;
         drawn_add(p, false);
@@ -5688,7 +5705,8 @@ static void pm_out_of_memory(int workers) {
 }
 
 // The game's RomFS contains NintendoWare BNSH and agl BAHS programs, some inside Yaz0/SARC containers.
-typedef struct { const uint8_t *code; uint32_t size, smem; } PcStage;  // (smem: a compute shader's shared memory, bytes)
+typedef struct { const uint8_t *code; uint32_t size, smem, csize; } PcStage;  // (smem: a compute shader's shared memory, bytes;
+// csize: its compiler constants, right after the code: translate.c brx_table)
 
 // A compute shader's shared memory at its own size. The translator declares the most a Maxwell kernel gets (48 KB,
 // maxwell/translate.c SMEM_WORDS) - over the 32 KB of AMD and Adreno GPUs (a validation layer error at every start).
@@ -5736,6 +5754,13 @@ static _Atomic int pc_vars_made;
 static FillRec *pc_fills_list;
 static int pc_nfills;
 static _Atomic int pc_fills_made;
+// A program of the archives translated with its compiler constants (translate.c brx_table)
+static ShaderInfo *pc_translate(const PcStage *st, int stage, const ShaderKey *key) {
+    maxwell_consts(st->code + st->size, st->csize);
+    ShaderInfo *si = maxwell_translate(st->code, st->size, stage, key);
+    maxwell_consts(NULL, 0);
+    return si;
+}
 static void pc_fills(const PcProg *pp) {
     const PcStage *st = pp->stages;
     uint64_t vh = variant_code_hash(st[0].code, st[0].size, STAGE_VERTEX), fh = 0;
@@ -5745,10 +5770,10 @@ static void pc_fills(const PcProg *pp) {
         if (!fh) fh = variant_code_hash(st[1].code, st[1].size, STAGE_FRAGMENT);
         if (r->prog.fh != fh) continue;
         ShaderKey vk = r->prog.vkey, fk = r->prog.fkey;
-        ShaderInfo *vi = maxwell_translate(st[0].code, st[0].size, STAGE_VERTEX, &vk), *fi = NULL;
+        ShaderInfo *vi = pc_translate(&st[0], STAGE_VERTEX, &vk), *fi = NULL;
         if (vi && vi->msl) {
             fk.vs_out_mask = vi->out_mask;
-            fi = maxwell_translate(st[1].code, st[1].size, STAGE_FRAGMENT, &fk);
+            fi = pc_translate(&st[1], STAGE_FRAGMENT, &fk);
         }
         if (vi && vi->msl && fi && fi->msl) {
             bool huge = pc_huge_limit > 0 &&
@@ -5784,10 +5809,10 @@ static void pc_variants(const PcProg *pp) {
         if (!fh) fh = variant_code_hash(st[1].code, st[1].size, STAGE_FRAGMENT);
         if (r->fh != fh) continue;
         ShaderKey vk = r->vkey, fk = r->fkey;
-        ShaderInfo *vi = maxwell_translate(st[0].code, st[0].size, STAGE_VERTEX, &vk), *fi = NULL;
+        ShaderInfo *vi = pc_translate(&st[0], STAGE_VERTEX, &vk), *fi = NULL;
         if (vi && vi->msl) {
             fk.vs_out_mask = vi->out_mask;
-            fi = maxwell_translate(st[1].code, st[1].size, STAGE_FRAGMENT, &fk);
+            fi = pc_translate(&st[1], STAGE_FRAGMENT, &fk);
         }
         if (vi && vi->msl && fi && fi->msl) {
             bool huge = pc_huge_limit > 0 &&
@@ -5969,12 +5994,14 @@ static bool pc_add(PcStage first, PcStage second, const uint32_t local[3]) {
         pc_progs = more;
         pc_cap = capacity;
     }
-    uint8_t *code = malloc((size_t)first.size + second.size);
+    size_t f1 = (size_t)first.size + first.csize, f2 = (size_t)second.size + second.csize;  // (each with its constants)
+    uint8_t *code = malloc(f1 + f2);
     if (!code) return false;
-    memcpy(code, first.code, first.size);
-    if (second.size) memcpy(code + first.size, second.code, second.size);
+    memcpy(code, first.code, f1);
+    if (second.size) memcpy(code + f1, second.code, f2);
     PcProg *prog = &pc_progs[pc_n++];
-    *prog = (PcProg){.stages = {{code, first.size, first.smem}, {code + first.size, second.size, 0}}, .file = (uint16_t)(pc_nfiles ? pc_nfiles - 1 : 0)};
+    *prog = (PcProg){.stages = {{code, first.size, first.smem, first.csize}, {code + f1, second.size, 0, second.size ? second.csize : 0}},
+                     .file = (uint16_t)(pc_nfiles ? pc_nfiles - 1 : 0)};
     if (pc_all < 0) pc_all = !getenv("CTOAD_PRECOMPILE_ALL") || atoi(getenv("CTOAD_PRECOMPILE_ALL"));
     if (local || pc_all || pc_file_all) prog->known = true;
     else {  // (hashed as a draw hashes it: prog_code_hash, the first 2 KB of each stage up to its constants)
@@ -5992,7 +6019,8 @@ static bool pc_add(PcStage first, PcStage second, const uint32_t local[3]) {
 static bool pc_read_stage(const uint8_t *code, uint32_t size, const uint8_t *ctl, uint32_t ctlsz,
                           uint32_t stage, PcStage *out, uint32_t local[3]) {
     if (ctlsz < 0x704 || size < 0x80 || pc_le32(ctl) != 0x98761234) return false;
-    uint32_t end = pc_le32(ctl + 0x700), smem = 0;
+    uint32_t end = pc_le32(ctl + 0x700), smem = 0, csz = pc_le32(ctl + 0x6fc);
+    const uint8_t *code0 = code;
     if (!end || end > size) end = size;
     if (stage == 3) {
         if (ctlsz < 0x754 || pc_le32(code) == 0x12345678) return false;
@@ -6009,7 +6037,8 @@ static bool pc_read_stage(const uint8_t *code, uint32_t size, const uint8_t *ctl
     } else if (end < 0x50 || pc_le32(code) != 0x12345678 ||
                ((pc_le32(code + 0x30) >> 10) & 15) != (stage == 0 ? 1 : 5)) return false;
     if (end < 8) return false;
-    *out = (PcStage){code, end, smem};
+    size_t room = (size_t)(code0 + size - (code + end));  // (the constants: within the record)
+    *out = (PcStage){code, end, smem, csz <= room ? csz : (uint32_t)room};
     return true;
 }
 
@@ -6188,7 +6217,7 @@ static void *pc_worker(void *arg) {
         }
         if (pp->local[0]) {
             ShaderKey key = {.glsl = 1, .split_compute_x = compute_split_x(pp->local)};
-            ShaderInfo *cs = maxwell_translate(stages[0].code, stages[0].size, STAGE_COMPUTE, &key);
+            ShaderInfo *cs = pc_translate(&stages[0], STAGE_COMPUTE, &key);
             if (cs) compute_smem_fit(cs->msl, stages[0].smem);
             if (cs && cs->msl) {
                 size_t size;
@@ -6225,10 +6254,10 @@ static void *pc_worker(void *arg) {
         }
         if (tr_known && !pp->known) continue;
         ShaderKey fk = fkey;
-        ShaderInfo *vi = maxwell_translate(stages[0].code, stages[0].size, STAGE_VERTEX, &vkey), *fi = NULL;
+        ShaderInfo *vi = pc_translate(&stages[0], STAGE_VERTEX, &vkey), *fi = NULL;
         if (vi && vi->msl) {
             fk.vs_out_mask = vi->out_mask;
-            fi = maxwell_translate(stages[1].code, stages[1].size, STAGE_FRAGMENT, &fk);
+            fi = pc_translate(&stages[1], STAGE_FRAGMENT, &fk);
         }
         if (vi && vi->msl && fi && fi->msl) {
             bool huge = pc_huge_limit > 0 &&

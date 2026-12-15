@@ -99,6 +99,8 @@ typedef struct {
     bool ordered;            // GLSL, many blocks: `if (pc == n)` blocks in code order instead of the switch (see there)
     uint32_t nblocks;        // (ordered) the number of blocks
     const uint32_t *pop_to;  // GLSL, static stacks (resolve_stacks): each SYNC / BRK / CONT's one target; NULL: the stacks
+    const struct BrxTab *brx_tab;  // GLSL: the bounded BRX whose targets the compiler constants give (brx_table)
+    int nbrx;
 } Ctx;
 
 static uint64_t bits(uint64_t w, int lo, int n) { return (w >> lo) & ((n == 64) ? ~0ull : ((1ull << n) - 1)); }
@@ -1153,13 +1155,61 @@ static void emit_tmml(Ctx *c, uint64_t w, uint32_t pc, bool bindless) {
 // pop of an empty stack, computed or call / return branches, more than 16 entries - keeps the stacks (false).
 // CTOAD_STATIC_STACKS=0: always the stacks. (The Cap Kingdom noise shader of 1.4.1: 238 passes of a 7x7x7 cell loop
 // at the stage's first frame, ~1.2 ms each on an RTX 4090 with a push and a pop in every iteration.)
+// ------------------------------------------------------------------ bounded BRX (computed jump through a table)
+// The compiler's jump tables: `IMNMX.U32 r, r, N` (min), `SHL r, r, 2`, `LDC r, c[0x1][r + off]`, `BRX r - x`, right
+// before it: one of N + 1 targets, their offsets in the compiler constants (c1, after the code). Without them every
+// instruction is a possible target: a case per instruction (~700 in a light pass), no static stacks, no if blocks, and
+// the drivers' register pressure the worst of the game (RADV Van Gogh: 128-256 VGPR, 1,300-3,750 SGPR spilled each, 122
+// of its 130 costliest pixel shaders). With the table the targets are labels like any branch's, and the jump picks one.
+// The constants come with the code: maxwell_consts (setup's archives); without them, every instruction as before.
+// On by default (device.c vk_translation_mode); CTOAD_BRX_TABLE=0: off. Part of the translator's stamp.
+typedef struct BrxTab { uint32_t at; int n; uint32_t t[33]; } BrxTab;
+__thread const uint8_t *maxwell_consts_ptr;
+__thread size_t maxwell_consts_len;
+void maxwell_consts(const uint8_t *p, size_t n) { maxwell_consts_ptr = p; maxwell_consts_len = p ? n : 0; }
+bool maxwell_brx_table = true;
+static bool brx_tab_find(const uint64_t *code, size_t i, size_t end, BrxTab *out) {
+    if (!maxwell_brx_table || !maxwell_consts_ptr) return false;
+    uint64_t w = code[i];
+    if (((w >> 16) & 15) != PT) return false;  // (unguarded)
+    int r = (int)bits(w, 8, 8);
+    size_t k[3], j = i;
+    for (int m = 0; m < 3; m++) {  // the three instructions before it (scheduling words skipped)
+        do { if (!j) return false; j--; } while (j % 4 == 0);
+        k[m] = j;
+    }
+    uint64_t ldc = code[k[0]], shl = code[k[1]], mn = code[k[2]];
+    if ((ldc & 0xfff8000000000000ull) != 0xef90000000000000ull || bits(ldc, 0, 8) != (uint64_t)r || bits(ldc, 36, 5) != 1 ||
+        bits(ldc, 48, 3) != 4 || bits(ldc, 44, 2) || bits(ldc, 16, 4) != PT) return false;
+    int r1 = (int)bits(ldc, 8, 8);
+    if ((shl & 0xfef8000000000000ull) != 0x3848000000000000ull || bits(shl, 0, 8) != (uint64_t)r1 || bits(shl, 16, 4) != PT ||
+        (bits(shl, 20, 19) | bits(shl, 56, 1) << 19) != 2) return false;
+    int r2 = (int)bits(shl, 8, 8);
+    if ((mn & 0xfef8000000000000ull) != 0x3820000000000000ull || bits(mn, 0, 8) != (uint64_t)r2 || bits(mn, 48, 1) ||
+        bits(mn, 39, 4) != PT || bits(mn, 16, 4) != PT) return false;
+    uint32_t nmax = (uint32_t)(bits(mn, 20, 19) | bits(mn, 56, 1) << 19);
+    uint64_t off = bits(ldc, 20, 16);
+    if (nmax > 31 || off + 4 * (nmax + 1) > maxwell_consts_len) return false;
+    out->at = (uint32_t)i;
+    out->n = (int)nmax + 1;
+    for (uint32_t e = 0; e <= nmax; e++) {
+        uint32_t v;
+        memcpy(&v, maxwell_consts_ptr + off + 4 * e, 4);
+        uint32_t t = (uint32_t)(i * 8 + 8) + v + (uint32_t)sbits(w, 20, 24);
+        if (((t >> 3) & 3u) == 0u) t += 8u;
+        if (t % 8 || t / 8 >= end) return false;
+        out->t[e] = t;
+    }
+    return true;
+}
+
 typedef struct { uint8_t n[3]; uint32_t v[3][16]; } Stacks;
 static bool stacks_eq(const Stacks *a, const Stacks *b) {
     for (int k = 0; k < 3; k++)
         if (a->n[k] != b->n[k] || memcmp(a->v[k], b->v[k], a->n[k] * sizeof a->v[k][0])) return false;
     return true;
 }
-static bool resolve_stacks(const uint64_t *code, size_t end, uint32_t *pop_to) {
+static bool resolve_stacks(const uint64_t *code, size_t end, uint32_t *pop_to, const BrxTab *tabs, int ntabs) {
     Stacks *at = calloc(end + 1, sizeof *at);
     uint8_t *seen = calloc(end + 1, 1);
     size_t *work = malloc((end + 1) * sizeof *work), nwork = 0;
@@ -1204,7 +1254,10 @@ static bool resolve_stacks(const uint64_t *code, size_t end, uint32_t *pop_to) {
             if (guarded) REACH(i + 1, st);
         } else if ((w >> 56) == 0xe2 || (w >> 56) == 0xe3) {
             // other flow control (BRX, JMX, CAL, PRET, RET, JMP, JCAL, ...); KIL goes on
+            const BrxTab *tb = NULL;
+            for (int b = 0; b < ntabs; b++) if (tabs[b].at == i) tb = &tabs[b];
             if (top12 == 0xe330000000000000ull) REACH(i + 1, st);
+            else if (tb) { for (int e = 0; e < tb->n; e++) REACH(tb->t[e] / 8, st); }
             else { ok = false; break; }
         } else REACH(i + 1, st);
     }
@@ -2107,6 +2160,14 @@ static void emit_insn(Ctx *c, uint64_t w, uint32_t pc) {
     p2r_done:;
     } else if (OPM(0xe250000000000000ull, 0xfff0000000000020ull)) {  // BRX reg + imm (relative)
         // computed targets can name a scheduling word; execution continues at the next slot (as for BRA)
+        const BrxTab *tb = NULL;
+        for (int b = 0; b < c->nbrx; b++) if (c->brx_tab[b].at == pc / 8) tb = &c->brx_tab[b];
+        if (tb) {  // (bounded, brx_table: one of its targets' blocks; another value exits, as no case matched it before)
+            sp(&c->body, "    { uint t = %uu + %s + 0x%08xu; if (((t >> 3) & 3u) == 0u) t += 8u; pc =", pc + 8, R(a),
+               (uint32_t)sbits(w, 20, 24));
+            for (int e = 0; e < tb->n; e++) sp(&c->body, " t == %uu ? %uu :", tb->t[e], blk(c, tb->t[e]));
+            sp(&c->body, " 0xFFFFFFFFu; %s }\n", jump_end);
+        } else
         sp(&c->body, "    { uint t = %uu + %s + 0x%08xu; if (((t >> 3) & 3u) == 0u) t += 8u; pc = t; %s }\n", pc + 8, R(a),
            (uint32_t)sbits(w, 20, 24), jump_end);
     } else if (OPM(0x50a0000000000000ull, 0xfff8000000000000ull)) {  // CSETP (zero/sign flags only)
@@ -3059,7 +3120,9 @@ ShaderInfo *maxwell_translate(const uint8_t *blob, size_t max_size, int stage, c
     // collect branch targets (labels)
     uint8_t *label = calloc(end + 4, 1);
     label[1] = 1;
-    bool any_branch = false, brx = false;
+    bool any_branch = false, brx = false, brx_all = false;
+    static __thread BrxTab brx_tabs[16];  // (bounded BRX, brx_table)
+    int nbrx = 0;
     for (size_t i = 0; i < end; i++) {
         if (i % 4 == 0) continue;
         uint64_t w = ((const uint64_t *)code)[i];
@@ -3075,21 +3138,27 @@ ShaderInfo *maxwell_translate(const uint8_t *blob, size_t max_size, int stage, c
         }
         if ((w & 0xfff0000000000000ull) == 0xe250000000000000ull) {  // BRX: any instruction may be a target
             any_branch = true;
-            brx = true;
-            memset(label, 1, end);
+            if (c->glsl && nbrx < 16 && brx_tab_find((const uint64_t *)code, i, end, &brx_tabs[nbrx])) {
+                for (int e = 0; e < brx_tabs[nbrx].n; e++) label[brx_tabs[nbrx].t[e] / 8] = 1;
+                nbrx++;
+            } else brx_all = true;
         }
         if ((w & 0xfff8000000000000ull) == 0xf0f8000000000000ull || (w & 0xfff0000000000000ull) == 0xe340000000000000ull ||
             (w & 0xfff0000000000000ull) == 0xe350000000000000ull)
             any_branch = true;
         (void)is_branch_target_op;
     }
+    if (brx_all) { brx = true; nbrx = 0; memset(label, 1, end); }  // (a BRX without its table: every instruction)
+    c->brx_tab = brx_tabs;
+    c->nbrx = nbrx;
+    c->info->brx_table = nbrx > 0;
     uint32_t *pop_to = NULL;
     {
         static int on = -1;
         if (on < 0) on = !getenv("CTOAD_STATIC_STACKS") || atoi(getenv("CTOAD_STATIC_STACKS")) != 0;
         if (on && c->glsl && any_branch && !brx && end) {
             pop_to = malloc(end * sizeof *pop_to);
-            if (pop_to && resolve_stacks((const uint64_t *)code, end, pop_to)) c->pop_to = pop_to;
+            if (pop_to && resolve_stacks((const uint64_t *)code, end, pop_to, brx_tabs, nbrx)) c->pop_to = pop_to;
             else { free(pop_to); pop_to = NULL; }
         }
     }
@@ -3367,6 +3436,7 @@ uint64_t maxwell_translator_stamp(void) {
 #endif
     uint64_t h = 1469598103934665603ull ^ (sizeof(ShaderInfo) << 16 ^ sizeof(ShaderKey));
     for (const char *s = stamp; *s; s++) h = (h ^ (uint8_t)*s) * 1099511628211ull;
+    if (maxwell_brx_table) h = (h ^ 0x4258u) * 1099511628211ull;
     return maxwell_switch_break ? (h ^ 0x5357u) * 1099511628211ull : h;
 }
 

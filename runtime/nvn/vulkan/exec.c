@@ -3905,7 +3905,7 @@ static uint64_t variant_code_hash(const uint8_t *code, size_t max, int stage) {
 static bool key_has_variant(const ShaderKey *k) {
     bool rt = false;
     for (int i = 0; i < 8; i++) rt |= k->rt_kind[i] >= 3;
-    return k->hud_filter || k->glow_comp || k->glow_chain || k->soft_shadow || k->alpha_func || k->shadow_sharp || rt;
+    return k->hud_filter || k->glow_comp || k->glow_chain || k->soft_shadow || k->alpha_func || k->shadow_sharp || k->wipe_mask || rt;
 }
 static void variant_append(const VariantRec *r);
 static void variant_record(const Prog *p) {
@@ -4789,6 +4789,7 @@ uint64_t prog_key_hash(const NvnProgram *np, const ShaderKey *vkey, const Shader
     h = hash_words(h, fs_bits, sizeof fs_bits);
     if (fkey->alpha_func) h = hash_words(h, &fkey->alpha_func, 1);  // (only then: the other keys hash as before)
     if (fkey->shadow_sharp) h = hash_words(h, &fkey->shadow_sharp, 1);  // (the same)
+    if (fkey->wipe_mask) h = hash_words(h, &fkey->wipe_mask, 1);  // (the same)
     h ^= h >> 32;
     return h ? h : 1;
 }
@@ -9134,7 +9135,7 @@ static float hud_filter_strength(void) {
 static float g_hud_draw_filter;  // (draw_) this draw's: > 0 for a layout's draw at High
 
 static VkDescriptorSet stage_set(Prog *p, VkDescriptorSetLayout layout, uint32_t set, int stage, ShaderInfo *si, const float *rscale_row0,
-                                 const float tint[12], uint32_t gx, uint32_t gy, uint32_t gz, const VkDescriptorImageInfo *pre_ii,
+                                 const float tint[20], uint32_t gx, uint32_t gy, uint32_t gz, const VkDescriptorImageInfo *pre_ii,
                                  const VkImageView *storage_views) {
     VkDescriptorSet ds = dq_mode ? VK_NULL_HANDLE : vk_alloc_set(layout);  // (queued: the recording thread allocates it)
     VkWriteDescriptorSet w[MAX_BIND];
@@ -9224,8 +9225,8 @@ static VkDescriptorSet stage_set(Prog *p, VkDescriptorSetLayout layout, uint32_t
             }
             bi[n] = ubo_span(vk_transient_copy(k, sizeof k, 256), sizeof k);
         } else {
-            float zero[12] = {0};  // (ltint[2].x: the alpha test's reference)
-            bi[n] = ubo_span(copy_dedupe(DEDUPE_TINT, tint ? tint : zero, 48, 256), 48);
+            float zero[20] = {0};  // (ltint[2].x: the alpha test's reference; ltint[3..4]: translate.c wipeSample)
+            bi[n] = ubo_span(copy_dedupe(DEDUPE_TINT, tint ? tint : zero, 80, 256), 80);
         }
         w[n].pBufferInfo = &bi[n];
         n++;
@@ -9909,6 +9910,8 @@ static void draw_(CmdRec *r, bool indexed) {
     uint8_t afunc = st.color_state[2];
     if (afunc >= 1 && afunc <= 7) {
         fkey.alpha_func = afunc;
+        // (a picture of another shape: the dot wipe's mask read by the screen - translate.c wipeSample, title_pic below)
+        fkey.wipe_mask = pass_sx > pass_sy * 1.01f || pass_sy > pass_sx * 1.01f;
         static uint64_t logged[8];
         static int nlog;
         uint64_t fs = st.program ? st.program->stages[1].code_addr : 0;
@@ -10347,7 +10350,7 @@ have_pipe:
     vp_sx = pass_sx; vp_sy = pass_sy; vp_ox = 0; vp_oy = 0;
     // (the fragment shaders' tint uniform - recolouring a draw - stays off: nothing sets it for Odyssey; kept in the
     // shaders so their translation, and with it the shader caches, stays as it is)
-    float tint[12] = {0};
+    float tint[20] = {0};
     tint[8] = st.alpha_ref;  // (ltint[2].x: translate.c, ShaderKey.alpha_func)
     // fragment textures are bound before deciding the viewport (tex_sc / tex_wh), rscale depends on the decision:
     // build the vertex set now and the fragment set after the decision (stage_set fills tex_sc for stage 1).
@@ -10586,6 +10589,11 @@ have_pipe:
         if (title_pic.on)
             title_pic.x = vx, title_pic.y = vy, title_pic.w = vw, title_pic.h = vh, title_pic.zn = zn, title_pic.zf = zf,
             title_pic.q = pass_sx / pass_sy;
+        if (title_pic.on && fkey.wipe_mask) {  // (translate.c wipeSample: the dot wipe's mask over the whole picture)
+            const float q = pass_sx / pass_sy;
+            tint[12] = vx, tint[13] = vy, tint[14] = 1 / vw, tint[15] = 1 / vh;
+            tint[16] = q < 1 ? 1 : 2, tint[17] = q < 1 ? 1 / q : q, tint[18] = 56.0f / 1280, tint[19] = 56.0f / 720;
+        }
         if (g_debug_frame) {
             VkRect2D sr = scissor_rect();
             LOG("[draw]   vp %.2f %.2f %.2f %.2f (stretch %.3f, fs hash %016llx) scissor %d %d %u %u | guest sc %d %d %d %d | pass %ux%u s %.4f %.4f\n",

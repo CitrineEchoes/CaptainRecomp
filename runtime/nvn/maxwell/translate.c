@@ -84,6 +84,7 @@ typedef struct {
     bool bloom_prefilter;
     bool soft_shadow;   // (key->soft_shadow: 2D (array) shadow compares through softShadow)
     uint8_t shadow_sharp;  // (key->shadow_sharp: Shadow quality High / Ultra's light pass - cbuf_ref, sharpShadow)
+    bool wipe_mask;     // (key->wipe_mask with the alpha test: 2D reads through wipeSample)
     bool glow_chain;    // (key->glow_chain: the glow chain drawn larger - its 2D reads through glowTap, #102)
     bool bloom_smooth;  // (the HDR composite, key->glow_comp: its 2D inputs read through bloomUp, steered per input)
     bool comp_hdr;      // (the same composite: its body a function, comp_, run by an HDR / grading main - see comp_main)
@@ -705,7 +706,9 @@ static void glsl_sample(Ctx *c, char *out, int slot, const char *const *co, cons
     }
     char e[2000], ex[300] = "";
     if (extra) snprintf(ex, sizeof ex, ", %s", extra);
-    if (c->hud_smooth && !t->shadow && !off && lod_kind == 0 && ((type == TEXTYPE_2D && !layer) || (type == TEXTYPE_2D_ARRAY && layer))) {
+    if (c->wipe_mask && c->stage == STAGE_FRAGMENT && !t->shadow && !off && lod_kind == 0 && type == TEXTYPE_2D && !layer) {
+        snprintf(e, sizeof e, "wipeSample(t%d, %s)", slot, P);
+    } else if (c->hud_smooth && !t->shadow && !off && lod_kind == 0 && ((type == TEXTYPE_2D && !layer) || (type == TEXTYPE_2D_ARRAY && layer))) {
         c->uses_rscale = true;
         snprintf(e, sizeof e, "hudSample%s(t%d, %s, rscale[%d])", layer ? "A" : "", slot, P, slot + 1);
     } else if (c->far_smooth && slot == 0 && type == TEXTYPE_2D && !t->shadow && !off && lod_kind == 0 && !layer &&
@@ -2639,9 +2642,34 @@ static ShaderInfo *glsl_finish(Ctx *c, bool any_branch, bool dbg) {
     bool atest = stage == STAGE_FRAGMENT && !dbg && key && key->alpha_func >= 1 && key->alpha_func <= 7 &&
                  (c->omap_target & 0x8) && key->rt_kind[0] != 1 && key->rt_kind[0] != 2;
     if (tint || atest) {
-        sp(&s, "layout(std140, set = %d, binding = 19) uniform Tint { vec4 ltint[%d]; };\n", set, atest ? 3 : 2);
+        sp(&s, "layout(std140, set = %d, binding = 19) uniform Tint { vec4 ltint[%d]; };\n", set, atest && c->wipe_mask ? 5 : atest ? 3 : 2);
         info->uses_tint = true;
     }
+    // The title's dot wipe in a picture of another shape (exec.c title_pic): its sky is drawn in slices, the edge ones
+    // stretched, and its dot mask - its textures' alpha - with them: the outer dots stretched into streaks (16:10, owner
+    // 2026-12-14). The alpha is read where the fragment is on the screen instead, the mask at its own size, and past
+    // its edges made on: its dots are a checkerboard (cells of 28 texels, a period of 56 across and down) over the wave's
+    // smooth ramp, so a point out of it reads the one a whole number of periods inside - the same kind of dot - plus the
+    // ramp carried on from there (that point less the one a period further in: the same dot, so only the ramp differs).
+    // ltint[3]: the draw's viewport (x, y, 1 / w, 1 / h); ltint[4]: x 1 a narrower picture (the mask goes on above
+    // and below), 2 a wider one (at the sides), 0 as drawn; y the shape over 16:9, or its inverse; zw the period in uv.
+    if (atest && c->wipe_mask)
+        sp(&s, "vec4 wipeSample(sampler2D s, vec2 uv) {\n"
+               "  vec4 r = texture(s, uv);\n"
+               "  if (ltint[4].x > 0.5f) {\n"
+               "    bool tall = ltint[4].x < 1.5f;\n"
+               "    vec2 f = (gl_FragCoord.xy - ltint[3].xy) * ltint[3].zw;\n"
+               "    vec2 n = tall ? vec2(f.x, 0.5f + (f.y - 0.5f) * ltint[4].y) : vec2(0.5f + (f.x - 0.5f) * ltint[4].y, f.y);\n"
+               "    float t = tall ? n.y : n.x, p = tall ? ltint[4].w : ltint[4].z;\n"
+               "    float k = t < 0.0f ? ceil(-t / p) : t > 1.0f ? ceil((t - 1.0f) / p) : 0.0f;\n"
+               "    float d = t < 0.0f ? p : -p;\n"
+               "    vec2 a = n, b = n, dx = dFdx(n), dy = dFdy(n);\n"
+               "    if (tall) { a.y += k * d; b.y = a.y + d; } else { a.x += k * d; b.x = a.x + d; }\n"
+               "    float ma = textureGrad(s, a, dx, dy).a;\n"
+               "    r.a = k > 0.0f ? clamp(ma + k * (ma - textureGrad(s, b, dx, dy).a), 0.0f, 1.0f) : ma;\n"
+               "  }\n"
+               "  return r;\n"
+               "}\n");
     if (c->comp_hdr) {  // (comp_main's settings: exec.c stage_set, HDRC_BUFFER_INDEX, comp_hdr_params)
         sp(&s, "layout(std140, set = %d, binding = %d) uniform HdrC { vec4 hdrc[5]; };\n", set, HDRC_BUFFER_INDEX);
         sp(&s, "float hk_[8] = float[8](1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);\n");
@@ -2989,6 +3017,7 @@ ShaderInfo *maxwell_translate(const uint8_t *blob, size_t max_size, int stage, c
             c->glow_chain = key->glow_chain && !key->glow_comp;
             c->soft_shadow = key->soft_shadow != 0;
             c->shadow_sharp = key->shadow_sharp;
+            c->wipe_mask = key->wipe_mask && key->alpha_func >= 1 && key->alpha_func <= 7;
             {   // CTOAD_HDR_COMP=0 (tests): the composite as before, without the HDR / grading main
                 static int on = -1;
                 if (on < 0) { const char *e = getenv("CTOAD_HDR_COMP"); on = !e || atoi(e) != 0; }

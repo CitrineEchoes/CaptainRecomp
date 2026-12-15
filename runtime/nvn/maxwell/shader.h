@@ -67,6 +67,9 @@ typedef struct {
     uint8_t shadow_sharp;   // (fragment, GLSL; Captain Toad) Shadow quality High / Ultra: the light pass without its
                             // normal offset (the shadow map drawn with a depth bias instead: exec.c) and each
                             // shadow-map compare a disc (translate.c cbuf_ref, sharpShadow). In the padding, as above.
+    uint8_t wipe_mask;      // (fragment, GLSL; with alpha_func) the title's dot wipe in a picture of another shape: its
+                            // 2D textures' alpha read where the Tint uniform's ltint[3..4] say (translate.c wipeSample;
+                            // exec.c title_pic). In the padding, as above.
 } ShaderKey;
 
 typedef struct {

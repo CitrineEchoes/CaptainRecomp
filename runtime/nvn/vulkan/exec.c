@@ -3591,8 +3591,9 @@ static void tcache_insert(const TransEntry *e) {
     tcache_write(r);
 }
 
-static uint64_t tcache_key_code(const ShaderKey *vkey, const ShaderKey *fkey, const uint64_t code[2], const uint64_t cmax[2]) {
-    uint64_t h = hash_words(maxwell_translator_stamp(), vkey, sizeof *vkey);
+static uint64_t tcache_key_with(uint64_t stamp, const ShaderKey *vkey, const ShaderKey *fkey, const uint64_t code[2],
+                                const uint64_t cmax[2]) {
+    uint64_t h = hash_words(stamp, vkey, sizeof *vkey);
     h = hash_words(h, fkey, sizeof *fkey);
     uint64_t extra[4] = {cmax[1] == 0x200, maxwell_gmem_base, maxwell_gmem_size, 0};
     h = hash_words(h, extra, sizeof extra);
@@ -3603,6 +3604,9 @@ static uint64_t tcache_key_code(const ShaderKey *vkey, const ShaderKey *fkey, co
         h = hash_words(h, (const void *)(uintptr_t)code[i], n);
     }
     return h ? h : 1;
+}
+static uint64_t tcache_key_code(const ShaderKey *vkey, const ShaderKey *fkey, const uint64_t code[2], const uint64_t cmax[2]) {
+    return tcache_key_with(maxwell_translator_stamp(), vkey, fkey, code, cmax);
 }
 static uint64_t tcache_key(const Prog *p) { return tcache_key_code(&p->vkey, &p->fkey, p->code, p->cmax); }
 
@@ -3615,8 +3619,22 @@ static void tcache_put_setup(const ShaderKey *vkey, const ShaderKey *fkey, const
                              const uint32_t *sv, size_t nv, const uint32_t *sf, size_t nf, bool huge) {
     static int on = -1;
     if (on < 0) { const char *e = getenv("CTOAD_SETUP_TRANSLATIONS"); on = !e || atoi(e) != 0; }
-    if (!on || !tcache_enabled() || !kv || !kf) return;
     uint64_t code[2] = {(uint64_t)(uintptr_t)vc, (uint64_t)(uintptr_t)fc}, cmax[2] = {vsz, fsz};
+    {   // CTOAD_PREP_SPV_MAP=<file> (the release's pipeline seed, tools/make_pipeline_seed.py --mesa): each program's
+        // SPIR-V keys under a name without the translator's build or mode - the same program in a preparation of the
+        // other mode (maxwell_switch_break: Mesa's drivers) gives that mode's keys. A line each: name, vertex, fragment.
+        static const char *map = (const char *)1;
+        if (map == (const char *)1) map = getenv("CTOAD_PREP_SPV_MAP");
+        if (map && *map && kv && kf) {
+            char line[64];
+            int n = snprintf(line, sizeof line, "%016llx %016llx %016llx\n",
+                             (unsigned long long)tcache_key_with(0x5EED, vkey, fkey, code, cmax), (unsigned long long)kv,
+                             (unsigned long long)kf);
+            FILE *f = fopen(map, "ab");  // (append: the preparation's workers write one whole line each)
+            if (f) { fwrite(line, 1, (size_t)n, f); fclose(f); }
+        }
+    }
+    if (!on || !tcache_enabled() || !kv || !kf) return;
     TransEntry *e = calloc(1, sizeof *e);
     if (!e) return;
     e->key = tcache_key_code(vkey, fkey, code, cmax);

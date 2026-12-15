@@ -44,6 +44,10 @@ cp third_party/imgui/misc/fonts/Roboto-Medium.ttf README.md LICENSE "$U/"
 mkdir -p "$U/lang" && cp runtime/ui/lang/*.txt "$U/lang/"  # (the menu's translations: runtime/ui/i18n.mm)
 mkdir -p "$U/prompts" && cp runtime/ui/prompts/* "$U/prompts/"  # (the menu's button prompts, Kenney CC0: menu.mm)
 mkdir -p "$U/fsr2" && cp third_party/fsr2/shaders/* third_party/fsr2/LICENSE.txt "$U/fsr2/"  # (FSR 2: runtime/nvn/vulkan/fsr2.c)
+# The release's pipeline seed and the shader variants / fills recorded with it (tools/make_pipeline_seed.py), when there
+for f in data/pipeline-seed.bin.zst data/pipeline-seed-mesa.bin.zst data/shader-variants.bin data/shader-fills.bin; do
+    if [ -f "$f" ]; then cp "$f" "$U/"; fi
+done
 if [ "$ARCH" = x86_64 ]; then  # (RenHDrum: a DualSense's HD rumble, runtime/hle/renhdrum.c; the author's x86_64 build)
     bash tools/fetch_renhdrum.sh
     cp build/renhdrum/librenhdrum.so "$U/"

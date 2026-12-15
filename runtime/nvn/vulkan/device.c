@@ -2833,17 +2833,23 @@ bool vk_gpu_is_nvidia(void) { return g_vk.props.vendorID == 0x10de; }  // (the m
 bool vk_prepare_due(void) { char key[64]; return prepare_due(false, key); }
 void vk_prepare_skip_this_start(void) { g_prepare_skipped = true; LOG("[prep] shader preparation put off (Later)\n"); }
 
-// A release's pipeline seed (pipeline-seed.bin.zst: pipeline states recorded while playing; none ships now) as the
-// "recorded" pass's list, unless this PC has recorded its own already - before every full preparation, not only the
-// setup's first install: a game folder whose files were already set up was prepared without it (the owner's new-user
-// test, 2026-11-19: "no compatible recorded pipeline states", ~1,900 libraries built while playing, some ~120 ms).
+// A release's pipeline seed (pipeline-seed.bin.zst: pipeline states recorded while playing) as the "recorded" pass's
+// list, unless this PC has recorded its own already - before every full preparation, not only the setup's first
+// install: a game folder whose files were already set up was prepared without it (the owner's new-user test,
+// 2026-11-19: "no compatible recorded pipeline states", ~1,900 libraries built while playing, some ~120 ms).
+// The recipes name shaders by their SPIR-V, which differs where the translator writes for Mesa's drivers (58% of the
+// shaders: maxwell_switch_break) - those get pipeline-seed-mesa.bin.zst, the same recipes with that mode's keys
+// (tools/make_pipeline_seed.py --mesa).
 static void prep_seed(void) {
+    extern bool maxwell_switch_break;
     char seed[1100];
     struct stat st;
     mkdir("cache", 0755);
     if (stat("cache/graphics-pipelines.bin", &st) == 0) return;
-    if (rt_resource("pipeline-seed.bin.zst", NULL, seed, sizeof seed))
-        LOG("[prep] pipeline seed: %s\n", vk_seed_unpack(seed, "cache/graphics-pipelines.bin") ? "unpacked" : "unpacking failed");
+    vk_translation_mode(NULL);  // (decided once: the device's, or the GPU it will pick)
+    if (rt_resource(maxwell_switch_break ? "pipeline-seed-mesa.bin.zst" : "pipeline-seed.bin.zst", NULL, seed, sizeof seed))
+        LOG("[prep] pipeline seed%s: %s\n", maxwell_switch_break ? " (Mesa's)" : "",
+            vk_seed_unpack(seed, "cache/graphics-pipelines.bin") ? "unpacked" : "unpacking failed");
     else
         LOG("[prep] no pipeline seed in this build\n");
 }

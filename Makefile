@@ -499,6 +499,7 @@ dist:
 	mkdir -p "$(DIST)/lang" && cp runtime/ui/lang/*.txt "$(DIST)/lang/"  # (the menu's translations: runtime/ui/i18n.mm)
 	mkdir -p "$(DIST)/prompts" && cp runtime/ui/prompts/* "$(DIST)/prompts/"  # (the menu's button prompts, Kenney CC0: menu.mm)
 	mkdir -p "$(DIST)/fsr2" && cp third_party/fsr2/shaders/* third_party/fsr2/LICENSE.txt "$(DIST)/fsr2/"  # (FSR 2: runtime/nvn/vulkan/fsr2.c)
+	for f in data/pipeline-seed.bin.zst data/pipeline-seed-mesa.bin.zst data/shader-variants.bin data/shader-fills.bin; do [ ! -f "$$f" ] || cp "$$f" "$(DIST)/"; done  # (the pipeline seed: tools/make_pipeline_seed.py)
 	cp build/upscalers/*.dll "$(DIST)/"  # (loaded only when chosen in the menu)
 	cp build/renhdrum/renhdrum.dll "$(DIST)/"  # (RenHDrum: a DualSense's HD rumble, Xbox rumble - runtime/hle/renhdrum.c; as the AppImage)
 	mkdir -p "$(DIST)/licenses/renhdrum" && cp third_party/renhdrum/LICENSE-MIT third_party/renhdrum/LICENSE-APACHE third_party/renhdrum/NOTICE "$(DIST)/licenses/renhdrum/"

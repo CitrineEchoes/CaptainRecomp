@@ -2,15 +2,16 @@
 // Apache-2.0; tools/fetch_renhdrum.sh puts the author's release library next to the program; header and licences in
 // third_party/renhdrum). The library turns the Switch's vibration values - each side's low and high band, amplitude
 // and frequency, as the game sends them (input.c input_vibration) - into the actuators' waveform, much as a Joy-Con
-// plays them, where SDL's rumble has only two plain motors. Loaded at run time: without the library, a version of
-// another ABI, another controller or player 2, the vibration is SDL's as before.
+// plays them, where SDL's rumble has only two plain motors. Each player's DualSense its own (owner 2026-12-14: slots[2]).
+// Loaded at run time: without the library, a version of another ABI or another controller, the vibration is SDL's.
 // - Bluetooth: a thread of its own sends the library's HID output report 0x32 (motors only) every 10.67 ms
 //   (RENHDRUM_DS5_BT_PERIOD_NS) to the controller's HID path (SDL_GetGamepadPath, SDL_hid_open_path), while it
 //   vibrates and 2 s after.
 // - USB: the controller's own 4-channel 48 kHz audio device (channels 2 and 3 are the actuators), fed by the library
 //   from SDL's audio thread; looked for again every 2 s while it hasn't appeared (it comes up after the HID device).
 // The controller's speaker (owner 2026-12-11; Controls > DualSense > Controller speaker, Speaker volume): the sounds
-// the owner chose (hle/ct_sounds.c) come from player 1's DualSense - only that one - instead of the PC's: audio.c
+// the owner chose (hle/ct_sounds.c) come from player 1's DualSense, with one player only (two: the PC's, owner
+// 2026-12-14) - instead of the PC's: audio.c
 // pushes their voices here (renhdrum_speaker_push), class DEVICE. As in the owner's SuperWonders integration, where
 // the speaker never beeped: set_speaker is an on/off gate of 1 (higher also mixes the rumble's taps into the speaker),
 // the volume scales the pushed sound by (volume/100)^2, and over Bluetooth the library's report 0x36 (rumble + speaker)
@@ -60,19 +61,30 @@ static struct {
 } rh;
 static int loaded = -1;  // (-1 not tried yet, 0 missing, 1 loaded)
 
-static SDL_Mutex *lock;               // (the DSP: created / destroyed on the event thread, fed by the game's, read by the
-static RenHdcDualSenseDsp *dsp;       //  Bluetooth thread or the audio callback)
-static _Atomic uint32_t driven_id;    // the controller the library drives (0: none): input_vibration skips SDL's rumble
-static int volume;                    // (the DSP's volume)
-static bool wired;
-static SDL_hid_device *hid;           // Bluetooth: the controller's HID device, and the thread writing to it
-static SDL_Thread *bt_thread;
-static _Atomic bool bt_stop;
-static _Atomic uint64_t last_active_ns;  // (the last value with an amplitude: Bluetooth sends 2 s after it)
-static SDL_AudioStream *stream;       // USB: the controller's audio device
-static uint64_t audio_tried_ns;
-static _Atomic bool speaker_live;     // (the speaker plays the chosen sounds now: the setting, a DualSense, its link)
-static _Atomic uint32_t bt36_id;      // (Bluetooth: the controller a 0x36 went to - its reports stay 0x36 while it's taken)
+// One per player (owner 2026-12-14: each DualSense its own HD rumble): [0] player 1's DualSense, [1] player 2's
+static SDL_Mutex *lock;               // (the DSPs: created / destroyed on the event thread, fed by the game's, read by the
+                                      //  Bluetooth threads or the audio callbacks)
+typedef struct {
+    RenHdcDualSenseDsp *dsp;
+    _Atomic uint32_t id;              // the controller it drives (0: none): input_vibration skips SDL's rumble
+    int volume;                       // (the DSP's volume)
+    bool wired;
+    SDL_hid_device *hid;              // Bluetooth: the controller's HID device, and the thread writing to it
+    SDL_Thread *bt_thread;
+    _Atomic bool bt_stop;
+    _Atomic uint64_t last_active_ns;  // (the last value with an amplitude: Bluetooth sends 2 s after it)
+    SDL_AudioStream *stream;          // USB: the controller's audio device
+    SDL_AudioDeviceID audio_dev;
+    uint64_t audio_tried_ns;
+    _Atomic uint32_t bt36_id;         // (Bluetooth: the controller a 0x36 went to - its reports stay 0x36 while it's taken)
+    uint32_t tried;                   // (a controller it didn't open: not again until another is that player's)
+    uint32_t mic_id;                  // (the microphone muted: once per controller)
+    uint64_t mic_ns;
+} Slot;
+static Slot slots[2];
+// The speaker plays the chosen sounds from player 1's DualSense, with one player only (owner 2026-12-14: with two, on the
+// TV - and never from two controllers, an echo). -1: none (the setting, two players, no DualSense, its link)
+static _Atomic int speaker_slot = -1;
 static int log_on = -1;
 
 static bool load(void) {
@@ -124,9 +136,8 @@ static bool load(void) {
     return loaded = 1;
 }
 
-static _Atomic int driven_player;  // whose controller it is: 0 player 1, 1 player 2 (renhdrum_frame)
-static int strength(void) {
-    int r = atomic_load(&driven_player) ? g_settings.p2_rumble_strength : g_settings.rumble_strength;
+static int strength(int k) {  // (that player's Vibration strength)
+    int r = k ? g_settings.p2_rumble_strength : g_settings.rumble_strength;
     int s = r > 0 && r <= 100 ? r : 100;
     return s < 10 ? 10 : s;
 }
@@ -134,24 +145,26 @@ static int strength(void) {
 // Bluetooth: one report every RENHDRUM_DS5_BT_PERIOD_NS while it vibrates and 2 s after; on a failed write, a short
 // wait and on (the controller gone: the event thread stops this)
 static int SDLCALL bt_main(void *arg) {
-    (void)arg;
+    Slot *sl = arg;
+    const int k = (int)(sl - slots);
     uint8_t rep[RENHDRUM_DS5_BT_REPORT_SIZE], rep36[RENHDRUM_DS5_BT36_REPORT_SIZE];
     uint64_t next = SDL_GetTicksNS();
     unsigned fails = 0;
-    while (!atomic_load(&bt_stop)) {
+    while (!atomic_load(&sl->bt_stop)) {
         uint64_t now = SDL_GetTicksNS();
         if (now < next) SDL_DelayPrecise(next - now);
         next += RENHDRUM_DS5_BT_PERIOD_NS;
         if (SDL_GetTicksNS() > next + 50000000ull) next = SDL_GetTicksNS();  // (fell behind: from now on)
-        if (plat_now_ns() - atomic_load(&last_active_ns) > 2000000000ull) continue;  // (quiet: the radio stays idle)
-        uint32_t me = atomic_load(&driven_id);
-        bool use36 = rh.bt36_report && (atomic_load(&speaker_live) || (me && atomic_load(&bt36_id) == me));
+        if (plat_now_ns() - atomic_load(&sl->last_active_ns) > 2000000000ull) continue;  // (quiet: the radio stays idle)
+        uint32_t me = atomic_load(&sl->id);
+        bool use36 = rh.bt36_report && (atomic_load(&speaker_slot) == k || (me && atomic_load(&sl->bt36_id) == me));
         SDL_LockMutex(lock);
-        int32_t r = !dsp ? -1 : use36 ? rh.bt36_report(dsp, NULL, 0, rep36) : rh.bt_report(dsp, RENHDRUM_DS5_BT_BUFFER_LENGTH_DEFAULT, rep);
+        int32_t r = !sl->dsp ? -1 : use36 ? rh.bt36_report(sl->dsp, NULL, 0, rep36) : rh.bt_report(sl->dsp, RENHDRUM_DS5_BT_BUFFER_LENGTH_DEFAULT, rep);
         SDL_UnlockMutex(lock);
         if (r < 0 || (use36 && r != 1)) continue;
-        if (use36 && atomic_exchange(&bt36_id, me) != me) LOG("[rumble] RenHDrum: the speaker on: report 0x36 from now on (Bluetooth)\n");
-        if (SDL_hid_write(hid, use36 ? rep36 : rep, use36 ? sizeof rep36 : sizeof rep) < 0) {
+        if (use36 && atomic_exchange(&sl->bt36_id, me) != me)
+            LOG("[rumble] RenHDrum: player %d's speaker on: report 0x36 from now on (Bluetooth)\n", k + 1);
+        if (SDL_hid_write(sl->hid, use36 ? rep36 : rep, use36 ? sizeof rep36 : sizeof rep) < 0) {
             if (fails++ % 200 == 0) LOG("[rumble] RenHDrum: the Bluetooth write failed (%s)\n", SDL_GetError());
             SDL_Delay(100);
         } else fails = 0;
@@ -161,22 +174,26 @@ static int SDLCALL bt_main(void *arg) {
 
 // USB: SDL's audio thread asks for frames: the library's (silence on an error)
 static void SDLCALL audio_cb(void *ud, SDL_AudioStream *s, int additional, int total) {
-    (void)ud, (void)total;
+    Slot *sl = ud;
+    (void)total;
     float chunk[256 * 4];
     int frames = additional / (int)(4 * sizeof(float));
     while (frames > 0) {
         int n = frames < 256 ? frames : 256;
         SDL_LockMutex(lock);
-        if (!dsp || rh.fill(dsp, chunk, (size_t)n) < 0) memset(chunk, 0, sizeof chunk);
+        if (!sl->dsp || rh.fill(sl->dsp, chunk, (size_t)n) < 0) memset(chunk, 0, sizeof chunk);
         SDL_UnlockMutex(lock);
         SDL_PutAudioStreamData(s, chunk, n * (int)(4 * sizeof(float)));
         frames -= n;
     }
 }
-static bool audio_open(void) {
+// (another DualSense's audio device - player 1's, its own on USB - never taken: renhdrum_frame keeps two on USB from both
+// having it)
+static bool audio_open(Slot *sl) {
     int n = 0;
-    SDL_AudioDeviceID *ids = SDL_GetAudioPlaybackDevices(&n), dev = 0;
+    SDL_AudioDeviceID *ids = SDL_GetAudioPlaybackDevices(&n), dev = 0, other = slots[sl == slots].audio_dev;
     for (int i = 0; ids && i < n && !dev; i++) {
+        if (ids[i] == other) continue;
         const char *name = SDL_GetAudioDeviceName(ids[i]);
         SDL_AudioSpec spec;
         if (name && (strstr(name, "DualSense") || strstr(name, "Wireless Controller")) &&
@@ -186,10 +203,11 @@ static bool audio_open(void) {
     SDL_free(ids);
     if (!dev) return false;
     SDL_AudioSpec want = {SDL_AUDIO_F32, 4, 48000};
-    stream = SDL_OpenAudioDeviceStream(dev, &want, audio_cb, NULL);
-    if (!stream) { LOG("[rumble] RenHDrum: the controller's audio device didn't open (%s)\n", SDL_GetError()); return false; }
-    SDL_ResumeAudioStreamDevice(stream);
-    LOG("[rumble] RenHDrum: the DualSense's actuators through its audio device (USB)\n");
+    sl->stream = SDL_OpenAudioDeviceStream(dev, &want, audio_cb, sl);
+    if (!sl->stream) { LOG("[rumble] RenHDrum: the controller's audio device didn't open (%s)\n", SDL_GetError()); return false; }
+    sl->audio_dev = dev;
+    SDL_ResumeAudioStreamDevice(sl->stream);
+    LOG("[rumble] RenHDrum: player %d's DualSense's actuators through its audio device (USB)\n", (int)(sl - slots) + 1);
     return true;
 }
 
@@ -282,7 +300,7 @@ static void triggers_frame(int player, SDL_Gamepad *p) {
     if (!triggers_on || !(player ? g_settings.p2_rumble : g_settings.rumble) || !p || !input_ct_triggers(player)) { triggers_release(player, p); return; }
     t->id = id;
     atomic_store(&tp_live[player], true);
-    const int volume = strength();
+    const int volume = strength(player);
     int st = atomic_load(&tp_state[player]);
     bool now_in = plat_now_ns() - atomic_load(&tp_ns[player]) < 100000000ull;
     // Whatever lasts (an enemy, a platform or a rock held, a burn, something carried) no longer under the cursor: its
@@ -357,41 +375,48 @@ static void triggers_frame(int player, SDL_Gamepad *p) {
     }
 }
 
-static void stop(void) {
-    atomic_store(&speaker_live, false);
-    uint32_t id = atomic_exchange(&driven_id, 0);
-    triggers_release(0, id ? SDL_GetGamepadFromID(id) : NULL);
-    if (bt_thread) { atomic_store(&bt_stop, true); SDL_WaitThread(bt_thread, NULL); bt_thread = NULL; }
-    if (hid) { SDL_hid_close(hid); hid = NULL; }
-    if (stream) { SDL_DestroyAudioStream(stream); stream = NULL; }
-    if (dsp) { SDL_LockMutex(lock); rh.destroy(dsp); dsp = NULL; SDL_UnlockMutex(lock); }
-    if (id) LOG("[rumble] RenHDrum: off for that controller\n");
+static void stop(int k) {
+    Slot *sl = &slots[k];
+    if (atomic_load(&speaker_slot) == k) atomic_store(&speaker_slot, -1);
+    uint32_t id = atomic_exchange(&sl->id, 0);
+    if (k == 0) triggers_release(0, id ? SDL_GetGamepadFromID(id) : NULL);
+    if (sl->bt_thread) { atomic_store(&sl->bt_stop, true); SDL_WaitThread(sl->bt_thread, NULL); sl->bt_thread = NULL; }
+    if (sl->hid) { SDL_hid_close(sl->hid); sl->hid = NULL; }
+    if (sl->stream) { SDL_DestroyAudioStream(sl->stream); sl->stream = NULL; }
+    sl->audio_dev = 0;
+    if (sl->dsp) { SDL_LockMutex(lock); rh.destroy(sl->dsp); sl->dsp = NULL; SDL_UnlockMutex(lock); }
+    sl->mic_ns = 0;
+    if (id) LOG("[rumble] RenHDrum: off for player %d's controller\n", k + 1);
 }
 
-static void start(SDL_Gamepad *p) {
-    wired = SDL_GetGamepadConnectionState(p) == SDL_JOYSTICK_CONNECTION_WIRED;
-    volume = strength();
-    dsp = rh.create(volume, wired);  // (the guide: crisp notes on USB, off over Bluetooth)
-    if (!dsp) return;
-    rh.speaker(dsp, 0);  // (as on the Switch: no sound from the controller's speaker)
+static void start(int k, SDL_Gamepad *p) {
+    Slot *sl = &slots[k];
+    sl->wired = SDL_GetGamepadConnectionState(p) == SDL_JOYSTICK_CONNECTION_WIRED;
+    sl->volume = strength(k);
+    RenHdcDualSenseDsp *d = rh.create(sl->volume, sl->wired);  // (the guide: crisp notes on USB, off over Bluetooth)
+    if (!d) return;
+    rh.speaker(d, 0);  // (as on the Switch: no sound from the controller's speaker)
+    SDL_LockMutex(lock);
+    sl->dsp = d;
+    SDL_UnlockMutex(lock);
     uint32_t id = SDL_GetGamepadID(p);
-    if (wired) {
-        audio_tried_ns = plat_now_ns();
-        if (!audio_open()) LOG("[rumble] RenHDrum: the DualSense (USB) has no audio device yet: looked for again every 2 s\n");
+    if (sl->wired) {
+        sl->audio_tried_ns = plat_now_ns();
+        if (!audio_open(sl)) LOG("[rumble] RenHDrum: player %d's DualSense (USB) has no audio device yet: looked for again every 2 s\n", k + 1);
     } else {
         const char *path = SDL_GetGamepadPath(p);
-        hid = path ? SDL_hid_open_path(path) : NULL;
-        if (!hid) {
+        sl->hid = path ? SDL_hid_open_path(path) : NULL;
+        if (!sl->hid) {
             LOG("[rumble] RenHDrum: the DualSense's HID device didn't open (%s): SDL's rumble\n", path ? path : "no path");
-            SDL_LockMutex(lock); rh.destroy(dsp); dsp = NULL; SDL_UnlockMutex(lock);
+            SDL_LockMutex(lock); rh.destroy(sl->dsp); sl->dsp = NULL; SDL_UnlockMutex(lock);
             return;
         }
-        atomic_store(&bt_stop, false);
-        bt_thread = SDL_CreateThread(bt_main, "renhdrum bt", NULL);
-        LOG("[rumble] RenHDrum: the DualSense's actuators through HID report 0x32 (Bluetooth, %s)\n", path);
+        atomic_store(&sl->bt_stop, false);
+        sl->bt_thread = SDL_CreateThread(bt_main, k ? "renhdrum bt 2" : "renhdrum bt", sl);
+        LOG("[rumble] RenHDrum: player %d's DualSense's actuators through HID report 0x32 (Bluetooth, %s)\n", k + 1, path);
     }
     SDL_RumbleGamepad(p, 0, 0, 0);
-    atomic_store(&driven_id, id);
+    atomic_store(&sl->id, id);
 }
 
 // ---- An Xbox controller (owner 2026-12-11, 1.1.0) ----
@@ -424,7 +449,7 @@ static int SDLCALL xb_main(void *arg) {
         if (xb) due = rh.xb_tick(xb, (int64_t)(ns / 1000), m) == 1;
         SDL_UnlockMutex(xb_lock);
         if (!due) continue;
-        const int s = g_settings.rumble ? strength() : 0;
+        const int s = g_settings.rumble ? strength(0) : 0;
         uint16_t out[2] = {xb_scale(m[0], s), xb_scale(m[1], s)};
         if (out[0] == sent[0] && out[1] == sent[1] && !(out[0] | out[1])) continue;
         SDL_LockJoysticks();
@@ -500,111 +525,141 @@ static bool xbox_vibration(uint32_t id, int side, const float a[4]) {
     return true;
 }
 
-// The event thread, every frame (input.c input_frame): the library follows player 1's controller - a DualSense -, the
-// vibration setting's strength, and a USB controller's late audio device
+// The event thread, every frame (input.c input_frame): each player's DualSense its own HD rumble (owner 2026-12-14), the
+// vibration settings' strengths, a USB controller's late audio device, and the speaker on one of them
 void renhdrum_frame(void) {
     if (!load()) return;
     if (log_on < 0) log_on = getenv("CTOAD_LOG_RUMBLE") != NULL;
     extern uint32_t input_p2_id(void);
-    const uint32_t p1 = input_primary_id(), two = input_p2_id();
-    SDL_Gamepad *pad1 = p1 ? SDL_GetGamepadFromID(p1) : NULL, *pad2 = two ? SDL_GetGamepadFromID(two) : NULL;
-    // The DualSense it drives (speaker, HD rumble): player 1's; when player 1 has none - the keyboard and mouse, another
-    // controller - player 2's (owner 2026-12-14: player 2's DualSense was silent). Two DualSenses: player 1's.
-    bool ds1 = pad1 && SDL_GetGamepadType(pad1) == SDL_GAMEPAD_TYPE_PS5, ds2 = pad2 && SDL_GetGamepadType(pad2) == SDL_GAMEPAD_TYPE_PS5;
-    const int who = ds1 || !ds2 ? 0 : 1;
-    uint32_t id = who ? two : p1, have = atomic_load(&driven_id);
-    SDL_Gamepad *p = who ? pad2 : pad1;
-    bool ds = who ? ds2 : ds1;
-    static uint32_t tried;  // (a controller it didn't open: not again until another is player 1)
-    if (have && (have != id || !ds || atomic_load(&driven_player) != who)) stop(), have = 0, tried = 0;
-    atomic_store(&driven_player, who);
-    if (have && strength() != volume) stop(), have = 0, tried = 0;  // (a new strength: again)
-    if (!have && ds && tried != id) {
-        if (atomic_load(&bt36_id) != id) atomic_store(&bt36_id, 0);  // (another controller: 0x32 until its speaker plays)
-        tried = id;
-        start(p);
+    const uint32_t ids[2] = {input_primary_id(), input_p2_id()};
+    SDL_Gamepad *pads[2];
+    bool ds[2];
+    for (int k = 0; k < 2; k++) {
+        pads[k] = ids[k] ? SDL_GetGamepadFromID(ids[k]) : NULL;
+        ds[k] = pads[k] && SDL_GetGamepadType(pads[k]) == SDL_GAMEPAD_TYPE_PS5;
     }
-    if (!ds) tried = 0;
-    xbox_frame(p1, pad1);  // (player 1's Xbox controller)
-    triggers_frame(0, ds1 && atomic_load(&driven_id) == p1 ? pad1 : NULL);
-    triggers_frame(1, ds2 ? pad2 : NULL);  // (player 2's R2, if its controller is a DualSense)
-    // The microphone muted (owner 2026-12-07): ONCE per controller taken, 0.5 s after, with its mute light off - SDL's
-    // DS5 effects block: [1] 0x01 mic light + 0x02 power save controlled, [8] the light (off), [9] 0x10 mic muted
-    static uint32_t mic_id;
-    static uint64_t mic_ns;
-    if (!atomic_load(&driven_id)) mic_ns = 0;
-    else if (p && mic_id != id) {
-        if (!mic_ns) mic_ns = plat_now_ns();
-        else if (plat_now_ns() - mic_ns >= 500000000ull) {
-            uint8_t fx[47] = {0};
-            fx[1] = 0x03, fx[8] = 0x00, fx[9] = 0x10;
-            bool ok = SDL_SendGamepadEffect(p, fx, sizeof fx);
-            LOG("[rumble] DualSense: microphone muted (light off)%s\n", ok ? "" : ": SDL refused it");
-            mic_id = id, mic_ns = 0;
+    // Two DualSenses on USB: the HD rumble on player 1's only (owner 2026-12-14) - their audio devices, which carry it,
+    // have the same name and SDL can't tell which is whose, so the rumbles could cross; player 2's keeps SDL's rumble.
+    // (Player 1's on Bluetooth, or none: player 2's on USB has it.)
+    bool usb[2];
+    for (int k = 0; k < 2; k++) usb[k] = ds[k] && SDL_GetGamepadConnectionState(pads[k]) == SDL_JOYSTICK_CONNECTION_WIRED;
+    const bool p2_usb_off = usb[0] && usb[1];
+    // (every stop first: a controller going from one player to the other is let go before it is taken again)
+    for (int k = 0; k < 2; k++) {
+        Slot *sl = &slots[k];
+        uint32_t have = atomic_load(&sl->id);
+        if (have && (have != ids[k] || !ds[k] || strength(k) != sl->volume || (k == 1 && p2_usb_off)))
+            stop(k), sl->tried = 0;  // (a new strength: again)
+        if (!ds[k]) sl->tried = 0;
+    }
+    static bool told;
+    if (p2_usb_off && !told) LOG("[rumble] RenHDrum: two DualSenses on USB - HD rumble on player 1's only, SDL's on player 2's\n");
+    told = p2_usb_off;
+    for (int k = 0; k < 2; k++) {
+        Slot *sl = &slots[k];
+        if (k == 1 && p2_usb_off) continue;
+        if (!atomic_load(&sl->id) && ds[k] && sl->tried != ids[k]) {
+            if (atomic_load(&sl->bt36_id) != ids[k]) atomic_store(&sl->bt36_id, 0);  // (another controller: 0x32 until its speaker plays)
+            sl->tried = ids[k];
+            start(k, pads[k]);
         }
     }
-    {   // the speaker: on while the setting says so and the controller can play it (USB: its audio device is open)
-        bool want = g_settings.pad_speaker && g_settings.pad_speaker_volume > 0 && atomic_load(&driven_id) && dsp &&
-                    rh.audio_push && (wired ? stream != NULL : hid && rh.bt36_report);
-        if (want != atomic_load(&speaker_live)) {
+    xbox_frame(ids[0], pads[0]);  // (player 1's Xbox controller)
+    triggers_frame(0, ds[0] && atomic_load(&slots[0].id) == ids[0] ? pads[0] : NULL);
+    triggers_frame(1, ds[1] ? pads[1] : NULL);  // (player 2's R2, if its controller is a DualSense)
+    for (int k = 0; k < 2; k++) {
+        Slot *sl = &slots[k];
+        uint32_t id = atomic_load(&sl->id);
+        // The microphone muted (owner 2026-12-07): ONCE per controller taken, 0.5 s after, with its mute light off - SDL's
+        // DS5 effects block: [1] 0x01 mic light + 0x02 power save controlled, [8] the light (off), [9] 0x10 mic muted
+        if (!id) sl->mic_ns = 0;
+        else if (sl->mic_id != id) {
+            if (!sl->mic_ns) sl->mic_ns = plat_now_ns();
+            else if (plat_now_ns() - sl->mic_ns >= 500000000ull) {
+                uint8_t fx[47] = {0};
+                fx[1] = 0x03, fx[8] = 0x00, fx[9] = 0x10;
+                bool ok = SDL_SendGamepadEffect(pads[k], fx, sizeof fx);
+                LOG("[rumble] DualSense: player %d's microphone muted (light off)%s\n", k + 1, ok ? "" : ": SDL refused it");
+                sl->mic_id = id, sl->mic_ns = 0;
+            }
+        }
+        if (id && sl->wired && !sl->stream && plat_now_ns() - sl->audio_tried_ns > 2000000000ull) {
+            sl->audio_tried_ns = plat_now_ns();
+            audio_open(sl);
+        }
+    }
+    {   // the speaker: player 1's DualSense, with one player only (owner 2026-12-14: with two, the game's sounds stay on
+        // the TV), while the setting says so and the controller can play it (USB: its audio device is open)
+        extern bool ct_two_players(void);
+        bool two = ids[1] || ct_two_players();
+        int k = !two && atomic_load(&slots[0].id) ? 0 : -1;
+        const Slot *sl = k >= 0 ? &slots[k] : NULL;
+        bool can = sl && g_settings.pad_speaker && g_settings.pad_speaker_volume > 0 && sl->dsp && rh.audio_push &&
+                   (sl->wired ? sl->stream != NULL : sl->hid && rh.bt36_report);
+        int want = can ? k : -1, was = atomic_load(&speaker_slot);
+        if (want != was) {
             SDL_LockMutex(lock);
-            if (dsp) rh.speaker(dsp, want ? 1 : 0);
+            if (was >= 0 && slots[was].dsp) rh.speaker(slots[was].dsp, 0);
+            if (want >= 0) rh.speaker(slots[want].dsp, 1);
             SDL_UnlockMutex(lock);
-            atomic_store(&speaker_live, want);
-            LOG("[rumble] RenHDrum: the controller's speaker %s (%s)\n", want ? "on" : "off", wired ? "USB" : "Bluetooth");
+            atomic_store(&speaker_slot, want);
+            if (want >= 0) LOG("[rumble] RenHDrum: player %d's controller's speaker on (%s)\n", want + 1, slots[want].wired ? "USB" : "Bluetooth");
+            else LOG("[rumble] RenHDrum: the controller's speaker off\n");
         }
-    }
-    if (atomic_load(&driven_id) && wired && !stream && plat_now_ns() - audio_tried_ns > 2000000000ull) {
-        audio_tried_ns = plat_now_ns();
-        audio_open();
     }
 }
 
-// The game's vibration value for one side of player 1's controller (input.c input_vibration): true when the library
+// The game's vibration value for one side of a player's controller (input.c input_vibration): true when the library
 // plays it (SDL's rumble then stays off)
 bool renhdrum_vibration(uint32_t id, int side, const float v[4]) {
-    if (!id || (atomic_load(&driven_id) != id && atomic_load(&xb_id) != id)) return false;
+    if (!id) return false;
+    int k = atomic_load(&slots[0].id) == id ? 0 : atomic_load(&slots[1].id) == id ? 1 : -1;
+    if (k < 0 && atomic_load(&xb_id) != id) return false;
+    const bool on = k == 1 ? g_settings.p2_rumble : g_settings.rumble;  // (that player's Vibration)
     float a[4];
     for (int b = 0; b < 2; b++) {
         float amp = v[2 * b], f = v[2 * b + 1];
-        bool on = atomic_load(&driven_player) && atomic_load(&driven_id) == id ? g_settings.p2_rumble : g_settings.rumble;
         a[2 * b] = isfinite(amp) && on ? fminf(fmaxf(amp, 0), 1) : 0;
         a[2 * b + 1] = isfinite(f) && f > 0 ? f : b ? 320 : 160;  // (the bands' neutral frequencies)
     }
     if (xbox_vibration(id, side, a)) return true;
-    if (a[0] > 0 || a[2] > 0) atomic_store(&last_active_ns, plat_now_ns());
+    if (k < 0) return false;
+    Slot *sl = &slots[k];
+    if (a[0] > 0 || a[2] > 0) atomic_store(&sl->last_active_ns, plat_now_ns());
     SDL_LockMutex(lock);
-    if (dsp) rh.half_target(dsp, side == 1, a[0], a[1], a[2], a[3]);
+    if (sl->dsp) rh.half_target(sl->dsp, side == 1, a[0], a[1], a[2], a[3]);
     SDL_UnlockMutex(lock);
-    if (log_on > 0) LOG("[rumble] RenHDrum side %d: %.2f @ %.0f Hz, %.2f @ %.0f Hz\n", side, a[0], a[1], a[2], a[3]);
+    if (log_on > 0) LOG("[rumble] RenHDrum player %d side %d: %.2f @ %.0f Hz, %.2f @ %.0f Hz\n", k + 1, side, a[0], a[1], a[2], a[3]);
     return true;
 }
 
 // (ct_sounds.c, the game's thread) the chosen sounds go to the speaker now
-bool renhdrum_speaker_wanted(void) { return atomic_load(&speaker_live); }
+bool renhdrum_speaker_wanted(void) { return atomic_load(&speaker_slot) >= 0; }
 
 // (audio.c, its thread) one voice's sound for the speaker, mono, -1..1: false when the speaker isn't playing (the PC's
 // speakers play it then)
 bool renhdrum_speaker_push(uint32_t voice, const float *pcm, size_t frames, int rate) {
-    if (!atomic_load(&speaker_live)) return false;
+    int k = atomic_load(&speaker_slot);
+    if (k < 0) return false;
+    Slot *sl = &slots[k];
     float p = g_settings.pad_speaker_volume / 100.0f, gain = p * p, buf[1024];
     for (size_t off = 0; off < frames;) {
         size_t n = frames - off < 1024 ? frames - off : 1024;
         for (size_t i = 0; i < n; i++) buf[i] = pcm[off + i] * gain;
         SDL_LockMutex(lock);
-        int32_t r = dsp ? rh.audio_push(dsp, voice, RENHDRUM_SND_DEVICE, buf, n, 1, rate) : -1;
+        int32_t r = sl->dsp ? rh.audio_push(sl->dsp, voice, RENHDRUM_SND_DEVICE, buf, n, 1, rate) : -1;
         SDL_UnlockMutex(lock);
         static int logged;
         if (!logged++ || (r < 0 && logged < 20)) LOG("[rumble] RenHDrum: speaker sound pushed (%zu frames, %d Hz): %d\n", n, rate, r);
         off += n;
     }
-    atomic_store(&last_active_ns, plat_now_ns());
+    atomic_store(&sl->last_active_ns, plat_now_ns());
     return true;
 }
 
 void renhdrum_shutdown(void) {
     if (loaded != 1) return;
-    stop();
+    stop(0), stop(1);
     xbox_stop();
     triggers_release(1, trig[1].id ? SDL_GetGamepadFromID(trig[1].id) : NULL);
 }

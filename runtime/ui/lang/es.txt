@@ -644,3 +644,4 @@ Couldn't open the folder ||| No se pudo abrir la carpeta
 The report was saved here: ||| El informe se guardó aquí:
 Saves a report for a bug report: this PC, your settings and the game's recent logs.\n\nNothing is sent: you choose what to do with it. ||| Guarda un informe para avisar de un error: este PC, tus ajustes y los registros recientes del juego.\n\nNo se envía nada: tú decides qué hacer con él.
 Opens its folder, so you can attach the file to the bug report. ||| Abre su carpeta para que puedas adjuntar el archivo al informe del error.
+or ||| o

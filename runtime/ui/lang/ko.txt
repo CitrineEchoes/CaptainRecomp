@@ -813,3 +813,4 @@ Couldn't open the folder ||| 폴더를 열 수 없습니다
 The report was saved here: ||| 보고서가 저장된 위치:
 Saves a report for a bug report: this PC, your settings and the game's recent logs.\n\nNothing is sent: you choose what to do with it. ||| 버그 신고용 보고서를 저장합니다: 이 PC, 설정, 게임의 최근 로그가 들어 있습니다.\n\n아무것도 전송되지 않습니다: 어떻게 할지는 직접 정하세요.
 Opens its folder, so you can attach the file to the bug report. ||| 폴더를 엽니다. 파일을 버그 신고에 첨부할 수 있습니다.
+or ||| 또는

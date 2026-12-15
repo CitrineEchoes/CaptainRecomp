@@ -643,3 +643,4 @@ Couldn't open the folder ||| De map kan niet worden geopend
 The report was saved here: ||| Het rapport is hier opgeslagen:
 Saves a report for a bug report: this PC, your settings and the game's recent logs.\n\nNothing is sent: you choose what to do with it. ||| Slaat een rapport op voor een foutmelding: deze pc, je instellingen en de recente logboeken van het spel.\n\nEr wordt niets verstuurd: jij bepaalt wat je ermee doet.
 Opens its folder, so you can attach the file to the bug report. ||| Opent de map, zodat je het bestand aan het foutrapport kunt toevoegen.
+or ||| of

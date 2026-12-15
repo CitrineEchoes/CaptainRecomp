@@ -106,33 +106,6 @@ extern "C" void controls_bindings_draw(float scale) {
     else snprintf(line, sizeof line, tr("No controller connected  (%s button names shown)"), fam_name[fam % 3]);
     SDL_free(ids);
     ImGui::TextUnformatted(line);
-    {
-        uint32_t selected = input_p2_id();
-        const char *name = selected ? SDL_GetGamepadNameForID(selected) : NULL;
-        ImGui::BeginDisabled(!input_primary_id());
-        ImGui::AlignTextToFramePadding();
-        ImGui::TextUnformatted(tr("Player 2 controller"));
-        ImGui::SameLine(ImGui::GetContentRegionAvail().x * 0.45f);
-        ImGui::SetNextItemWidth(-1);
-        if (ImGui::BeginCombo("##p2_controller", name ? name : tr("Not assigned"))) {
-            if (ImGui::Selectable(tr("Not assigned"), !selected)) input_p2_assign(0);
-            int count = 0;
-            SDL_JoystickID *pads = SDL_GetGamepads(&count);
-            for (int i = 0; i < count; i++) {
-                if (pads[i] == input_primary_id()) continue;
-                const char *label = SDL_GetGamepadNameForID(pads[i]);
-                char item[256];
-                snprintf(item, sizeof item, "%s##p2-%u", label ? label : "Controller", pads[i]);
-                if (ImGui::Selectable(item, pads[i] == selected)) input_p2_assign(pads[i]);
-            }
-            SDL_free(pads);
-            ImGui::EndCombo();
-        }
-        ImGui::EndDisabled();
-        ImGui::TextWrapped("%s", tr("Assign a second controller here for the game's two-player mode. Player 1 keeps the current controller "
-                                   "and keyboard; player 2 uses this controller's buttons and sticks (no motion controls yet). "
-                                   "Assignment lasts for this session."));
-    }
     ImGui::PushTextWrapPos(0);
     ImGui::TextDisabled("%s", tr("Select a binding, then press the new button, key, mouse button or wheel. Esc (or 5 seconds) cancels. A button "
                                  "that's already in use is taken from the other input, which is left unassigned."));

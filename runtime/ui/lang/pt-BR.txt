@@ -768,3 +768,4 @@ Couldn't open the folder ||| Não foi possível abrir a pasta
 The report was saved here: ||| O relatório foi salvo aqui:
 Saves a report for a bug report: this PC, your settings and the game's recent logs.\n\nNothing is sent: you choose what to do with it. ||| Salva um relatório para relatar um erro: este PC, suas configurações e os registros recentes do jogo.\n\nNada é enviado: você decide o que fazer com ele.
 Opens its folder, so you can attach the file to the bug report. ||| Abre a pasta para que você possa anexar o arquivo ao relatório de erro.
+or ||| ou

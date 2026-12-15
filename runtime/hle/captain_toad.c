@@ -1361,14 +1361,14 @@ static void hide_pane(Cpu *c, uint64_t layout, const char *pane) {  // (layout: 
     c->x[0] = layout, c->x[1] = (uint64_t)(uintptr_t)pane;
     guest_call(c, fn_hide_pane);
 }
-// The two-player modes aren't offered in version 1.0 (owner 2026-12-10: they don't play well enough yet). The game's
-// three ways in are closed below: the pause menu's button, and "-" in the level book and in the title menu. A mode is
-// never in the save: a game always starts with one player. CTOAD_TWO_PLAYERS=1 offers them again, for development.
+// The two-player modes: offered from version 1.1.0 (owner 2026-12-14; hidden in 1.0, owner 2026-12-10). The game's
+// three ways in, closed when they aren't offered: the pause menu's button, and "-" in the level book and in the title
+// menu. A mode is never in the save: a game always starts with one player. CTOAD_TWO_PLAYERS=0 hides them (tests).
 bool ct_two_players_offered(void) {
     static int on = -1;
     if (on < 0) {
         const char *e = getenv("CTOAD_TWO_PLAYERS");
-        on = e && *e == '1';
+        on = !(e && *e == '0');
     }
     return on;
 }
@@ -1470,7 +1470,7 @@ static uint64_t nerve_execute(uint64_t nerve, const char *exe_name) {
 }
 static void two_players_install(Module *m) {  // (after the title menu's and the pause menu's hooks)
     if (ct_two_players_offered()) {
-        LOG("[ct] hooks: two players offered (CTOAD_TWO_PLAYERS)\n");
+        LOG("[ct] hooks: two players offered\n");
         return;
     }
     int n = 0;

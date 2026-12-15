@@ -643,3 +643,4 @@ Couldn't open the folder ||| Impossibile aprire la cartella
 The report was saved here: ||| Il rapporto è stato salvato qui:
 Saves a report for a bug report: this PC, your settings and the game's recent logs.\n\nNothing is sent: you choose what to do with it. ||| Salva un rapporto per una segnalazione: questo PC, le tue impostazioni e i registri recenti del gioco.\n\nNon viene inviato nulla: decidi tu cosa farne.
 Opens its folder, so you can attach the file to the bug report. ||| Apre la sua cartella, così puoi allegare il file alla segnalazione.
+or ||| o

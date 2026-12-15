@@ -643,3 +643,4 @@ Couldn't open the folder ||| フォルダーを開けませんでした
 The report was saved here: ||| レポートの保存先:
 Saves a report for a bug report: this PC, your settings and the game's recent logs.\n\nNothing is sent: you choose what to do with it. ||| 不具合報告用のレポートを保存します。このPC、設定、ゲームの最近のログが含まれます。\n\n何も送信されません。どうするかはあなたが決めます。
 Opens its folder, so you can attach the file to the bug report. ||| フォルダーを開きます。ファイルを不具合報告に添付できます。
+or ||| または

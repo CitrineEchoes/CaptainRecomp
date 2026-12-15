@@ -768,3 +768,4 @@ Couldn't open the folder ||| 无法打开文件夹
 The report was saved here: ||| 报告已保存到：
 Saves a report for a bug report: this PC, your settings and the game's recent logs.\n\nNothing is sent: you choose what to do with it. ||| 保存一份用于报告错误的报告：包括这台电脑、你的设置和游戏最近的日志。\n\n不会发送任何内容：由你决定如何处理。
 Opens its folder, so you can attach the file to the bug report. ||| 打开其所在文件夹，以便你将文件附到错误报告中。
+or ||| 或

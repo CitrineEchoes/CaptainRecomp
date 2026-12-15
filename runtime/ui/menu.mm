@@ -1558,10 +1558,10 @@ static void tab_display(void) {
         int vi = 3;
         for (int i = 0; i < 4; i++) if (vs_mode[i] == g_settings.vsync) vi = i;
         if (opt_choice("VSync", &vi, vs, 4, 0,  /* (the default, On: settings.c) */
-                       "On: classic vsync - each frame waits for the screen's next refresh, no tearing (a late frame waits "
+                       "On (the default): classic vsync - each frame waits for the screen's next refresh, no tearing (a late frame waits "
                        "a whole refresh; with G-Sync / FreeSync the screen follows the game instead). Fast (Mailbox): no "
                        "tearing and no waiting - the screen shows the newest finished frame at each refresh. Adaptive "
-                       "(Relaxed): as On, but a late frame goes out at once (tearing only then). Off (the default): frames "
+                       "(Relaxed): as On, but a late frame goes out at once (tearing only then). Off: frames "
                        "go out the moment they're done - the lowest input delay, with tearing. Where the GPU or driver "
                        "lacks one, the closest it has is used.")) {
             g_settings.vsync = vs_mode[vi];

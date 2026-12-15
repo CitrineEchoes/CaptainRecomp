@@ -220,7 +220,7 @@ Up to date ||| 已是最新
 Checking... ||| 正在检查……
 Didn't work ||| 检查失败
 Not set up ||| 未配置
-On: classic vsync - each frame waits for the screen's next refresh, no tearing (a late frame waits a whole refresh; with G-Sync / FreeSync the screen follows the game instead). Fast (Mailbox): no tearing and no waiting - the screen shows the newest finished frame at each refresh. Adaptive (Relaxed): as On, but a late frame goes out at once (tearing only then). Off (the default): frames go out the moment they're done - the lowest input delay, with tearing. Where the GPU or driver lacks one, the closest it has is used. ||| 开：经典垂直同步——每帧等待屏幕的下一次刷新，无撕裂（延迟的帧要等一整个刷新周期；G-Sync / FreeSync 下屏幕改为跟随游戏）。快速（信箱）：无撕裂也无需等待——屏幕每次刷新显示最新完成的帧。自适应（宽松）：与开类似，但延迟的帧立即输出（仅此时可能撕裂）。关（默认）：帧完成即输出——输入延迟最低，但可能撕裂。当 GPU 或驱动不支持某一模式时，会使用最接近的可用模式。
+On (the default): classic vsync - each frame waits for the screen's next refresh, no tearing (a late frame waits a whole refresh; with G-Sync / FreeSync the screen follows the game instead). Fast (Mailbox): no tearing and no waiting - the screen shows the newest finished frame at each refresh. Adaptive (Relaxed): as On, but a late frame goes out at once (tearing only then). Off: frames go out the moment they're done - the lowest input delay, with tearing. Where the GPU or driver lacks one, the closest it has is used. ||| 开（默认）：经典垂直同步——每帧等待屏幕的下一次刷新，无撕裂（延迟的帧要等一整个刷新周期；G-Sync / FreeSync 下屏幕改为跟随游戏）。快速（信箱）：无撕裂也无需等待——屏幕每次刷新显示最新完成的帧。自适应（宽松）：与开类似，但延迟的帧立即输出（仅此时可能撕裂）。关：帧完成即输出——输入延迟最低，但可能撕裂。当 GPU 或驱动不支持某一模式时，会使用最接近的可用模式。
 Fast (Mailbox) ||| 快速（信箱）
 Adaptive (Relaxed) ||| 自适应（宽松）
 Smooth color gradients ||| 平滑颜色渐变

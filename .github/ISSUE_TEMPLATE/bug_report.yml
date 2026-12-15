@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting it. The most useful thing you can attach is a **report file**: it holds this PC's details
+        Thanks for reporting it. The most useful thing you can attach is a **report file** (a `.zip`): it holds this PC's details
         (system, processor, memory, graphics card and driver), your settings and the game's recent logs.
 
         **How to make one (1.1.0 and later):** in the game, press **Esc** > **Game** > **Report a problem** >
@@ -66,8 +66,8 @@ body:
     attributes:
       label: Report file
       description: |
-        Drag the report file (`report-....txt`) here. On 1.0.x, the log (`CaptainToadRecomp.log`).
-        If the problem is the shader preparation at the first start, also attach `cache/prepare.log`.
+        Drag the report file (`report-....zip`) here: it already has the logs. On 1.0.x, the log (`CaptainToadRecomp.log`),
+        and if the problem is the shader preparation at the first start, `cache/prepare.log` too.
     validations:
       required: true
   - type: textarea

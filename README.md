@@ -105,10 +105,10 @@ Never share the install folder: it holds Nintendo's game.
 
 ## Reporting a problem
 
-In the game, press **Esc** > **Game** > **Report a problem** > **Create a report**. The menu shows where the file was
-saved, and **Show the report file** opens its folder. Attach that file to a
+In the game, press **Esc** > **Game** > **Report a problem** > **Create a report**. The menu shows where the file (a `.zip`)
+was saved, and **Show the report file** opens its folder. Attach that file to a
 [bug report](https://github.com/CitrineEchoes/CaptainRecomp/issues/new?template=bug_report.yml): it holds what's needed
-(your system, processor, memory, graphics card and driver, your settings and the game's recent logs). Nothing is sent
+(your system, processor, memory, graphics card and driver, your settings, the game's recent logs and the shader preparation's). Nothing is sent
 by the game itself. If the game closed by itself, the next start offers the same file.
 
 ## Building from source

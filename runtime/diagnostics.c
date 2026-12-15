@@ -513,34 +513,109 @@ void diagnostics_fatal_text(char *text, size_t capacity) {
     snprintf(text, capacity, "CaptainRecomp stopped.\n\nReason: %s\n\n%s\n\nError: %s", head, advice, detail);
 }
 
-// Preserve startup hardware information and the most recent fault/call chain,
-// while bounding a verbose log. Never enumerate directories or attach assets.
-static void append_file(FILE *out, const char *title, const char *path, long limit, bool log) {
-    fprintf(out, "\n--- %s ---\n", title);
-    if (!path || !*path) { fprintf(out, "Unavailable (output may be in a terminal).\n"); return; }
-    fprintf(out, "Path: %s\n", path);
+// ---- The report as a zip (owner 2026-12-14: one file to attach, each log whole): report.txt, the settings, the game's
+// logs and the shader preparation's. Stored, not compressed (no zlib here); each entry's size and CRC-32 written into its
+// header once its data is in, read back from the file - so the report's text and the logs stream straight in.
+typedef struct { char name[96]; uint32_t crc, size, offset; } ZipEntry;
+static ZipEntry zip_entries[32];
+static int zip_count;
+static long zip_data;  // the open entry's data offset (-1: none)
+static uint16_t zip_time, zip_date;
+
+static void zip_put16(FILE *f, unsigned v) { fputc(v & 0xff, f); fputc(v >> 8 & 0xff, f); }
+static void zip_put32(FILE *f, uint32_t v) { zip_put16(f, v & 0xffff); zip_put16(f, v >> 16); }
+
+static uint32_t zip_crc(uint32_t crc, const unsigned char *p, size_t n) {
+    static uint32_t table[256];
+    if (!table[1])
+        for (uint32_t i = 0; i < 256; i++) {
+            uint32_t c = i;
+            for (int k = 0; k < 8; k++) c = c & 1 ? 0xedb88320u ^ c >> 1 : c >> 1;
+            table[i] = c;
+        }
+    crc = ~crc;
+    while (n--) crc = table[(crc ^ *p++) & 0xff] ^ crc >> 8;
+    return ~crc;
+}
+
+static bool zip_begin(FILE *f, const char *name) {
+    if (zip_count >= (int)(sizeof zip_entries / sizeof *zip_entries)) return false;
+    ZipEntry *e = &zip_entries[zip_count];
+    snprintf(e->name, sizeof e->name, "%s", name);
+    e->offset = (uint32_t)ftell(f);
+    size_t n = strlen(e->name);
+    zip_put32(f, 0x04034b50); zip_put16(f, 10); zip_put16(f, 0x0800); zip_put16(f, 0);  // (stored; UTF-8 names)
+    zip_put16(f, zip_time); zip_put16(f, zip_date);
+    zip_put32(f, 0); zip_put32(f, 0); zip_put32(f, 0);  // (CRC and sizes: zip_end)
+    zip_put16(f, (unsigned)n); zip_put16(f, 0);
+    fwrite(e->name, 1, n, f);
+    zip_data = ftell(f);
+    return true;
+}
+
+static void zip_end(FILE *f) {
+    if (zip_data < 0) return;
+    ZipEntry *e = &zip_entries[zip_count++];
+    fflush(f);
+    long end = ftell(f);
+    e->size = (uint32_t)(end - zip_data);
+    e->crc = 0;
+    unsigned char bytes[16384];
+    fseek(f, zip_data, SEEK_SET);
+    for (long left = end - zip_data; left > 0;) {
+        size_t got = fread(bytes, 1, left < (long)sizeof bytes ? (size_t)left : sizeof bytes, f);
+        if (!got) break;
+        e->crc = zip_crc(e->crc, bytes, got);
+        left -= (long)got;
+    }
+    fseek(f, (long)e->offset + 14, SEEK_SET);
+    zip_put32(f, e->crc); zip_put32(f, e->size); zip_put32(f, e->size);
+    fseek(f, end, SEEK_SET);
+    zip_data = -1;
+}
+
+static void zip_finish(FILE *f) {
+    long start = ftell(f);
+    for (int i = 0; i < zip_count; i++) {
+        const ZipEntry *e = &zip_entries[i];
+        size_t n = strlen(e->name);
+        zip_put32(f, 0x02014b50); zip_put16(f, 20); zip_put16(f, 10); zip_put16(f, 0x0800); zip_put16(f, 0);
+        zip_put16(f, zip_time); zip_put16(f, zip_date);
+        zip_put32(f, e->crc); zip_put32(f, e->size); zip_put32(f, e->size);
+        zip_put16(f, (unsigned)n); zip_put16(f, 0); zip_put16(f, 0); zip_put16(f, 0); zip_put16(f, 0);
+        zip_put32(f, 0); zip_put32(f, e->offset);
+        fwrite(e->name, 1, n, f);
+    }
+    long size = ftell(f) - start;
+    zip_put32(f, 0x06054b50); zip_put16(f, 0); zip_put16(f, 0); zip_put16(f, (unsigned)zip_count);
+    zip_put16(f, (unsigned)zip_count); zip_put32(f, (uint32_t)size); zip_put32(f, (uint32_t)start); zip_put16(f, 0);
+}
+
+// A file whole into the zip as `name` (over 32 MB: its first MB and its last 31)
+static void zip_file(FILE *f, const char *name, const char *path) {
+    if (!path || !*path) return;
     FILE *in = fopen(path, "rb");
-    if (!in) { fprintf(out, "Unavailable: %s\n", strerror(errno)); return; }
-    if (fseek(in, 0, SEEK_END) || ftell(in) < 0) { fclose(in); fprintf(out, "Cannot read file length.\n"); return; }
-    long size = ftell(in), head = size > limit && log ? 65536 : 0;
+    if (!in) return;
+    if (fseek(in, 0, SEEK_END) || ftell(in) <= 0) { fclose(in); return; }
+    const long limit = 32l << 20, size = ftell(in);
     fseek(in, 0, SEEK_SET);
-    char bytes[4096];
-    long left = head ? head : size > limit ? limit : size;
-    for (;;) {
-        while (left > 0) {
+    if (!zip_begin(f, name)) { fclose(in); return; }
+    char bytes[16384];
+    long head = size > limit ? 1l << 20 : size;
+    for (int part = 0; part < 2; part++) {
+        for (long left = head; left > 0;) {
             size_t got = fread(bytes, 1, left < (long)sizeof bytes ? (size_t)left : sizeof bytes, in);
             if (!got) break;
-            fwrite(bytes, 1, got, out);
+            fwrite(bytes, 1, got, f);
             left -= (long)got;
         }
-        if (!head) break;
-        fprintf(out, "\n[Middle of log omitted; original file is %ld bytes.]\n", size);
-        head = 0;
-        fseek(in, size - limit, SEEK_SET);
-        left = limit;
+        if (size <= limit) break;
+        fprintf(f, "\n[Middle of the file left out: the file is %ld bytes.]\n", size);
+        fseek(in, size - (limit - (1l << 20)), SEEK_SET);
+        head = limit - (1l << 20);
     }
-    if (size > limit && !log) fprintf(out, "\n[Settings truncated at %ld bytes.]\n", limit);
     fclose(in);
+    zip_end(f);
 }
 
 static bool report_directory(char directory[1024]) {
@@ -576,16 +651,21 @@ static bool write_report(char *path, size_t capacity, bool crash) {
 #endif
     char date[32];
     strftime(date, sizeof date, "%Y%m%d-%H%M%S", &utc);
-    int len = snprintf(path, capacity, "%s/report-%s-%u-%u.txt", directory, date, pid, atomic_fetch_add(&sequence, 1));
+    int len = snprintf(path, capacity, "%s/report-%s-%u-%u.zip", directory, date, pid, atomic_fetch_add(&sequence, 1));
     if (len < 0 || (size_t)len >= capacity) { path[0] = 0; return false; }
-    int flags = O_CREAT | O_EXCL | O_WRONLY;
+    int flags = O_CREAT | O_EXCL | O_RDWR;  // (read too: each zip entry's CRC is read back)
 #ifdef _WIN32
     flags |= O_BINARY;
 #endif
     int fd = open(path, flags, 0600);
     if (fd < 0) { path[0] = 0; return false; }
-    FILE *out = fdopen(fd, "wb");
+    FILE *out = fdopen(fd, "w+b");
     if (!out) { close(fd); remove(path); path[0] = 0; return false; }
+    zip_count = 0;
+    zip_data = -1;
+    zip_time = (uint16_t)(utc.tm_hour << 11 | utc.tm_min << 5 | utc.tm_sec / 2);
+    zip_date = (uint16_t)((utc.tm_year - 80) << 9 | (utc.tm_mon + 1) << 5 | utc.tm_mday);
+    if (!zip_begin(out, "report.txt")) { fclose(out); remove(path); path[0] = 0; return false; }
     char cpu[128];
     cpu_description(cpu);
     char os[256], machine[256];
@@ -649,34 +729,44 @@ static bool write_report(char *path, size_t capacity, bool crash) {
         for (unsigned i = 0; i < sizeof main->build_id; i++) fprintf(out, "%02x", main->build_id[i]);
         fprintf(out, "\n");
     } else fprintf(out, "Game main build ID: not loaded\n");
-    fprintf(out, "Contains saved settings and a bounded log, copied as-is and including local paths. No process memory dump or additional game/key/save files are collected.\n");
+    fprintf(out, "This zip also holds the saved settings, the game's logs (this start's and the previous ones') and the "
+                 "shader preparation's, copied as-is and including local paths. No process memory dump or additional "
+                 "game/key/save files are collected.\n");
+    if (prev_session) fprintf(out, "The session this report is about: %s\n", prev_log ? prev_log : "unknown");
     fflush(stderr);
-    append_file(out, "Saved settings", settings_current_file(), 65536, false);
-    append_file(out, prev_session ? "Log of the previous session (startup and most recent entries)" :
-                     "Log (startup and most recent entries)", report_log(), 1024 * 1024, true);
-    // (owner 2026-12-14: the last session's log - a problem from before this start - and the shader preparation's,
-    // which a Steam Deck's and a Legion Go 2's problems needed; their ends, bounded)
+    zip_end(out);
+    zip_file(out, "settings.ini", settings_current_file());
+    // The game's logs: this start's and the ones kept from the starts before (plat_rotate_log); the shader
+    // preparation's, the last ones kept (cache/prepare*.log)
     const char *log = plat_log_path();
     size_t ln = log ? strlen(log) : 0;
-    if (!prev_session && ln > 4 && !strcmp(log + ln - 4, ".log")) {
-        char before[1100];
-        snprintf(before, sizeof before, "%.*s.1.log", (int)(ln - 4), log);
-        struct stat st;
-        if (stat(before, &st) == 0) append_file(out, "Log of the previous session (startup and most recent entries)", before,
-                                                256 * 1024, true);
-    }
-    const char *root = rt_data_root();
-    if (root && *root) {
-        static const char *const prep[] = {"cache/prepare.log", "cache/prepare-pipelines.log"};
-        for (int i = 0; i < 2; i++) {
-            char p[1100];
-            struct stat st;
-            snprintf(p, sizeof p, "%s/%s", root, prep[i]);
-            if (stat(p, &st) == 0 && st.st_size > 0)
-                append_file(out, i ? "Shader preparation, pipelines (last run)" : "Shader preparation (last run)", p,
-                            i ? 64 * 1024 : 192 * 1024, true);
+    bool prev_in = !prev_session || !prev_log;
+    if (ln > 4 && !strcmp(log + ln - 4, ".log")) {
+        const char *a = strrchr(log, '/'), *b = strrchr(log, '\\');
+        const char *base = a > b ? a + 1 : b ? b + 1 : log;
+        int bn = (int)strlen(base) - 4;
+        for (int i = 0; i <= PLAT_LOGS_KEPT; i++) {
+            char p[1100], name[96];
+            if (i) snprintf(p, sizeof p, "%.*s.%d.log", (int)(ln - 4), log, i), snprintf(name, sizeof name, "%.*s.%d.log", bn, base, i);
+            else snprintf(p, sizeof p, "%s", log), snprintf(name, sizeof name, "%s", base);
+            if (prev_log && !strcmp(p, prev_log)) prev_in = true;
+            zip_file(out, name, p);
         }
     }
+    if (!prev_in) zip_file(out, "previous-session.log", prev_log);
+    const char *root = rt_data_root();
+    if (root && *root) {
+        static const char *const prep[] = {"prepare", "prepare-pipelines"};
+        for (int k = 0; k < 2; k++)
+            for (int i = 0; i <= PLAT_PREP_LOGS_KEPT; i++) {
+                char p[1100], name[96];
+                if (i) snprintf(name, sizeof name, "cache/%s.%d.log", prep[k], i);
+                else snprintf(name, sizeof name, "cache/%s.log", prep[k]);
+                snprintf(p, sizeof p, "%s/%s", root, name);
+                zip_file(out, name, p);
+            }
+    }
+    zip_finish(out);
     bool ok = !ferror(out);
     if (fclose(out)) ok = false;
     if (!ok) { remove(path); path[0] = 0; }
@@ -841,7 +931,7 @@ bool diagnostics_last_crash_info(char *path, size_t capacity, char *reason, size
     name[strcspn(name, "\r\n")] = 0;
     why[strcspn(why, "\r\n")] = 0;
     size_t n = strlen(name);
-    if (n < 11 || strncmp(name, "report-", 7) || strcmp(name + n - 4, ".txt") || strpbrk(name, "/\\:")) return false;
+    if (n < 11 || strncmp(name, "report-", 7) || (strcmp(name + n - 4, ".zip") && strcmp(name + n - 4, ".txt")) || strpbrk(name, "/\\:")) return false;
     int len = snprintf(path, capacity, "%s/%s", directory, name);
     struct stat st;
     if (len < 0 || (size_t)len >= capacity || stat(path, &st) || !S_ISREG(st.st_mode)) { path[0] = 0; return false; }

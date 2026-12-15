@@ -5529,6 +5529,10 @@ typedef struct { PrepItem program; uint32_t local[3], huge; } FullPrepItem;
 static FullPrepItem *pm_items;
 #define PREPARED_COMPUTE "cache/prepared-compute.bin"
 static int pm_n, pm_base;           // (pm_base: where this round started - the precompile goes in rounds)
+// A round of one program alone (the second number in PRECOMPILE_NEXT): the program a round ended on before any other
+// was done (pm_out_of_memory) is tried again by itself, one worker, before it is left for the game (Legion Go 2,
+// 2026-12-14: 207 of 292 rounds ended so, ~24 of the setup's 33 minutes)
+static int pm_solo;
 static _Atomic int pm_next, pm_done, pm_exited, pm_compute_built, pm_failed;
 static long long pm_mem_limit;      // (the precompile: a round ends once the process holds this much - NVIDIA keeps memory
                                     // for every library compiled and destroyed unlinked; the next round's process starts clean)
@@ -5576,7 +5580,7 @@ static void *pm_worker(void *arg) {
     for (bool first = true;; first = false) {  // (each worker takes one at least: every round gets somewhere)
         if (!first && pm_mem_limit && (long long)plat_private_bytes() > pm_mem_limit) break;
         int i = atomic_fetch_add(&pm_next, 1);
-        if (i >= pm_n) break;
+        if (i >= pm_n || (pm_solo && i > pm_base)) break;
         atomic_store(&pm_cur[slot], i);
         Prog *p = calloc(1, sizeof *p);
         const FullPrepItem *item = &pm_items[i];
@@ -5661,12 +5665,22 @@ static void pm_out_of_memory(int workers) {
     }
     if (low == pm_n) low = atomic_load(&pm_next) < pm_n ? atomic_load(&pm_next) : pm_n;
     bool skip = low == pm_base && low < pm_n;
-    int next = skip ? low + 1 : low;
-    LOG("[prep] the system is low on memory (%llu MB left): round ended at program %d of %d%s\n",
-        (unsigned long long)(plat_available_ram() >> 20), low, pm_n,
-        skip ? " - that one left for the game to build when it draws it" : "");
+    // (on its first program: that one alone next, one worker; alone and still out of memory: left for the game)
+    bool solo = skip && !pm_solo;
+    int next = skip && !solo ? low + 1 : low;
+    {   // (what was being compiled: each worker's program - the log of a test, 2026-12-14)
+        char at[NT_MAX * 8] = "", *o = at;
+        for (int s = 0; s < workers && o < at + sizeof at - 8; s++) {
+            int c = atomic_load(&pm_cur[s]);
+            if (c >= 0) o += snprintf(o, (size_t)(at + sizeof at - o), " %d", c);
+        }
+        LOG("[prep] the system is low on memory (%llu MB left, this process %llu MB, %d done this round): round ended at program %d of %d%s; in progress:%s\n",
+            (unsigned long long)(plat_available_ram() >> 20), (unsigned long long)(plat_resident_bytes() >> 20),
+            atomic_load(&pm_done), low, pm_n,
+            solo ? " - that one alone next" : skip ? " - that one left for the game to build when it draws it" : "", at);
+    }
     FILE *f = fopen(PRECOMPILE_NEXT, "w");
-    if (f) { fprintf(f, "%d\n", next); fclose(f); }
+    if (f) { fprintf(f, "%d %d\n", next, solo ? 1 : 0); fclose(f); }
     fflush(stderr);
     fflush(stdout);
     _Exit(2);  // (the workers are in the driver: no clean way out - the next round's process starts clean)
@@ -6395,7 +6409,15 @@ int vk_prepare_main(const char *list) {
     if (read != pm_n) { free(pm_items); return 1; }
     if (all && (f = fopen(PRECOMPILE_NEXT, "r"))) {
         if (fscanf(f, "%d", &pm_base) != 1 || pm_base < 0 || pm_base > pm_n) pm_base = 0;
+        if (fscanf(f, "%d", &pm_solo) != 1 || pm_base >= pm_n) pm_solo = 0;
         fclose(f);
+    }
+    if (pm_solo) nt = 1, LOG("[prep] program %d alone (one worker): the last round ended on it\n", pm_base);
+    if (all) {  // (the Vulkan layers the round inherits: Steam's gaming mode adds gamescope's - the log of a test, 2026-12-14)
+        static const char *const vars[] = {"VK_INSTANCE_LAYERS", "VK_LOADER_LAYERS_ENABLE", "VK_LOADER_LAYERS_DISABLE",
+            "ENABLE_GAMESCOPE_WSI", "DISABLE_GAMESCOPE_WSI", "LD_PRELOAD", "MESA_SHADER_CACHE_DISABLE", "RADV_PERFTEST", "RADV_DEBUG"};
+        for (size_t v = 0; v < sizeof vars / sizeof *vars; v++)
+            if (getenv(vars[v])) LOG("[prep] %s=%s\n", vars[v], getenv(vars[v]));
     }
     atomic_store(&pm_next, pm_base);
     uint64_t t0 = plat_now_ns();
@@ -6434,6 +6456,7 @@ int vk_prepare_main(const char *list) {
     for (int i = 0; i < workers; i++) pthread_join(th[i], NULL);
     int next = pm_base + atomic_load(&pm_done);  // (taken and finished: a worker stops before taking past the limit)
     if (all || !bins) vk_pipeline_cache_save();
+    if (pm_solo) LOG("[prep] program %d alone: %s\n", pm_base, atomic_load(&pm_failed) ? "failed" : "built");
     LOG("[prep] %d programs (%d..%d of %d; %d for the driver's cache only) in %.1f s, %d compute pipelines, %u libraries restored, %u rebuilt and saved, %d unavailable, %llu MB\n",
         next - pm_base, pm_base, next, pm_n, atomic_load(&pm_driver_only), (double)(plat_now_ns() - t0) / 1e9, atomic_load(&pm_compute_built),
         atomic_load(&stat_bin_loads), atomic_load(&stat_bin_saves), atomic_load(&pm_failed), (unsigned long long)(plat_private_bytes() >> 20));

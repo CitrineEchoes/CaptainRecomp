@@ -405,13 +405,27 @@ static int p1_style_two(int style) {
     return p2_style() == STYLE_KEYBOARD ? pad_style() : style;
 }
 static uint8_t *g_orig;  // (below: the text font's sheet as the game uploaded it)
+// Captain Toad's assist mode, player 1's icons (owner 2026-12-14): the game draws its sideways left Joy-Con's - its ▶
+// the action (pulling a turnip), its one stick looking around too - which came out as the d-pad's key (an arrow) and
+// the left stick's (WASD, Toad's walk). Player 1's controls are a whole controller's there (hle/input.c joycon_sideways:
+// any face button is ▶, the right stick looks): ▶ is A, the stick the right one.
+static bool kb_right_alone(void) {  // (the tutorial shown has the right Joy-Con alone: pad_pic)
+    extern bool ct_guide_right_alone(void);
+    return game_is_captain_toad() && ct_guide_right_alone();
+}
+static bool sideways_p1(void) {
+    extern bool ct_shared_play(void);
+    return game_is_captain_toad() && ct_shared_play() && style_player() == 0;
+}
 uint32_t kbprompts_generation(void) {
     uint32_t h = 2166136261u;  // the bindings' signature: a rebind redraws the icons
     for (int i = 0; i < BIND_KEY_COUNT; i++) h = (h ^ (uint16_t)g_bind_key[i]) * 16777619u;
     for (int i = 0; i < BIND_PAD_COUNT; i++) h = (h ^ (uint16_t)bind_prompt_host(i)) * 16777619u;
     h = (h ^ (uint32_t)(cur && g_orig) ^ (uint32_t)(g_title_px != NULL) << 1 ^
-         (uint32_t)(wanted_style() == STYLE_PLAYSTATION && ds_touchpad()) << 2 ^ (uint32_t)p2_style() << 3 ^ (uint32_t)p1_style_two(wanted_style_p1()) << 5) * 16777619u;  // (the text font's sheet known: the title menu's words redrawn in it)
-    return (h << 2 | (uint32_t)wanted_style()) | 0x80000000u;
+         (uint32_t)(wanted_style() == STYLE_PLAYSTATION && ds_touchpad()) << 2 ^ (uint32_t)p2_style() << 3 ^ (uint32_t)p1_style_two(wanted_style_p1()) << 5 ^ (uint32_t)kb_right_alone() << 8) * 16777619u;  // (the text font's sheet known: the title menu's words redrawn in it)
+    extern bool ct_shared_ride(void);
+    const bool ride = game_is_captain_toad() && ct_shared_ride();
+    return (h << 4 | (uint32_t)ride << 3 | (uint32_t)sideways_p1() << 2 | (uint32_t)wanted_style()) | 0x80000000u;
 }
 
 // ---------------------------------------------------------------- drawing (a cell's levels, 0..1, y down)
@@ -1437,6 +1451,7 @@ static uint32_t icon_sheet(const FontRef *f) {
 
 static void build(uint32_t gen, uint32_t wb, uint32_t hb, uint8_t *out) {
     int style = (int)(gen & 3);
+    const bool sideways = gen >> 2 & 1;  // (sideways_p1)
     uint32_t W = wb * 4, H = hb * 4;
     uint8_t *img = malloc((size_t)W * H), *touched = calloc((size_t)wb * hb, 1);
     uint32_t sheet = icon_sheet(cur), per = cur->cols * cur->rows;
@@ -1448,6 +1463,10 @@ static void build(uint32_t gen, uint32_t wb, uint32_t hb, uint8_t *out) {
     for (uint32_t m = 0; style != STYLE_GAME && m < cur->nmap; m++) {
         int slot = slot_of_code(cur->map[m].code), g = (int)cur->map[m].glyph;
         if (slot < 0) slot = ds_slot_of_code(cur->map[m].code);
+        if (sideways) slot = slot == BIND_RIGHT ? BIND_A : slot == SLOT_LS_TILT ? SLOT_RS_TILT : slot;
+        // (the assist mode's minecart and cannon: the game's prompts are the sideways Joy-Con's - its ▶ the throw, its ▲
+        // the view's switch, its ▼ getting off - and player 2's: its R2, its X and its B; owner 2026-12-14)
+        if (gen >> 3 & 1) slot = slot == BIND_RIGHT ? BIND_ZR : slot == BIND_UP ? BIND_X : slot == BIND_DOWN ? BIND_B : slot == BIND_LEFT ? BIND_Y : slot;
         if (slot < 0 || (uint32_t)g / per != sheet) continue;
         uint32_t x0 = (uint32_t)g % per % cur->cols * sw, y0 = (uint32_t)g % per / cur->cols * sh;  // (y from the top)
         if (x0 + sw > W || y0 + sh > H) continue;
@@ -1619,6 +1638,8 @@ static void nx_apply(uint8_t *blocks, uint32_t wb, uint32_t hb) {
     int drawn = 0;
     for (uint32_t m = 0; c.a && m < nx.ref.nmap; m++) {
         int slot = nx_slot(nx.ref.map[m].code), g = (int)nx.ref.map[m].glyph;
+        if (gen >> 2 & 1 && slot == BIND_RIGHT) slot = BIND_A;  // (the assist mode's player 1: sideways_p1)
+        if (gen >> 3 & 1) slot = slot == BIND_RIGHT ? BIND_ZR : slot == BIND_UP ? BIND_X : slot == BIND_DOWN ? BIND_B : slot == BIND_LEFT ? BIND_Y : slot;  // (its minecart: build)
         if (slot < 0 || (uint32_t)g >= nx.ref.cols * nx.ref.rows) continue;
         uint32_t x0 = (uint32_t)g % nx.ref.cols * sw, y0 = (uint32_t)g / nx.ref.cols * sh;  // (y from the top)
         if (x0 + sw > W || y0 + sh > H) continue;
@@ -2030,7 +2051,10 @@ static bool pad_pic(const char *pn, int style, const uint8_t *blocks, uint32_t w
                 }
         }
     if (x1 < 0) return false;
-    int part = strstr(pn, "_left") ? 1 : strstr(pn, "_right") ? 2 : 0, dx = part == 2 ? (x0 - 111) * (int)f : 0;
+    // (the right Joy-Con alone, in the middle of its tab - not moved to its place in the pair: the assist mode's player 2
+    // cursor tutorials, the game's 2Player_SingleJoyPointer; owner 2026-12-14)
+    const bool alone = kb_right_alone();
+    int part = strstr(pn, "_left") ? 1 : strstr(pn, "_right") ? 2 : 0, dx = part == 2 && !alone ? (x0 - 111) * (int)f : 0;
     int W = (int)(wb * f) * 4, H = (int)(hb * f) * 4;
     size_t n = (size_t)W * H;
     float *A = NULL, *L = NULL;

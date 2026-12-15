@@ -302,6 +302,13 @@ static bool ct_click_throws(void) {
     extern bool ct_truck_cursor_riding(void);
     return ct_mouse_aims_first_person() || (game_is_captain_toad() && ct_truck_cursor_riding());
 }
+// The assist mode (the game's shared play: player 1 the character, player 2 the cursor), the mouse player 1's: the left
+// button does nothing - no cursor to touch with; as ZR it pulled turnips, the Joy-Con's ▶ (joycon_sideways), which A
+// already does (owner 2026-12-14). Not a touch either (ct_click_throws stays true for it).
+static bool ct_click_idle(void) {
+    extern bool ct_shared_play(void);
+    return game_is_captain_toad() && !input_p2_kbm() && ct_shared_play();
+}
 // Captain Toad's zoom with the wheel (owner 2026-12-05: smooth, at once, like zooming a document - not the game's
 // three steps on X): while playing - the wheel not bound to anything, not in a menu - its turns (notches, or a part of
 // one from a touchpad's scroll; up +) add up here and the level camera's update (captain_toad.c brigade_update) takes
@@ -330,7 +337,7 @@ float input_ct_wheel_take(void) {
 // The game's button the mouse adds: the left button where it throws (ZR)
 static uint64_t ct_mouse_buttons(void) {
     uint64_t b = 0;
-    if (ct_click_throws() && held_key(BIND_MOUSE_LEFT) && !mouse_code_bound(BIND_MOUSE_LEFT)) b |= 1ull << BIND_ZR;
+    if (ct_click_throws() && !ct_click_idle() && held_key(BIND_MOUSE_LEFT) && !mouse_code_bound(BIND_MOUSE_LEFT)) b |= 1ull << BIND_ZR;
     return b;
 }
 // Player 1's buttons (its controller, and the keyboard and mouse while they aren't player 2's)
@@ -409,7 +416,7 @@ bool input_kbm_last(void) { return atomic_load(&kbm_last) && !input_p2_kbm(); }
 // player: whose cursor asks (0, 1) - the one's who has the keyboard and mouse
 // The left button held as ZR, the mouse's player's (ct_click_throws): what grabs a valve with two players
 bool input_ct_mouse_zr_held(int player) {
-    return held_key(BIND_MOUSE_LEFT) && !mouse_code_bound(BIND_MOUSE_LEFT) && ct_click_throws() &&
+    return held_key(BIND_MOUSE_LEFT) && !mouse_code_bound(BIND_MOUSE_LEFT) && ct_click_throws() && !ct_click_idle() &&
            (player ? input_p2_kbm() : !input_p2_kbm());
 }
 bool input_ct_mouse_cursor(int player, float *u, float *v) {
@@ -2071,14 +2078,40 @@ static void joycon_sideways(uint8_t *s, bool right) {
         if (b & (1ull << BTN_UP)) ry = 32767;
         if (b & (1ull << BTN_DOWN)) ry = -32767;
         if ((int64_t)rx * rx + (int64_t)ry * ry > 6500ll * 6500) x = rx, y = ry, o |= 1ull << 13;  // (◀: Up)
+        // (the minecart and the cannon aimed with player 2's cursor: B gets off - the game checks the B of Toad's
+        // controller, PlayerKeyConfig::isPadTriggerCancel, the sideways Joy-Con's ▼ - player 1's or player 2's; owner
+        // 2026-12-14)
+        extern bool ct_shared_ride(void);
+        extern uint64_t input_p2_buttons_now(void);
+        const bool ride = ct_shared_ride();
+        if (ride && ((b & (1ull << BTN_B)) || (input_p2_buttons_now() & (1ull << BTN_B)))) o |= 1ull << 12;  // (▼: Left)
         const int act[] = {BTN_A, BTN_B, BTN_X, BTN_Y, BTN_L, BTN_R, BTN_ZL, BTN_ZR};
-        for (unsigned i = 0; i < sizeof act / sizeof *act; i++) M(act[i], 15);  // (▶: Down)
+        for (unsigned i = 0; i < sizeof act / sizeof *act; i++)
+            if (!(ride && act[i] == BTN_B)) M(act[i], 15);  // (▶: Down)
         M(BTN_PLUS, 11); M(BTN_MINUS, 11); M(BTN_LSTICK, 4); M(BTN_RSTICK, 6);
         *(int32_t *)(s + 16) = y, *(int32_t *)(s + 20) = -x;       // (the game: x = -raw y, y = raw x)
     } else {  // (player 2's right Joy-Con is held upright - the game's assist mode screen: A throws, ZR touches)
+        // Its one stick turns the camera: from a whole controller, both sticks and the d-pad (owner 2026-12-14) - the
+        // one pushed furthest. The right stick is 0 while it moves the cursor (ZL held, input_players.c read_pad) and
+        // already turned round by player 2's camera directions there; the left stick and the d-pad are turned here.
+        int32_t rx = *(int32_t *)(s + 24), ry = *(int32_t *)(s + 28), dx = 0, dy = 0;
+        if (b & (1ull << BTN_RIGHT)) dx = 32767;
+        if (b & (1ull << BTN_LEFT)) dx = -32767;
+        if (b & (1ull << BTN_UP)) dy = 32767;
+        if (b & (1ull << BTN_DOWN)) dy = -32767;
+        if (dx || dy) x = dx, y = dy;
+        if (g_settings.p2_camera_invert_x != g_settings.camera_invert_x) x = -x;
+        if (g_settings.p2_camera_invert_y != g_settings.camera_invert_y) y = -y;
+        if ((int64_t)rx * rx + (int64_t)ry * ry > (int64_t)x * x + (int64_t)y * y) x = rx, y = ry;
+        *(int32_t *)(s + 16) = x, *(int32_t *)(s + 20) = y;
         M(BTN_A, 0); M(BTN_B, 1); M(BTN_X, 2); M(BTN_Y, 3);
+        // (the minecart and the cannon aimed with its cursor: the game throws on A or Y there - DrcAssistDirector::update,
+        // its cursor launcher - not on ZR; ZR throws too, as the trigger the player has for it: owner 2026-12-14)
+        extern bool ct_truck_cursor_riding(void);
+        if (ct_truck_cursor_riding()) M(BTN_ZR, 0);
         M(BTN_L, 26); M(BTN_R, 27); M(BTN_ZL, 9); M(BTN_ZR, 9);    // SL, SR, ZR
-        M(BTN_PLUS, 10); M(BTN_MINUS, 10); M(BTN_LSTICK, 5); M(BTN_RSTICK, 7);
+        // (either stick's click its stick's: the game re-centres the cursor on it, or on +; R3 was R - owner 2026-12-14)
+        M(BTN_PLUS, 10); M(BTN_MINUS, 10); M(BTN_LSTICK, 5); M(BTN_RSTICK, 5);
     }
     #undef M
     *(int32_t *)(s + 24) = *(int32_t *)(s + 16), *(int32_t *)(s + 28) = *(int32_t *)(s + 20);  // (either stick slot)

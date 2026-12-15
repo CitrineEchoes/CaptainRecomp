@@ -2545,16 +2545,28 @@ extern "C" void controls_device_draw(ImDrawList *dl, ImVec2 a, ImVec2 b, int sty
 static float hint_icon(ImDrawList *dl, ImVec2 at, float h, const char *tok, bool pad, int fam, float scale);
 static int hint_force(void);
 struct PickItem { uint32_t id; int style, conn, bat; bool p1; char name[96]; };  // (conn: 0 -, 1 USB, 2 wireless; bat: % or -1)
+extern "C" bool input_kbm_last(void);
 static int pick_items(PickItem *it, int max) {
     int n = 0, count = 0;
     SDL_JoystickID *pads = SDL_GetGamepads(&count);
     uint32_t primary = input_primary_id();
+    // Player 1's device: the keyboard and mouse when they were used last (owner 2026-12-14: playing on the keyboard, the
+    // window called the DualSense player 1's - as input_p2_choice's "auto" already judged it), else its controller
+    const bool kbm_p1 = !primary || input_kbm_last();
+    auto add_kbm = [&]() {  // (the keyboard and mouse: player 2's only beside a controller)
+        if (!count) return;
+        PickItem &x = it[n++];
+        x = PickItem{};
+        x.id = INPUT_P2_KBM, x.style = 3, x.bat = -1, x.p1 = kbm_p1;
+        snprintf(x.name, sizeof x.name, "%s", tr("Keyboard and mouse"));
+    };
+    if (kbm_p1) add_kbm();  // (player 1's first)
     for (int pass = 0; pass < 2; pass++)  // (player 1's first)
         for (int i = 0; i < count && n < max - 1; i++) {
             if ((pads[i] == primary) != (pass == 0)) continue;
             PickItem &x = it[n++];
             x = PickItem{};
-            x.id = pads[i], x.p1 = pads[i] == primary, x.bat = -1;
+            x.id = pads[i], x.p1 = !kbm_p1 && pads[i] == primary, x.bat = -1;
             // (a controller without a drawing of its own: its family's - PS4 the DualSense, 360 the Xbox; Nintendo's the
             // Joy-Con; any other the Xbox-style)
             SDL_GamepadType t = SDL_GetGamepadTypeForID(pads[i]);
@@ -2577,12 +2589,7 @@ static int pick_items(PickItem *it, int max) {
                 if ((ps == SDL_POWERSTATE_ON_BATTERY || ps == SDL_POWERSTATE_CHARGING) && pct >= 0) x.bat = pct;
             }
         }
-    if (count) {  // (the keyboard and mouse: player 2's only beside a controller)
-        PickItem &x = it[n++];
-        x = PickItem{};
-        x.id = INPUT_P2_KBM, x.style = 3, x.bat = -1, x.p1 = !primary;
-        snprintf(x.name, sizeof x.name, "%s", tr("Keyboard and mouse"));
-    }
+    if (!kbm_p1) add_kbm();
     SDL_free(pads);
     return n;
 }

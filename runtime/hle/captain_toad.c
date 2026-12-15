@@ -114,10 +114,22 @@ static void wheel_zoom_after(uint64_t self) {
     if (lg && n++ % 30 == 0)
         LOG("[ct-camera] wheel zoom %.3f (to %.3f%s): fov %.2f -> %.2f\n", zoom_shown, zoom_target, zoom_game ? ", the game's" : "", g, *fovy);
 }
+// Two players: who turns the camera, for the game's coloured frame (StageSceneLayout::exeWait shows EdgeGlowParts in
+// Color_P1 / Color_P2 from al::CameraDirector +0x64, the OR of each CameraPoseUpdater's +0x188, which exeActive takes
+// from the poser's +0xa8 - set by CameraPoserKinopioBrigade::calcBaseAngle and CameraPoserSubjective::update, after
+// their own clear, to 2 when player 1's stick turned it, 4 player 2's). The mouse and the camera keys turn it here,
+// not through the stick: the same bit, after the game's update (owner 2026-12-14: no frame with the mouse). With two
+// players only: with one, +0xa8 also starts the camera's turning sound, left as it was.
+static void mark_camera_turner(uint64_t poser) {
+    extern bool ct_two_players(void), input_p2_kbm(void);
+    if (!ct_two_players() || !guest_ptr(poser, 0xb0)) return;
+    *(uint32_t *)(uintptr_t)(poser + 0xa8) |= input_p2_kbm() ? 4u : 2u;  // (the mouse and keys: player 2's or player 1's)
+}
 static void brigade_update(Cpu *c) {
     uint64_t self = c->x[0];
     extern bool input_mouse_direct(float *dh, float *dv);
     float dh, dv;
+    bool turned = false;
     if (guest_ptr(self, 0x240) && input_mouse_direct(&dh, &dv) && (dh || dv)) {
         uint8_t *b = (uint8_t *)(uintptr_t)self;
         float *f = (float *)(uintptr_t)self;  // (index = offset / 4)
@@ -142,6 +154,7 @@ static void brigade_update(Cpu *c) {
             if (dv > 0 && t > hi) t = pitch > hi ? pitch : hi;
             f[0xf8 / 4] += t - pitch;
             f[0xf0 / 4] = t;
+            turned = true;
         }
         static int lg = -1;
         if (lg < 0) lg = getenv("CTOAD_LOG_CAMERA") != NULL;
@@ -155,6 +168,7 @@ static void brigade_update(Cpu *c) {
     if (zoom) wheel_zoom_before(self);
     original_brigade_update(c);
     if (zoom) wheel_zoom_after(self);
+    if (turned) mark_camera_turner(self);
 }
 
 // The mouse in first person (the minecart): the mouse, held without a button while this camera runs (input.c
@@ -167,6 +181,7 @@ static void brigade_update(Cpu *c) {
 // and pitch - to the view's pitch too, so it turns at once - with the game's minecart "reverse vertical" option
 // (al::CameraFlagCtrl +4, the poser's +0x88 -> +0x18) as for the stick. The gyro (gyro_cameras) turns the view on top.
 static GuestFn original_subjective_update;
+static uint64_t fn_shared_port;  // (kp::getSharedPlayControllerPort: below)
 // The touchpad turns it too (a finger's movement, as the mouse's: the view goes on from where it is, the gyro on top):
 // a swipe across the whole touchpad turns it TOUCHPAD_FP_DEG degrees (times CTOAD_CT_TOUCHPAD_SPEED), up and down as
 // far for the same distance on the touchpad (about half as tall as wide). ct_drc_diff_angle leaves the touchpad to it
@@ -193,7 +208,11 @@ static bool truck_cursor_riding(void) {  // (the minecart's, or the turnip canno
     return truck_cursor_on() && ((now - atomic_load(&truck_ns) < 200000000ull && now - atomic_load(&subjective_ns) < 200000000ull) ||
                                  now - atomic_load(&launcher_ns) < 200000000ull);
 }
-bool ct_truck_cursor_riding(void) { return truck_cursor_riding(); }  // (input.c: the left click throws there)
+bool ct_truck_cursor_riding(void) { return truck_cursor_riding(); }
+// (riding at the level's last play frame, and when that was: the game paused, ct_shared_ride keeps the minecart's
+// prompts player 2's - owner 2026-12-14: they went back to player 1's in the pause)
+static _Atomic bool ride_at_play;
+static _Atomic uint64_t play_ns;  // (input.c: the left click throws there)
 static void subjective_update(Cpu *c) {
     extern bool input_ct_touchpad(float *dx, float *dy);
     atomic_store(&subjective_ns, plat_now_ns());
@@ -208,7 +227,15 @@ static void subjective_update(Cpu *c) {
     if (!cursor) input_ct_touchpad(&tx, &ty);
     dh -= tx * TOUCHPAD_FP_DEG * touchpad_speed();  // (the yaw grows to the left)
     dv += ty * TOUCHPAD_FP_DEG * 0.5f * touchpad_speed();
-    if (guest_ptr(self, 0x180) && (dh || dv)) {
+    {   // The assist mode's minecart and cannon aimed with player 2's cursor (owner 2026-12-14): player 2 turns the
+        // camera too - both sticks and the d-pad, as outside them - which the game reads from player 1 only here. As
+        // the game's own stick: up to 2.5 degrees a frame across, 1.5 up and down.
+        extern bool ct_shared_play(void), input_p2_camera_stick(float *x, float *y);
+        float sx, sy;
+        if (cursor && ct_shared_play() && input_p2_camera_stick(&sx, &sy)) dh -= sx * 2.5f, dv -= sy * 1.5f;
+    }
+    const bool turned = guest_ptr(self, 0x180) && (dh || dv);
+    if (turned) {
         float *f = (float *)(uintptr_t)self;  // (index = offset / 4)
         uint64_t holder = *(uint64_t *)(uintptr_t)(self + 0x88), flags = guest_ptr(holder, 0x20) ? *(uint64_t *)(uintptr_t)(holder + 0x18) : 0;
         if (guest_ptr(flags, 5) && ((const uint8_t *)(uintptr_t)flags)[4]) dv = -dv;
@@ -226,7 +253,22 @@ static void subjective_update(Cpu *c) {
             LOG("[ct-camera] first person: mouse / touchpad %.2f %.2f: yaw %.2f, pitch %.2f (view %.2f, range %.1f..%.1f)\n", dh, dv,
                 f[0x158 / 4], f[0x15c / 4], f[0x174 / 4], lo, hi);
     }
+    // The view switched by player 2 in the assist mode's minecart and cannon (owner 2026-12-14: player 2 aims, throws
+    // and switches it): CameraPoserSubjective::update switches it on X of its controller port (+0xdc, -1: the main
+    // controller's - player 1's; the game sets nothing else there). Player 2's port while aimed with its cursor, -1 else.
+    if (guest_ptr(self, 0xe0)) {
+        extern bool ct_shared_play(void);
+        int32_t want = -1;
+        if (cursor && fn_shared_port && ct_shared_play()) {
+            uint64_t x0 = c->x[0], lr = c->x[30];
+            guest_call(c, fn_shared_port);
+            want = (int32_t)c->x[0];
+            c->x[0] = x0, c->x[30] = lr;
+        }
+        *(int32_t *)(uintptr_t)(self + 0xdc) = want;
+    }
     original_subjective_update(c);
+    if (turned) mark_camera_turner(self);
     // (CTOAD_LOG_GYRO: the view the gyro turns, each 6 frames - the gyro's angles as the game has them (+0x14c pitch,
     // yaw, roll), its base pose inverted (+0x11c, 3 x 3: taken at start and at the re-centre), re-centring (+0x1b3),
     // the stick's yaw and pitch)
@@ -378,10 +420,32 @@ void ct_buffer_size_y(Cpu *c, GuestFn original) {
     original(c);
 }
 
+// The "Look around with ..." box at the bottom left (GuideMessageCam, LayoutMessage GuideMessage_Cam_cameraGuide and
+// its P2; StageScene +0x2b8): StageScene::updatePlay shows it to a player holding a Joy-Con turned
+// (getRotateFlagFromPort) - the assist mode's player 1 here, whose controls aren't a sideways Joy-Con's. Not shown
+// (owner 2026-12-14: not needed): after each play update, while it is alive (LayoutActor +0x128), GuideMessageCam::hide.
+// Its nerves' own states are reached by unnamed stubs or inline: no hook there. CTOAD_CT_CAM_GUIDE=1 keeps it.
+// A tutorial shown then (owner 2026-12-14: player 1 turning the camera with the arrows, gone for good): startAppear takes
+// the nerve AppearWhileHideGuideWindow, whose execute (main + 0xcd670, exeAppearWhileHideGuideWindow inlined) hides it -
+// kp::disappearGuideGameWindow - for exeEnd to bring it back (restoreGuideGameWindow, +0x146), and hide() kills the box
+// without exeEnd. That execute does nothing here: the tutorial stays, the box is killed as any other.
+static uint64_t fn_cam_guide_hide;
+static GuestFn original_cam_hide_guide;
+static void cam_guide_keep_tutorial(Cpu *c) { (void)c; }
+static void cam_guide_off(Cpu *c, uint64_t scene) {
+    if (!fn_cam_guide_hide || !guest_ptr(scene, 0x2c0)) return;
+    uint64_t box = *(uint64_t *)(uintptr_t)(scene + 0x2b8);
+    if (!guest_ptr(box, 0x150) || !*(uint8_t *)(uintptr_t)(box + 0x128)) return;
+    uint64_t lr = c->x[30], x0 = c->x[0], x1 = c->x[1];
+    c->x[0] = box;
+    guest_call(c, fn_cam_guide_hide);
+    c->x[30] = lr, c->x[0] = x0, c->x[1] = x1;
+}
 static void stage_play(Cpu *c) {
     extern void input_game_playing(void);
     extern bool input_ct_cursor_aimable(void);
     input_game_playing();
+    atomic_store(&ride_at_play, truck_cursor_riding()), atomic_store(&play_ns, plat_now_ns());
     held_feel(0), held_feel(1);
     quiet_touch_check();
     held_log();
@@ -399,8 +463,9 @@ static void stage_play(Cpu *c) {
     {   // (the minecart aims with the gyro: gyro_cameras)
         uint64_t scene = guest_ptr(c->x[1], 8) ? *(uint64_t *)(uintptr_t)c->x[1] : 0;
         gyro_cameras(scene);
+        original_stage_play(c);
+        cam_guide_off(c, scene);
     }
-    original_stage_play(c);
 }
 
 // The title menu's VR button opens this port's own menu instead (owner 2026-12-09: no headset - nothing on a PC plays
@@ -698,6 +763,11 @@ void ct_is_multi(Cpu *c, GuestFn original) {
     uint64_t ret = c->x[30];
     original(c);
     atomic_store(&multi_mode, c->x[0] & 1);
+    // (the turnip cannon in use, whoever answers: in the game's own two-player mode too - unmarked there, player 1's mouse
+    // turned the cannon's view instead of moving its cursor, the right button dragged turning the camera as in one
+    // player: owner 2026-12-14. The minecart is marked by Truck::control itself.)
+    if (ct_main_base && ret - ct_main_base == launcher_multi_calls[0]) atomic_store(&launcher_ns, plat_now_ns());
+    if (ct_main_base && ret - ct_main_base == launcher_multi_calls[3]) atomic_store(&launcher_ns, 0);
     if ((c->x[0] & 1) || !truck_cursor_on() || !ct_main_base) return;
     uint64_t off = ret - ct_main_base;
     for (unsigned i = 0; i < sizeof truck_multi_calls / sizeof *truck_multi_calls; i++)
@@ -705,7 +775,6 @@ void ct_is_multi(Cpu *c, GuestFn original) {
     for (unsigned i = 0; i < sizeof launcher_multi_calls / sizeof *launcher_multi_calls; i++)
         if (off == launcher_multi_calls[i]) {
             if (i == 0) {  // (exeLook: x19 the cannon)
-                atomic_store(&launcher_ns, plat_now_ns());
                 uint64_t self = c->x[19], sight = guest_ptr(self, 0x178) ? *(uint64_t *)(uintptr_t)(self + 0x170) : 0;
                 if (fn_hide_pane && canon_pane_name && guest_ptr(sight, 0x140)) {
                     uint64_t lr = c->x[30];
@@ -714,7 +783,6 @@ void ct_is_multi(Cpu *c, GuestFn original) {
                     c->x[30] = lr;
                 }
             }
-            if (i == 3) atomic_store(&launcher_ns, 0);  // (left)
             c->x[0] = 1;
             return;
         }
@@ -1530,7 +1598,14 @@ static uint64_t ga_set_text, ga_set_alpha;
 #define TEXT_KEEP_NS 1000000000ull
 static _Atomic int g_text_player;
 static _Atomic uint64_t g_text_turn_ns;  // (a tutorial taking turns was last shown)
+// The assist mode's minecart and cannon, player 2's: the game's prompts (throw, switch the view) are player 2's buttons
+// (nvn/kbprompts.c: the sideways Joy-Con's glyphs turned into them)
+bool ct_shared_ride(void) {
+    const bool paused = plat_now_ns() - atomic_load(&play_ns) > 200000000ull;  // (no play frame: the pause, a menu)
+    return ct_shared_play() && (truck_cursor_riding() || (paused && atomic_load(&ride_at_play)));
+}
 int ct_text_player(void) {
+    if (ct_shared_ride()) return 1;
     return plat_now_ns() - atomic_load(&g_text_turn_ns) < TEXT_KEEP_NS ? atomic_load(&g_text_player) : 0;
 }
 // The balloons' own (below: their icons are pictures and a font of their own - nvn/kbprompts.c draws them for this
@@ -1544,6 +1619,11 @@ int ct_balloon_player(void) {
 bool ct_turns_active(bool balloon) {
     return plat_now_ns() - atomic_load(balloon ? &g_balloon_ns : &g_text_turn_ns) < TEXT_KEEP_NS;
 }
+// The tutorial shown is of the kind with the right Joy-Con alone (GuideMessage +0x134 - setupGuideMessage's kind - 17:
+// its state 2Player_SingleJoyPointer, the assist mode's player 2 cursor tutorials; 19, TouchRotate2P, has the pair):
+// nvn/kbprompts.c pad_pic draws the controller in the middle of that picture
+static _Atomic uint64_t g_right_alone_ns;
+bool ct_guide_right_alone(void) { return plat_now_ns() - atomic_load(&g_right_alone_ns) < TEXT_KEEP_NS; }
 static void guide_text_sync(Cpu *c, uint64_t host) {
     extern bool ct_text_for_controls(const uint16_t *s, size_t n, const uint16_t **out, size_t *out_n);
     extern int kbprompts_resolved_for(int player), input_ct_aim(void), input_p2_aim(void), ct_text_pages(const uint16_t *s);
@@ -1551,6 +1631,7 @@ static void guide_text_sync(Cpu *c, uint64_t host) {
     static struct { uint64_t host, game, shown, t0; int mode; int8_t pages; } win[8];  // (the windows: one or two)
     static unsigned next;
     if (!guest_ptr(host, 0x168)) return;
+    if (*(int32_t *)(uintptr_t)(host + 0x134) == 17) atomic_store(&g_right_alone_ns, plat_now_ns());
     uint64_t text = *(uint64_t *)(uintptr_t)(host + 0x158);
     const int key1 = kbprompts_resolved_for(0) * 4 + input_ct_aim();
     const bool two = input_p2_id() && ct_two_players();
@@ -1563,9 +1644,12 @@ static void guide_text_sync(Cpu *c, uint64_t host) {
     if (k == 8) k = (int)(next++ % 8), win[k].host = host, win[k].shown = 0;
     bool started = win[k].shown != text;  // (a text the game has just put there: its box has the one for these controls)
     if (started) win[k].game = win[k].shown = text, win[k].pages = *(int8_t *)(uintptr_t)(host + 0x150), win[k].t0 = plat_now_ns();
-    if (key2 != key1) {  // (whose turn: player 1's first)
+    // (the assist mode: a tutorial about the cursor is player 2's alone - ct_texts.c ct_text_cursor_only)
+    extern bool ct_text_cursor_only(const uint16_t *s);
+    const bool p2_only = two && ct_shared_play() && ct_text_cursor_only((const uint16_t *)(uintptr_t)win[k].game);
+    if (key2 != key1 || p2_only) {  // (whose turn: player 1's first)
         uint64_t now = plat_now_ns();
-        int player = (int)((now - win[k].t0) / TEXT_TURN_NS & 1);
+        int player = p2_only ? 1 : (int)((now - win[k].t0) / TEXT_TURN_NS & 1);
         atomic_store(&g_text_player, player), atomic_store(&g_text_turn_ns, now);
         if (player) mode = 100 + key2;
     } else atomic_store(&g_text_player, 0);
@@ -1581,6 +1665,14 @@ static void guide_text_sync(Cpu *c, uint64_t host) {
     *(uint64_t *)(uintptr_t)(host + 0x158) = *(uint64_t *)(uintptr_t)(host + 0x160) = win[k].shown = want;
     *(int8_t *)(uintptr_t)(host + 0x150) = mine ? (int8_t)ct_text_pages(ours) : win[k].pages;
     *(uint8_t *)(uintptr_t)(host + 0x151) = 0;
+    // (just started: its box has player 1's text - text_set - and keeps fading in; player 2's alone (p2_only) put there
+    // now - owner 2026-12-14, the valve's: player 1's mouse text stayed, with player 2's icons)
+    if (started && mode != key1 && ga_set_text) {
+        uint64_t x0 = c->x[0], x1 = c->x[1], lr = c->x[30];
+        c->x[0] = host, c->x[1] = want;
+        guest_call(c, ga_set_text);
+        c->x[0] = x0, c->x[1] = x1, c->x[30] = lr;
+    }
     if (started || !ga_set_text || !ga_set_alpha) return;
     *(int32_t *)(uintptr_t)(host + 0x144) = 0;
     *(int32_t *)(uintptr_t)(host + 0x148) = *(int32_t *)(uintptr_t)(host + 0x14c) = 12;
@@ -1625,6 +1717,22 @@ static void controls_appear_install(void) {
     if (!(e && atoi(e)) && a && (original_controls_appear = dispatch_lookup(a)))
         hle_override(a, controls_appear, "Captain Toad: each player's controls in our window");
     LOG("[ct] hooks: two players' controls screen %s\n", original_controls_appear ? "ours" : "the game's");
+}
+static void cam_guide_install(Module *m) {
+    const char *e = getenv("CTOAD_CT_CAM_GUIDE");
+    fn_cam_guide_hide = e && atoi(e) ? 0 : loader_find_symbol("_ZN15GuideMessageCam4hideEv");
+    // (the execute: `ldr x19, [x1]` at +0x10, and its bl at +0x3c to kp::disappearGuideGameWindow - checked, then hooked)
+    uint64_t gone = loader_find_symbol("_ZN2kp24disappearGuideGameWindowEPKN2al18IUseSceneObjHolderEb");
+    if (fn_cam_guide_hide && m && gone) {
+        uint64_t a = m->base + 0xcd670;
+        const uint32_t *w = (const uint32_t *)(uintptr_t)a;
+        int32_t imm = (int32_t)(w[15] << 6) >> 6;
+        if (w[4] == 0xf9400033u && (w[15] >> 26) == 0x25 && a + 0x3c + (int64_t)imm * 4 == gone &&
+            (original_cam_hide_guide = dispatch_lookup(a)))
+            hle_override(a, cam_guide_keep_tutorial, "Captain Toad: the look-around box doesn't hide a tutorial");
+    }
+    LOG("[ct] hooks: the \"look around\" box %s%s\n", fn_cam_guide_hide ? "not shown" : "as the game has it",
+        fn_cam_guide_hide && !original_cam_hide_guide ? " (a tutorial hidden by it: not found)" : "");
 }
 // The balloons (GuideBalloon: a button over Toad - a pipe, a cannon) take turns too (owner 2026-12-13): the game puts
 // player 1's button in them (updateIcon: the main controller's), and with two players on different devices their
@@ -1965,6 +2073,7 @@ void ct_boot(void) {
     pause_camera_install();
     two_players_install(m);
     controls_appear_install();
+    cam_guide_install(m);
     guide_appear_install(m);
     balloon_install(m);
     {

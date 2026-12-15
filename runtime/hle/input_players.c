@@ -18,6 +18,7 @@ static atomic_bool assigned;
 static atomic_int family;
 static atomic_uint_fast64_t buttons;
 static atomic_int axes[4];
+static atomic_int cam_x, cam_y;  // (its camera's way from a whole controller: input_p2_camera_stick)
 static char reconnect_path[1024], reconnect_serial[256];
 static SDL_GUID reconnect_guid;
 static bool reconnect;
@@ -290,10 +291,12 @@ static void read_pad(void) {
         b = menu_middle_buttons(1, b, back, start);
     }
     atomic_store(&buttons, b);
+    float cam[2] = {0, 0};  // (both sticks and the d-pad, the one pushed furthest: input_p2_camera_stick)
     for (int pair = 0; pair < 2; pair++) {
         float x = SDL_GetGamepadAxis(p2, (SDL_GamepadAxis)(pair * 2)) / 32767.0f;
         float y = -SDL_GetGamepadAxis(p2, (SDL_GamepadAxis)(pair * 2 + 1)) / 32767.0f;
         stick_shape(&x, &y, pair == 1);
+        if (!(pair == 1 && sc) && x * x + y * y > cam[0] * cam[0] + cam[1] * cam[1]) cam[0] = x, cam[1] = y;
         if (pair == 1) {
             atomic_store(&stick_x, (int)lroundf(fmaxf(-1, fminf(x, 1)) * 32767));
             atomic_store(&stick_y, (int)lroundf(fmaxf(-1, fminf(y, 1)) * 32767));
@@ -306,6 +309,22 @@ static void read_pad(void) {
         atomic_store(&axes[pair * 2], (int)lroundf(fmaxf(-1, fminf(x, 1)) * 32767));
         atomic_store(&axes[pair * 2 + 1], (int)lroundf(fmaxf(-1, fminf(y, 1)) * 32767));
     }
+    {
+        float dx = (float)SDL_GetGamepadButton(p2, SDL_GAMEPAD_BUTTON_DPAD_RIGHT) - SDL_GetGamepadButton(p2, SDL_GAMEPAD_BUTTON_DPAD_LEFT);
+        float dy = (float)SDL_GetGamepadButton(p2, SDL_GAMEPAD_BUTTON_DPAD_UP) - SDL_GetGamepadButton(p2, SDL_GAMEPAD_BUTTON_DPAD_DOWN);
+        if (dx || dy) cam[0] = dx, cam[1] = dy;
+        if (g_settings.p2_camera_invert_x) cam[0] = -cam[0];  // (player 2's own camera directions, Accessibility)
+        if (g_settings.p2_camera_invert_y) cam[1] = -cam[1];
+        atomic_store(&cam_x, (int)lroundf(fmaxf(-1, fminf(cam[0], 1)) * 32767));
+        atomic_store(&cam_y, (int)lroundf(fmaxf(-1, fminf(cam[1], 1)) * 32767));
+    }
+}
+// Player 2's camera from a whole controller - both sticks (the right one not while it moves the cursor) and the d-pad,
+// the one pushed furthest, turned by its own camera directions; -1..1, up +. For the assist mode's minecart and cannon,
+// whose first-person camera the game turns with player 1's stick only (captain_toad.c subjective_update)
+bool input_p2_camera_stick(float *x, float *y) {
+    *x = atomic_load(&cam_x) / 32767.0f, *y = atomic_load(&cam_y) / 32767.0f;
+    return input_p2_id() && input_p2_id() != INPUT_P2_KBM && (*x || *y);
 }
 
 void input_p2_service(uint32_t primary) {

@@ -582,6 +582,28 @@ int ct_text_pages(const uint16_t *s) {
     return n;
 }
 
+// The assist mode (owner 2026-12-14): a tutorial about the cursor - touching, the wheel, aiming the minecart or the
+// cannon, catching Pixel Toad - is player 2's alone there (player 1 has no cursor): it shows player 2's controls and
+// doesn't take turns (captain_toad.c guide_text_sync). Looking around (both turn the camera) and the book (player 1's)
+// take turns as before.
+bool ct_text_cursor_only(const uint16_t *s) {
+    static const char *const cursor[] = {
+        "GuideMessage_TouchReminder_DualJoy", "TouchRotatePanelGuide_Tabletop", "TouchRotatePanelGuide",
+        "GuideMessage_TouchReminder", "TouchHandheld", "TruckRide", "LauncherNormalGuide", "WindowConfirmGyro_GyroControl1",
+        "SubjectiveGuideA", "SubjectiveBazookaGuideA", "TouchPointer", "ShowTutorial2", "ShowTouchControls",
+        "ShowTouchControls_2PJ", "AmiiboHideAndSeekTutorial", "AmiiboHideAndSeekTutorial_2P"};
+    if (!s) return false;
+    if (!g_state) load();
+    uint64_t h = hash16(s, 0x4000);
+    for (int i = 0; i < g_nknown; i++) {
+        if (g_known[i].hash != h || g_known[i].ours >= NOURS) continue;
+        for (size_t k = 0; k < sizeof cursor / sizeof *cursor; k++)
+            if (!strcmp(k_ours[g_known[i].ours].label, cursor[k])) return true;
+        return false;
+    }
+    return false;
+}
+
 // The text box's string s (n characters at most): ours instead (true), or the game's
 bool ct_text_for_controls(const uint16_t *s, size_t n, const uint16_t **out, size_t *out_n) {
     static int log_all = -1;

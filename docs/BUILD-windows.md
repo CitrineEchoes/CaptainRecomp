@@ -1,5 +1,10 @@
 # Building CaptainRecomp on Windows (x86-64)
 
+> [!NOTE]
+> The Windows version is **experimental** in 1.1.0: the release zip builds (also from Linux, below) and the game installs
+> and starts under Proton, but it hasn't been tested on a Windows PC yet. Not checked there: controllers, the DualSense's
+> HD rumble and speaker (RenHDrum, over USB and Bluetooth), audio, HDR and the shader preparation.
+
 ## One-time setup
 Run in PowerShell from the repo root:
 

@@ -2,7 +2,7 @@
 <!-- CaptainToadRecomp.exe's application manifest (windows.rc): runs as the user, never asks for admin rights, made for
      Windows 10 / 11. -->
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity type="win32" name="CaptainToadPCRecomp.CaptainToadRecomp" version="1.0.0.0" processorArchitecture="amd64"/>
+  <assemblyIdentity type="win32" name="CaptainToadPCRecomp.CaptainToadRecomp" version="1.1.0.0" processorArchitecture="amd64"/>
   <description>CaptainRecomp</description>
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
     <security>

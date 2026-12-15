@@ -14,8 +14,8 @@ So far it has been tested on an NVIDIA card only.
 
 Put the AppImage in a folder of its own, where you can write: by default the game is installed next to it.
 
-    chmod +x CaptainRecomp-1.0.0-linux-x86_64.AppImage
-    ./CaptainRecomp-1.0.0-linux-x86_64.AppImage
+    chmod +x CaptainRecomp-1.1.0-linux-x86_64.AppImage
+    ./CaptainRecomp-1.1.0-linux-x86_64.AppImage
 
 The installer asks for your game's folder (and the DLC's, if you have it) and shows what it will install and where. Then
 it copies the game data, builds the game code for your PC and prepares the shaders. It does this once and takes several

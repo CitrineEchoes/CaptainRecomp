@@ -4,6 +4,7 @@ Copyright (c) 2026 Peiikai (LAS Recomp)
 Copyright (c) 2026 Power Moon Recomp contributors
 Copyright (c) 2026 Super Odyssey PC Recomp contributors
 Copyright (c) 2026 Captain Toad PC Recomp contributors
+Copyright (c) 2026 CitrineEchoes (CaptainRecomp, https://github.com/CitrineEchoes/CaptainRecomp)
 Copyright (c) 2026 BelmanteGu (SuperTreasure: the frame rates above 60, runtime/hle/ct_fps.c)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -24,5 +25,30 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-This license covers this project's own code. It does not cover Super Mario Odyssey or any other Nintendo property,
-nor the third-party components in third_party/, which keep their own licenses.
+--------------------------------------------------------------------------------
+Attribution condition for the CaptainRecomp work
+
+The changes and additions made in the CaptainRecomp repository
+(https://github.com/CitrineEchoes/CaptainRecomp) by CitrineEchoes and its
+contributors are licensed under the MIT License above with this additional
+condition:
+
+Anyone who uses, copies, modifies, adapts, ports, translates or redistributes
+any part of that work, or any work derived from it, must give visible credit
+to CaptainRecomp with a link to https://github.com/CitrineEchoes/CaptainRecomp
+in the project's README (or equivalent documentation) and in its credits or
+release notes, and keep this notice with the copyright notices above.
+
+This applies however the derived work is made, including when it is written,
+rewritten, translated to another language or reproduced with the help of an AI
+model or any other automated tool that was given this code, its files or its
+diffs.
+
+This condition does not apply to the parts that come unchanged from the
+projects named in the earlier copyright lines, which stay under the MIT
+License alone.
+--------------------------------------------------------------------------------
+
+This license covers this project's own code. It does not cover Captain Toad: Treasure Tracker,
+Super Mario Odyssey or any other Nintendo property, nor the third-party components in
+third_party/, which keep their own licenses.

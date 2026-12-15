@@ -1,7 +1,8 @@
 # CaptainRecomp
 
 **CaptainRecomp** is a native PC port of *Captain Toad: Treasure Tracker* (Nintendo Switch, version
-1.4.2) for Linux. It is made by static recompilation and built on your PC from your own copy of the game.
+1.4.2) for Linux, with an experimental Windows version. It is made by static recompilation and built on your PC
+from your own copy of the game.
 
 > [!IMPORTANT]
 > **You must bring your own game.** This project contains **no game files, no game code and no assets**: only the
@@ -10,7 +11,9 @@
 > are not provided.
 
 > [!NOTE]
-> Version 1.0.0 is for **Linux** (x86-64). The code also has a Windows build, but it hasn't been tested yet.
+> Version 1.1.0 is for **Linux** (x86-64). The **Windows** version (x64) is **experimental**: it builds and starts, but it
+> hasn't been tested on a Windows PC yet, so expect problems there (controllers, the DualSense's HD rumble and speaker,
+> audio). Reports are welcome.
 
 > [!NOTE]
 > **Made with AI, tested by hand.** The code of this port was written by AI (Claude, through Claude Code), directed by the
@@ -24,10 +27,11 @@
 - Mouse and keyboard, with the pointer as the touch screen, or a controller, with gyro aiming, vibration, the
   DualSense's touchpad and adaptive triggers; the game shows the buttons of what you are playing with
 - The **Special Episode DLC**, optional, from your own copy
+- The game's **two-player modes**, with a controller each (or one player on the keyboard and mouse)
 - An installer and a settings menu in English, Spanish, French, German, Italian, Dutch, Portuguese (Brazil), Japanese,
   Korean and Chinese
 
-Not in this version: the two-player modes, VR, the eShop, amiibo and mods. What comes next is in the
+Not in this version: VR, the eShop, amiibo and mods. What comes next is in the
 [roadmap](ROADMAP.md).
 
 ## Install
@@ -35,8 +39,8 @@ Not in this version: the two-player modes, VR, the eShop, amiibo and mods. What 
 1. Put the AppImage in a folder of its own: by default the game is installed next to it. Make it executable and open
    it:
 
-       chmod +x CaptainRecomp-1.0.0-linux-x86_64.AppImage
-       ./CaptainRecomp-1.0.0-linux-x86_64.AppImage
+       chmod +x CaptainRecomp-1.1.0-linux-x86_64.AppImage
+       ./CaptainRecomp-1.1.0-linux-x86_64.AppImage
 
 2. **Your game**: choose the folder with your own copy of Captain Toad: Treasure Tracker 1.4.2 (the one that has **`exefs`**
    and **`romfs`** inside). If you have the Special Episode DLC, choose its folder too. Then press **Continue**.
@@ -44,6 +48,9 @@ Not in this version: the two-player modes, VR, the eShop, amiibo and mods. What 
    recompiles the game code for your PC and prepares the shaders. This is done once and takes several minutes (about 7 on
    a recent laptop).
 4. Press **Play**. From then on, opening the AppImage starts the game.
+
+**Windows (experimental)**: extract `CaptainRecomp-1.1.0-windows.zip` to a folder of its own and open
+`CaptainToadRecomp.exe`. The same installer then asks for your game and does the same steps.
 
 The DLC can also be added later, from the menu (**Game > DLC**). The game then restarts; nothing is recompiled.
 
@@ -55,6 +62,7 @@ Only folders are supported: no NSP / XCI files and no mods.
 ## What you need
 
 - Linux (x86-64) with glibc 2.35 or newer: Ubuntu 22.04, Debian 12, Fedora 36, Arch...
+- or Windows 10 / 11 (x64), experimental
 - A 64-bit CPU (AVX2 recommended; CPUs without it work, slower), a GPU with Vulkan 1.3 and an up-to-date driver
 - 8 GB RAM (16 GB recommended)
 - About 8 GB of free space to install, a little more with the DLC
@@ -115,7 +123,7 @@ by the game itself. If the game closed by itself, the next start offers the same
 
 - Linux: [docs/linux.md](docs/linux.md). The program is built in a container (`tools/linux/appimage.sh`, then
   `tools/linux/dev_quick.sh` for quick runtime-only rebuilds); the game code generator runs from `tools/venv`.
-- Windows (untested): [docs/BUILD-windows.md](docs/BUILD-windows.md).
+- Windows (experimental): [docs/BUILD-windows.md](docs/BUILD-windows.md).
 
 ## How it works
 
@@ -171,5 +179,7 @@ obtained copy of the game.
 ## License
 
 The code of this repository is under the [MIT License](LICENSE) (it keeps the copyright notices of LAS Recomp, Power Moon
-Recomp, Super Odyssey PC Recomp and SuperTreasure). Third-party components keep their own licenses (above, and in `third_party/`).
+Recomp, Super Odyssey PC Recomp and SuperTreasure). The work done in this repository also carries an **attribution
+condition**: whoever uses, adapts or ports any of it - by hand or with an AI tool - must credit CaptainRecomp with a link to
+this repository in their README and in their credits or release notes (details in [LICENSE](LICENSE)). Third-party components keep their own licenses (above, and in `third_party/`).
 The license covers this project's code only: it grants nothing for Nintendo's game.

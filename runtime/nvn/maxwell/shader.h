@@ -136,5 +136,6 @@ ShaderInfo *maxwell_translate(const uint8_t *code, size_t max_size, int stage, c
 void maxwell_free(ShaderInfo *s);
 size_t maxwell_code_extent(const uint8_t *blob, size_t max_size, int stage);  // the bytes a translation reads
 uint64_t maxwell_translator_stamp(void);  // differs between builds of the translator
+extern bool maxwell_switch_break;  // (translate.c: set by the Vulkan device, before any translation)
 // Disassemble for debugging (writes text to f).
 void maxwell_disassemble(const uint8_t *code, size_t max_size, int stage, void *file);

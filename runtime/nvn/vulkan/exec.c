@@ -6367,6 +6367,8 @@ static bool save_prepared_compute(void) {
 static int prepare_recorded_pipelines(void);
 
 int vk_prepare_main(const char *list) {
+    extern void vk_translation_mode(const char *driver_info);
+    vk_translation_mode(NULL);  // (before precompile_collect translates)
     if (!strcmp(list, "recorded")) return prepare_recorded_pipelines();
     extern void vk_headless_init(void);
     int nt = SDL_GetNumLogicalCPUCores() - 1;  // (the player waits for it: before the game starts)

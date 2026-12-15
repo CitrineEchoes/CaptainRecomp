@@ -254,6 +254,45 @@ int vk_gpu_list(const char *names[8]) {
 const char *vk_gpu_in_use(void) { return g_vk.props.deviceName; }
 
 // Discrete GPU first (or the one chosen: gpu_score), needs Vulkan 1.3 and a queue that can present.
+// How the translator writes the shaders for this GPU's driver (translate.c maxwell_switch_break: Mesa's drivers, the
+// switch's jumps with break; CTOAD_SWITCH_BREAK=0/1). Decided once, before any translation: pick_device's, or - the
+// preparation translates the archives before its device (exec.c vk_prepare_main) - a short-lived instance's, the GPU
+// chosen as pick_device does.
+static int gpu_score(uint32_t i, const VkPhysicalDeviceProperties *p);
+void vk_translation_mode(const char *driver_info) {
+    extern bool maxwell_switch_break;
+    static bool done;
+    if (done) return;
+    char info[VK_MAX_DRIVER_INFO_SIZE] = "";
+    if (driver_info) snprintf(info, sizeof info, "%s", driver_info);
+    else {
+        settings_load();  // (the chosen graphics card: gpu_score)
+        VkApplicationInfo ai = {.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO, .apiVersion = VK_API_VERSION_1_3};
+        VkInstanceCreateInfo ci = {.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, .pApplicationInfo = &ai};
+        VkInstance inst;
+        if (vkCreateInstance(&ci, NULL, &inst) == VK_SUCCESS) {
+            uint32_t n = 0;
+            vkEnumeratePhysicalDevices(inst, &n, NULL);
+            VkPhysicalDevice pd[16];
+            if (n > 16) n = 16;
+            vkEnumeratePhysicalDevices(inst, &n, pd);
+            int best_score = -1;
+            for (uint32_t i = 0; i < n; i++) {
+                VkPhysicalDeviceDriverProperties d = {.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES};
+                VkPhysicalDeviceProperties2 p = {.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2, .pNext = &d};
+                vkGetPhysicalDeviceProperties2(pd[i], &p);
+                int score = gpu_score(i, &p.properties);
+                if (score > best_score) best_score = score, snprintf(info, sizeof info, "%s", d.driverInfo);
+            }
+            vkDestroyInstance(inst, NULL);
+        }
+    }
+    done = true;
+    const char *e = getenv("CTOAD_SWITCH_BREAK");
+    maxwell_switch_break = e && *e ? atoi(e) != 0 : !strncmp(info, "Mesa", 4);
+    if (maxwell_switch_break) LOG("[vk] shader translation: jumps leave the switch with break (%s)\n", info);
+}
+
 static void pick_device(void) {
     uint32_t n = 0;
     PFN_vkEnumeratePhysicalDevices enumerate = vkEnumeratePhysicalDevices;
@@ -297,6 +336,7 @@ static void pick_device(void) {
              VK_API_VERSION_MINOR(g_vk.props.apiVersion), VK_API_VERSION_PATCH(g_vk.props.apiVersion));
     diagnostics_gpu(info);
     LOG("[vk] driver: %s\n", info);
+    vk_translation_mode(driver.driverInfo);
 #ifndef _WIN32
     // RADV on Rembrandt (Radeon 660M / 680M, Mesa 26.0.5; #139): the GPU reset at the opening's first 3D frame ("the
     // context is innocent") with pipeline libraries on and textures' ASTC decoded on the GPU; with both off it plays

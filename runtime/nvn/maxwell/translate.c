@@ -1232,8 +1232,9 @@ static void emit_insn(Ctx *c, uint64_t w, uint32_t pc) {
     if (guarded) sp(&c->body, "  if (%s) {\n", P(pr, prn));
 
 #define OPM(val, mask) ((w & (uint64_t)(mask)) == (uint64_t)(val))
-    // (ordered blocks: a jump leaves its block's `do { } while (false)` with break, the blocks after it check pc)
-    const char *jump_end = c->ordered ? "break;" : "continue;";
+    // (ordered blocks: a jump leaves its block's `do { } while (false)` with break, the blocks after it check pc;
+    // the switch, with maxwell_switch_break, too - see there)
+    const char *jump_end = c->ordered || (c->glsl && maxwell_switch_break) ? "break;" : "continue;";
     if (OPM(0xe300000000000000ull, 0xfff0000000000000ull)) {  // EXIT
         sp(&c->body, c->ordered ? "    exit_now = true; pc = 0xFFFFFFFFu; break;\n"
                      : c->branchy ? "    exit_now = true; break;\n" : "    break;\n");
@@ -2103,8 +2104,8 @@ static void emit_insn(Ctx *c, uint64_t w, uint32_t pc) {
     p2r_done:;
     } else if (OPM(0xe250000000000000ull, 0xfff0000000000020ull)) {  // BRX reg + imm (relative)
         // computed targets can name a scheduling word; execution continues at the next slot (as for BRA)
-        sp(&c->body, "    { uint t = %uu + %s + 0x%08xu; if (((t >> 3) & 3u) == 0u) t += 8u; pc = t; continue; }\n", pc + 8, R(a),
-           (uint32_t)sbits(w, 20, 24));
+        sp(&c->body, "    { uint t = %uu + %s + 0x%08xu; if (((t >> 3) & 3u) == 0u) t += 8u; pc = t; %s }\n", pc + 8, R(a),
+           (uint32_t)sbits(w, 20, 24), jump_end);
     } else if (OPM(0x50a0000000000000ull, 0xfff8000000000000ull)) {  // CSETP (zero/sign flags only)
         int test = (int)bits(w, 8, 5);
         const char *cond;
@@ -3320,6 +3321,15 @@ size_t maxwell_code_extent(const uint8_t *blob, size_t max_size, int stage) {
 // time: every release (a fresh build) made players' saved translations look stale while setup, going by PREP_ID, was not
 // due - the first kingdom loaded after an update translated ~2,800 shaders while playing (the owner, 2026-11-20).
 // A build without it (no Makefile): its date and time, as before.
+// GLSL's switch of blocks (Mesa's drivers: device.c): a jump leaves the switch with break, to the loop's end, instead of
+// continue. Mesa (spirv_to_nir's nir_lower_continue_constructs, rewritten in 26.1) turns every continue of a loop into a
+// flag guarding the code after it and rebuilds the whole shader's SSA: a large switch's hundreds of them made the
+// shader preparation of a handheld on Mesa 26.3 (Legion Go 2) ~4x slower and ~12x the memory - one vertex shader 5 s
+// and 1.9 GB instead of 1.4 s and 364 MB; the whole preparation, RADV on drm-shim: 198 s / 13 GB -> 47 s / 1.1 GB
+// (Mesa 25: 72 -> 54 s). Not on NVIDIA's driver: it lost the device in a level with it ("ip invalid", as in the switch's
+// note below). Part of the stamp: saved translations of the other kind aren't used.
+bool maxwell_switch_break;
+
 uint64_t maxwell_translator_stamp(void) {
 #ifdef TRANSLATOR_ID
     static const char stamp[] = TRANSLATOR_ID;
@@ -3328,7 +3338,7 @@ uint64_t maxwell_translator_stamp(void) {
 #endif
     uint64_t h = 1469598103934665603ull ^ (sizeof(ShaderInfo) << 16 ^ sizeof(ShaderKey));
     for (const char *s = stamp; *s; s++) h = (h ^ (uint8_t)*s) * 1099511628211ull;
-    return h;
+    return maxwell_switch_break ? (h ^ 0x5357u) * 1099511628211ull : h;
 }
 
 void maxwell_disassemble(const uint8_t *code, size_t max_size, int stage, void *file) {

@@ -1115,8 +1115,11 @@ static bool draw_pad_icon(Canvas *c, int g, int slot, int style) {
                                                                 : (xbox ? "xbox_stick_r" : "playstation_stick_r"), false);
         if (slot == SLOT_CONSOLE_PIC && !xbox && ds_touchpad())  // (outlined, as the tutorials' icons below; no finger: "slide on it")
             return kenney_icon_named(c, g, "playstation5_touchpad_outline", true);
-        if (slot == SLOT_PAD_PIC || slot == SLOT_CONSOLE_PIC)
-            return kenney_icon_named(c, g, xbox ? "controller_xboxseries" : "controller_playstation5", true);
+        if (slot == SLOT_PAD_PIC || slot == SLOT_CONSOLE_PIC) {
+            extern bool diagnostics_is_legion_go2(void);  // (a Legion Go 2: its own - console_kpic)
+            return kenney_icon_named(c, g, !xbox ? "controller_playstation5" : diagnostics_is_legion_go2() ? "controller_legiongo2_hd"
+                                                                                                        : "controller_xboxseries", true);
+        }
         return kenney_icon(c, g, slot == SLOT_SL ? SDL_GAMEPAD_BUTTON_LEFT_SHOULDER : SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, style);
     }
     int host = bind_prompt_host(slot);
@@ -2004,17 +2007,28 @@ static bool pic_kenney(Canvas *c, float *a, const char *name) {
 // screen twice enlarged, soft and stepped; owner 2026-12-09). textures.c makes the texture that much larger. From
 // Kenney's vector art at 512 px (<name>_hd.png: its 128 px ones are too small for it, and its vector art's circles had
 // cut corners, made round). blocks: the game's; out: wb * f x hb * f blocks.
+// A Legion Go 2 (diagnostics.c): its own picture, ours in Kenney's manner - its whole outline, the screen, the sticks,
+// the d-pad and the four buttons cut out (owner 2026-12-16; from overlay-menu's gamepad-legiongo2-silueta.svg).
 static const KPic *console_kpic(int style, bool click) {
+    extern bool diagnostics_is_legion_go2(void);
     const char *name = style == STYLE_KEYBOARD ? (click ? "mouse_left_hd" : "mouse_hd") :  // (owner 2026-12-08: the mouse in all of them)
-                       style == STYLE_XBOX ? "controller_xboxseries_hd" : "controller_playstation5_hd";
+                       style == STYLE_XBOX ? (diagnostics_is_legion_go2() ? "controller_legiongo2_hd" : "controller_xboxseries_hd")
+                                           : "controller_playstation5_hd";
     return kenney_pic(name);
+}
+// The box a picture is fitted in: a controller's shape, 1.45 times as wide as tall; a wider picture (the Legion Go 2's,
+// ~2) its own, so that it is as tall as the controllers (owner 2026-12-16: it looked smaller)
+static float kpic_ratio(const KPic *kp) {
+    float r = kp && kp->h > 0 ? (float)kp->w / kp->h : 0;
+    return r > 1.6f ? r : 1.45f;
 }
 // The console's picture (BC4, its shape): Kenney's mouse (its left button) or controller, as tall as the picture
 static bool console_pic(int style, uint32_t wb, uint32_t hb, uint32_t f, uint8_t *out) {
     int W = (int)(wb * f) * 4, H = (int)(hb * f) * 4, n = W * H;
-    float *A = malloc((size_t)n * sizeof *A), *L = malloc((size_t)n * sizeof *L), ww = fminf((float)W, H * 1.45f);
+    float *A = malloc((size_t)n * sizeof *A), *L = malloc((size_t)n * sizeof *L);
     pthread_mutex_lock(&g_build_lock);  // (Kenney's pictures' list)
     const KPic *kp = console_kpic(style, true);
+    float ww = fminf((float)W, H * kpic_ratio(kp));
     bool ok = A && L && kp && kenney_layers(kp, W, H, W / 2.0f - ww / 2, 0, W / 2.0f + ww / 2, (float)H, 0, A, L);
     pthread_mutex_unlock(&g_build_lock);
     if (ok)
@@ -2060,11 +2074,15 @@ static bool pad_pic(const char *pn, int style, const uint8_t *blocks, uint32_t w
     float *A = NULL, *L = NULL;
     if (part != 1) {
         // (no wider than the pair, 36..163: the right one's picture, moved, holds from the pair's x 37 on)
-        float hh = (float)(y1 + 1 - y0), ww = fminf(128.0f, hh * 1.45f) * f, cx = W / 2.0f;
+        float hh = (float)(y1 + 1 - y0), ww, cx = W / 2.0f;
         A = malloc(n * sizeof *A), L = malloc(n * sizeof *L);
         pthread_mutex_lock(&g_build_lock);  // (Kenney's pictures' list)
         const KPic *kp = console_kpic(style, false);
-        bool ok = A && L && kp && kenney_layers(kp, W, H, cx - ww / 2, (float)y0 * f, cx + ww / 2, (float)(y1 + 1) * f, 0, A, L);
+        // (a wide picture - the Legion Go 2's - as wide as allowed, and as tall as that makes it, about the Joy-Con's middle:
+        // owner 2026-12-16, larger)
+        float r = kpic_ratio(kp), ym = (y0 + y1 + 1) * 0.5f * f, bh = r > 1.6f ? 128.0f * f / r : hh * f;
+        ww = (r > 1.6f ? 128.0f : fminf(128.0f, hh * r)) * f;
+        bool ok = A && L && kp && kenney_layers(kp, W, H, cx - ww / 2, ym - bh / 2, cx + ww / 2, ym + bh / 2, 0, A, L);
         pthread_mutex_unlock(&g_build_lock);
         free(L);
         if (!ok) { free(A); return false; }

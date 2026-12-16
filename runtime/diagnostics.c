@@ -394,6 +394,22 @@ static void launch_line(char *out, size_t n) {
 #undef ADD
 }
 
+bool diagnostics_is_legion_go2(void) {
+    static int known = -1;
+    if (known >= 0) return known;
+    const char *e = getenv("CTOAD_LEGION");
+    if (e && *e) return known = atoi(e) != 0;
+    char m[256];
+    machine_name(m, sizeof m);
+    const char *g = strstr(m, "Legion Go ");
+    known = 0;
+    if (g && strncmp(g + 10, "S ", 2)) {  // ("Legion Go 8AHP2": its model ends in 2)
+        size_t n = strcspn(g + 10, " ");
+        known = n >= 4 && g[10 + n - 1] == '2';
+    }
+    return known;
+}
+
 void diagnostics_log_system(void) {
     char machine[256], os[256], cpu[128], feats[128], mem[160], launch[384];
     machine_name(machine, sizeof machine);

@@ -7,6 +7,9 @@
 // queries a lost device. A report contains text only, not process memory.
 void diagnostics_init(void);
 void diagnostics_log_system(void);
+// This PC is a Lenovo Legion Go 2 (its maker's name and model: "LENOVO 83N1 Legion Go 8AHP2"; the first Legion Go and the
+// Legion Go S end in 1). The Layout tab draws it for its own controls. CTOAD_LEGION=0/1 forces the answer (tests).
+bool diagnostics_is_legion_go2(void);
 // reports/.session while the game runs: begin when it starts, end when it closes; check at the next start - a session
 // that ended without closing becomes a report and the last crash's notice (true: made)
 void diagnostics_session_begin(void);

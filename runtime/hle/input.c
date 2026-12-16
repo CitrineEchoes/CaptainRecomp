@@ -108,6 +108,31 @@ static void deadzone(int32_t *x, int32_t *y, bool right) {
     stick_shape(&fx, &fy, right);
     *x = (int32_t)lroundf(fx * 32767), *y = (int32_t)lroundf(fy * 32767);
 }
+// The right stick's lone drops to the centre bridged: a handheld's touchpad as Steam's virtual right stick (Legion Go 2,
+// Steam Input on or off) mixes values near the centre into a moving finger (23 0 23 23 0 ... as read, 2-6 a second) and
+// the camera jumped. A drop to the centre keeps the last value until it has lasted RSTICK_BRIDGE_NS; a real stick goes
+// back through small values, so what it keeps then is small. CTOAD_RSTICK_BRIDGE=0: off.
+#define RSTICK_BRIDGE_NS 30000000ull
+static _Atomic int32_t rstick_kept_x, rstick_kept_y;  // the last value off the centre
+static _Atomic uint64_t rstick_centre_ns;            // when it went to the centre (0: it isn't there)
+static void rstick_note(int32_t x, int32_t y) {  // (recompute_pad: the right stick's value after the dead zone)
+    static int on = -1;
+    if (on < 0) { const char *e = getenv("CTOAD_RSTICK_BRIDGE"); on = !e || atoi(e) != 0; }
+    if (x || y) { atomic_store(&rstick_kept_x, x), atomic_store(&rstick_kept_y, y), atomic_store(&rstick_centre_ns, 0); return; }
+    if (on && !atomic_load(&rstick_centre_ns) && (atomic_load(&rstick_kept_x) || atomic_load(&rstick_kept_y)))
+        atomic_store(&rstick_centre_ns, plat_now_ns());
+    else if (!on) atomic_store(&rstick_kept_x, 0), atomic_store(&rstick_kept_y, 0);
+}
+static void rstick_bridge(int32_t *x, int32_t *y) {  // (where the right stick is read)
+    if (*x || *y) return;
+    uint64_t since = atomic_load(&rstick_centre_ns);
+    if (!since) return;
+    if (plat_now_ns() - since >= RSTICK_BRIDGE_NS) {
+        atomic_store(&rstick_kept_x, 0), atomic_store(&rstick_kept_y, 0), atomic_store(&rstick_centre_ns, 0);
+        return;
+    }
+    *x = atomic_load(&rstick_kept_x), *y = atomic_load(&rstick_kept_y);
+}
 
 // Captain Toad: the touchpad touches at the gyro cursor (ZR) - pressed in, or tapped - unless its button is bound
 static _Atomic bool touchpad_clicked;          // the touchpad was pressed in during the current touch
@@ -208,6 +233,7 @@ static void recompute_pad(void) {
     pad_lx = x, pad_ly = y;
     x = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_RIGHTX), y = -SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_RIGHTY);
     deadzone(&x, &y, true);
+    rstick_note(x, y);
     stick_cursor_x = x, stick_cursor_y = y;
     if (sc) x = y = 0;  // (the stick moves the cursor, not the camera)
     pad_rx = x, pad_ry = y;
@@ -221,7 +247,9 @@ bool input_ct_stick_cursor(float *dx, float *dy) {
     last = now;
     *dx = *dy = 0;
     if (!atomic_load(&stick_cursor_on)) return false;
-    float x = atomic_load(&stick_cursor_x) / 32767.0f, y = atomic_load(&stick_cursor_y) / 32767.0f, m = hypotf(x, y);
+    int32_t sx = atomic_load(&stick_cursor_x), sy = atomic_load(&stick_cursor_y);
+    rstick_bridge(&sx, &sy);
+    float x = sx / 32767.0f, y = sy / 32767.0f, m = hypotf(x, y);
     const float speed = 0.9f;  // (screen widths a second)
     *dx = x * m * speed * dt, *dy = y * m * speed * dt * (16.0f / 9.0f);  // (as fast up and down, in pixels)
     return true;
@@ -2163,8 +2191,10 @@ static void fill_state_raw(Cpu *c) {
         if (lm < 0) lm = getenv("CTOAD_LOG_MOUSE") != NULL;
         if (lm && (mrx || mry) && n++ % 20 == 0) LOG("[input] mouse camera: right stick %d %d%s\n", mrx, mry, menu ? " (menu up: dropped)" : "");
     }
-    int32_t rx = clamp_axis((menu ? 0 : kb * key_rx + pad_rx + mrx) + script_rx);
-    int32_t ry = clamp_axis((menu ? 0 : kb * key_ry + pad_ry + mry) + script_ry);
+    int32_t prx = pad_rx, pry = pad_ry;
+    if (!atomic_load(&stick_cursor_on)) rstick_bridge(&prx, &pry);  // (lone drops to the centre: rstick_note)
+    int32_t rx = clamp_axis((menu ? 0 : kb * key_rx + prx + mrx) + script_rx);
+    int32_t ry = clamp_axis((menu ? 0 : kb * key_ry + pry + mry) + script_ry);
     // stick directions also appear as buttons (bits 16-23)
     if (dir_lx < -16000) b |= 1ull << 16;
     if (dir_ly > 16000) b |= 1ull << 17;

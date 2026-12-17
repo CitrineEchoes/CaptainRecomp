@@ -30,10 +30,7 @@
 
 | Feature | What it does |
 |---|---|
-| Faster shader preparation on handheld PCs | Mesa 26 (Legion Go 2): the whole preparation in under a minute instead of 21-33 minutes; jump-table shaders cheaper everywhere |
-| Smooth touchpad camera | The touchpad Steam sends as the right stick turns the camera without jumps |
-| Touch screen tutorials | A touch on a handheld's screen shows a finger in the tutorials and the balloons, with the controller's icons |
-| Legion Go 2 pictures | Its own drawing in the Layout tab and its silhouette in the tutorials |
+| Legion Go 2 support | Shader preparation in under a minute instead of 21-33 minutes, a smooth touchpad camera, the touch screen in the tutorials and its own pictures |
 
 ## Roadmap
 
@@ -42,8 +39,6 @@
 | **Always (high priority)** | Bug and glitch fixes | |
 | **Always (high priority)** | Settings menu fixes | Translations, freezes, etc. |
 | **Later** | Windows support | Out of experimental once players' reports from Windows PCs come in (I have no Windows PC to test on) |
-| **Later** | Steam Deck | Tested on a real Steam Deck (1.2.0's handheld changes were measured on a simulated one) |
-| **Later** | Legion Go 2 support | Vibration and the back buttons |
 
 ## Not planned
 

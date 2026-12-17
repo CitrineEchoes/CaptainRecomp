@@ -45,6 +45,11 @@ void rt_fail(const char *msg) {
     exit(2);
 }
 void rt_fatal_trace(void) { exit(2); }
+// (the title menu's layout, hle/ct_layout.c: fs.c's romfs index asks for it in Captain Toad - not this test's game)
+uint8_t *ct_title_layout(const uint8_t *szs, size_t n, size_t *out_n) {
+    (void)szs, (void)n, (void)out_n;
+    return NULL;
+}
 Module *loader_module(const char *name) {
     (void)name;
     return NULL;

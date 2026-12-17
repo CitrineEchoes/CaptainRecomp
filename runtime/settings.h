@@ -173,6 +173,8 @@ typedef struct {
     bool mouse_invert_x;
     bool mouse_invert_y; // moving the mouse up turns the camera down
     int prompts;         // PROMPTS_*: the game's button icons as key caps / a mouse, or the controller's (nvn/kbprompts.c)
+    int touch_screen;    // what the tutorials show for the mouse's clicks: 0 auto, 1 always the touch screen's, 2 always the
+                         // mouse's - only what is shown, both keep working (hle/input.c note_pointer, owner 2026-12-16)
     int language;        // LANG_AUTO or an index into g_language_codes: the game's text language
     int menu_language;   // MENU_LANG_*: this menu's own text (runtime/ui/i18n.mm); applies at the next start
     int aniso;           // ANISO_GAME or 2, 4, 8, 16: the most anisotropic filtering of filtered, mipmapped textures that

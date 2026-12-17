@@ -28,10 +28,12 @@
 // The font's icons, drawn by nvn/kbprompts.c for the controls in use
 #define CLICK u"\ue121"  // (the console's picture: the left click with the keyboard's icons)
 #define TP u"\ue121"     // (and the touchpad with the DualSense's, when it moves the cursor)
+#define SCR u"\ue121"    // (and a finger after a touch on the screen - a handheld's, owner 2026-12-16)
 #define RS u"\ue0c2"     // (the right stick; with the keyboard's icons the mouse's right button)
 #define LS u"\ue0c0"
 #define ZR u"\ue0a7"
-#define ZL_CODE 0xF8F0   // (the font has no icon for it: its name on this controller is written - L2, LT...)
+#define ZL_CODE 0xF8F0   // (the font has no icon for it: with the Xbox / PlayStation icons the one nvn/kbprompts.c draws
+                         // in U+E105's cell, with the Switch's its name on this controller written - L2, LT...)
 #define ZL_NAME u"\uf8f0"
 
 // the game's languages (LocalizedData's folders)
@@ -42,11 +44,13 @@ static const char *const k_langs[NLANGS] = {"EUes", "USes", "EUen", "USen", "EUf
 // click), another label's text, or one of ours
 enum {
     END, PAGE_1, PAGE_2, PAGE_3, PAGE_4, SWAPPED, THEIR_CURSOR,
-    // ours: ALL_ any controls, M_ the mouse, P_ a controller, S_ the right stick aiming, T_ the touchpad
+    // ours: ALL_ any controls, M_ the mouse, P_ a controller, S_ the right stick aiming, T_ the touchpad, X_ the
+    // touch screen
     ALL_FIND, M_AIM, M_WHEEL, M_LOOK, M_BOTHER, M_POINT, M_CATCH, M_BOOK,
     M_OPEN, P_AIM, P_CATCH, P_OPEN, P_BOOK, S_AIM, S_WHEEL, S_POINT,
     T_AIM, T_WHEEL, T_POINT, T_BOTHER, T_CATCH,
     M_WHEEL_TWO,  // (the mouse with two players: ZR held, circles - hle/input.c mouse_wheel_stick)
+    X_AIM, X_WHEEL, X_BOTHER, X_POINT, X_CATCH, X_BOOK, X_OPEN,
     NPARTS
 };
 static const char16_t *const k_parts[NPARTS][NLANGS] = {
@@ -314,19 +318,105 @@ static const char16_t *const k_parts[NPARTS][NLANGS] = {
         [EUnl] = u"Als je hem ziet, zet dan met " TP u" de cursor op hem\nen druk erop om hem te vangen.",
         [JPja] = u"見つけたら " TP u" で ポインターをあてて\n押しこむ と つかまえられます",
     },
+
+    // The touch screen (owner 2026-12-16, a Legion Go 2): a touch is the mouse's left click where the finger is
+    [X_AIM] = {
+        [EUes] = u"Desliza " SCR u" por la pantalla para apuntar.",
+        [USes] = u"Desliza " SCR u" por la pantalla para apuntar.",
+        [EUen] = u"Slide " SCR u" across the screen to aim.",
+        [USen] = u"Slide " SCR u" across the screen to aim.",
+        [EUfr] = u"Glissez " SCR u" sur l'écran pour viser.",
+        [USfr] = u"Glissez " SCR u" sur l'écran pour viser.",
+        [EUde] = u"Streiche mit " SCR u" über den Bildschirm, um zu zielen.",
+        [EUit] = u"Scorri " SCR u" sullo schermo per mirare.",
+        [EUnl] = u"Veeg met " SCR u" over het scherm om te richten.",
+        [JPja] = SCR u" で がめんを なぞって ねらってください",
+    },
+    [X_WHEEL] = {
+        [EUes] = u"Pon " SCR u" sobre el volante manivela\ny arrastra para girarlo.",
+        [USes] = u"Pon " SCR u" sobre la llave\ny arrastra para girarla.",
+        [EUen] = u"Put " SCR u" on the Spinwheel\nand drag to turn it.",
+        [USen] = u"Put " SCR u" on the wheel\nand drag to turn it.",
+        [EUfr] = u"Posez " SCR u" sur le virevolant\net faites glisser pour le faire tourner.",
+        [USfr] = u"Posez " SCR u" sur le virevolant\net faites glisser pour le faire tourner.",
+        [EUde] = u"Lege " SCR u" auf das Drehrad\nund ziehe, um es zu drehen.",
+        [EUit] = u"Appoggia " SCR u" sulla manopola\ne trascina per girarla.",
+        [EUnl] = u"Leg " SCR u" op het draaiwiel\nen sleep om eraan te draaien.",
+        [JPja] = u"ハンドルを " SCR u" で おさえて\nなぞって 回してください",
+    },
+    [X_BOTHER] = {
+        [EUes] = u"Toca a los enemigos con " SCR u" para molestarlos\ny ciertos objetos para moverlos.",
+        [USes] = u"Toca a los enemigos con " SCR u" para molestarlos\ny ciertos objetos para moverlos.",
+        [EUen] = u"Touch enemies with " SCR u" to hinder them\nand objects to interact with them.",
+        [USen] = u"Touch enemies with " SCR u" to stop them in their tracks\nand objects to move them.",
+        [EUfr] = u"Touchez les ennemis avec " SCR u" pour leur faire\nobstacle et les objets pour interagir avec eux.",
+        [USfr] = u"Touchez les ennemis avec " SCR u" pour leur faire\nobstacle et les objets pour interagir avec eux.",
+        [EUde] = u"Tippe Gegner mit " SCR u" an, um sie zu behindern,\nund Objekte, um sie zu manipulieren.",
+        [EUit] = u"Tocca i nemici con " SCR u" per ostacolarli\ne gli oggetti per interagire con l'ambiente.",
+        [EUnl] = u"Tik met " SCR u" op vijanden om ze tegen te houden\nen op objecten om ze te verplaatsen.",
+        [JPja] = u"敵や しかけに " SCR u" で さわる と\nじゃまをしたり 動かしたりできます",
+    },
+    [X_POINT] = {
+        [EUes] = u"Toca un objeto con " SCR u".",
+        [USes] = u"Toca un objeto con " SCR u".",
+        [EUen] = u"Touch an object with " SCR u".",
+        [USen] = u"Touch an object with " SCR u".",
+        [EUfr] = u"Touchez un objet avec " SCR u".",
+        [USfr] = u"Touchez un objet avec " SCR u".",
+        [EUde] = u"Tippe mit " SCR u" ein Objekt an.",
+        [EUit] = u"Tocca un oggetto con " SCR u".",
+        [EUnl] = u"Tik met " SCR u" op een object.",
+        [JPja] = u"しかけに " SCR u" で さわる",
+    },
+    [X_CATCH] = {
+        [EUes] = u"Cuando lo encuentres, toca encima de él\ncon " SCR u" para atraparlo.",
+        [USes] = u"Cuando lo encuentres, toca encima de él\ncon " SCR u" para atraparlo.",
+        [EUen] = u"When you spot him, touch him\nwith " SCR u" to catch him.",
+        [USen] = u"When you spot him, touch him\nwith " SCR u" to catch him.",
+        [EUfr] = u"Quand vous le voyez, touchez-le\navec " SCR u" pour l'attraper.",
+        [USfr] = u"Quand vous le voyez, touchez-le\navec " SCR u" pour l'attraper.",
+        [EUde] = u"Wenn du ihn siehst, tippe ihn mit " SCR u" an,\num ihn zu fangen.",
+        [EUit] = u"Quando lo vedi, toccalo\ncon " SCR u" per catturarlo.",
+        [EUnl] = u"Als je hem ziet, tik dan met " SCR u" op hem\nom hem te vangen.",
+        [JPja] = u"見つけたら " SCR u" で さわる と\nつかまえられます",
+    },
+    [X_BOOK] = {
+        [EUes] = u"Toca una página con " SCR u" para pasarla,\no su borde para ir directamente a ella.",
+        [USes] = u"Toca una página con " SCR u" para pasarla,\no su borde para ir directamente a ella.",
+        [EUen] = u"Touch a page with " SCR u" to turn it,\nor its edge to jump straight to it.",
+        [USen] = u"Touch a page with " SCR u" to turn it,\nor its edge to jump straight to it.",
+        [EUfr] = u"Touchez une page avec " SCR u" pour la tourner,\nou son bord pour y aller directement.",
+        [USfr] = u"Touchez une page avec " SCR u" pour la tourner,\nou son bord pour y aller directement.",
+        [EUde] = u"Tippe mit " SCR u" eine Seite an, um zu blättern,\noder ihren Rand, um direkt zu ihr zu springen.",
+        [EUit] = u"Tocca una pagina con " SCR u" per voltarla,\no il suo bordo per aprirla subito.",
+        [EUnl] = u"Tik met " SCR u" op een pagina om te bladeren, of op\nde rand ervan om er direct naartoe te springen.",
+        [JPja] = SCR u" で ページに さわる と めくれます\nページの端に さわる と 一気に そのページへ進めます",
+    },
+    [X_OPEN] = {
+        [EUes] = u"Para empezar, toca con " SCR u" el icono\nde Toad Pixelado.",
+        [USes] = u"Para empezar, toca con " SCR u" el icono\nde Toad pixelado.",
+        [EUen] = u"Touch the Pixel Toad icon with " SCR u" to start.",
+        [USen] = u"Touch the Pixel Toad button with " SCR u" to start.",
+        [EUfr] = u"Pour commencer, touchez avec " SCR u"\nl'icône de Toad pixélisé.",
+        [USfr] = u"Pour commencer, touchez avec " SCR u"\nl'icône de Toad pixélisé.",
+        [EUde] = u"Tippe mit " SCR u" auf das Pixel-Toad-Symbol,\num loszulegen.",
+        [EUit] = u"Per cominciare, tocca con " SCR u"\nl'icona di Toad Pixellato.",
+        [EUnl] = u"Tik met " SCR u" op het pictogram\nvan Pixel-Toad om te beginnen.",
+        [JPja] = u"ドットキノピオに " SCR u" で さわる と 遊べます",
+    },
 };
 
-enum { MODE_MOUSE, MODE_MOTION, MODE_STICK, MODE_TOUCHPAD, NMODES };
+enum { MODE_MOUSE, MODE_MOTION, MODE_STICK, MODE_TOUCHPAD, MODE_SCREEN, NMODES };
 typedef struct { const char *arc, *msbt, *label; uint8_t pages[NMODES][4]; } Ours;  // (no pages: the game's text)
 static const Ours k_ours[] = {
-#define SAME(...) {__VA_ARGS__}, {__VA_ARGS__}, {__VA_ARGS__}, {__VA_ARGS__}
-#define BOTHER {M_BOTHER}, {THEIR_CURSOR}, {THEIR_CURSOR}, {T_BOTHER}
-#define AIM {M_AIM}, {P_AIM}, {S_AIM}, {T_AIM}
-#define TIP {PAGE_1, M_BOTHER}, {PAGE_1, THEIR_CURSOR}, {PAGE_1, THEIR_CURSOR}, {PAGE_1, T_BOTHER}
+#define SAME(...) {__VA_ARGS__}, {__VA_ARGS__}, {__VA_ARGS__}, {__VA_ARGS__}, {__VA_ARGS__}
+#define BOTHER {M_BOTHER}, {THEIR_CURSOR}, {THEIR_CURSOR}, {T_BOTHER}, {X_BOTHER}
+#define AIM {M_AIM}, {P_AIM}, {S_AIM}, {T_AIM}, {X_AIM}
+#define TIP {PAGE_1, M_BOTHER}, {PAGE_1, THEIR_CURSOR}, {PAGE_1, THEIR_CURSOR}, {PAGE_1, T_BOTHER}, {PAGE_1, X_BOTHER}
     // (this one first: the sentence others take, THEIR_CURSOR)
-    {"SystemMessage", "GuideMessage", "GuideMessage_TouchReminder_DualJoy", {{M_BOTHER}, {END}, {END}, {T_BOTHER}}},
-    {"SystemMessage", "GuideMessage", "TouchRotatePanelGuide_Tabletop", {{M_WHEEL}, {S_WHEEL}, {S_WHEEL}, {T_WHEEL}}},
-    {"SystemMessage", "GuideMessage", "TouchRotatePanelGuide", {{M_WHEEL}, {S_WHEEL}, {S_WHEEL}, {T_WHEEL}}},
+    {"SystemMessage", "GuideMessage", "GuideMessage_TouchReminder_DualJoy", {{M_BOTHER}, {END}, {END}, {T_BOTHER}, {X_BOTHER}}},
+    {"SystemMessage", "GuideMessage", "TouchRotatePanelGuide_Tabletop", {{M_WHEEL}, {S_WHEEL}, {S_WHEEL}, {T_WHEEL}, {X_WHEEL}}},
+    {"SystemMessage", "GuideMessage", "TouchRotatePanelGuide", {{M_WHEEL}, {S_WHEEL}, {S_WHEEL}, {T_WHEEL}, {X_WHEEL}}},
     {"SystemMessage", "GuideMessage", "GuideMessage_TouchReminder", {BOTHER}},
     {"SystemMessage", "GuideMessage", "TouchHandheld", {BOTHER}},
     {"SystemMessage", "GuideMessage", "TruckRide", {AIM}},
@@ -338,16 +428,16 @@ static const Ours k_ours[] = {
     {"SystemMessage", "GuideMessage", "CameraTutorial", {{M_LOOK}}},
     {"SystemMessage", "GuideMessage", "CameraTrickArt", {{M_LOOK}}},
     // (its second page: re-centring the cursor - the mouse's is under the pointer, owner 2026-12-08)
-    {"SystemMessage", "GuideMessage", "TouchPointer", {{M_POINT}, {END}, {S_POINT, PAGE_2}, {T_POINT, PAGE_2}}},
+    {"SystemMessage", "GuideMessage", "TouchPointer", {{M_POINT}, {END}, {S_POINT, PAGE_2}, {T_POINT, PAGE_2}, {X_POINT}}},
     {"SystemMessage", "WindowMessage", "ShowTutorial2", {TIP}},
     {"SystemMessage", "WindowMessage", "ShowTouchControls", {TIP}},
     {"SystemMessage", "WindowMessage", "ShowTouchControls_2PJ", {TIP}},
-    {"SystemMessage", "WindowMessage", "ShowTouchPage", {{PAGE_1, M_BOOK}, {PAGE_1, P_BOOK}, {PAGE_1, P_BOOK}, {PAGE_1, P_BOOK}}},
-    {"SystemMessage", "WindowMessage", "OpenPixelToad", {{PAGE_1, M_OPEN}, {PAGE_1, P_OPEN}, {PAGE_1, P_OPEN}, {PAGE_1, P_OPEN}}},
+    {"SystemMessage", "WindowMessage", "ShowTouchPage", {{PAGE_1, M_BOOK}, {PAGE_1, P_BOOK}, {PAGE_1, P_BOOK}, {PAGE_1, P_BOOK}, {PAGE_1, X_BOOK}}},
+    {"SystemMessage", "WindowMessage", "OpenPixelToad", {{PAGE_1, M_OPEN}, {PAGE_1, P_OPEN}, {PAGE_1, P_OPEN}, {PAGE_1, P_OPEN}, {PAGE_1, X_OPEN}}},
     {"SystemMessage", "Amiibo", "AmiiboHideAndSeekTutorial",
-     {{PAGE_1, M_CATCH, PAGE_4}, {PAGE_1, P_CATCH, PAGE_4}, {PAGE_1, P_CATCH, PAGE_4}, {PAGE_1, T_CATCH, PAGE_4}}},
+     {{PAGE_1, M_CATCH, PAGE_4}, {PAGE_1, P_CATCH, PAGE_4}, {PAGE_1, P_CATCH, PAGE_4}, {PAGE_1, T_CATCH, PAGE_4}, {PAGE_1, X_CATCH, PAGE_4}}},
     {"SystemMessage", "Amiibo", "AmiiboHideAndSeekTutorial_2P",
-     {{PAGE_1, M_CATCH, PAGE_3}, {PAGE_1, P_CATCH, PAGE_3}, {PAGE_1, P_CATCH, PAGE_3}, {PAGE_1, T_CATCH, PAGE_3}}},
+     {{PAGE_1, M_CATCH, PAGE_3}, {PAGE_1, P_CATCH, PAGE_3}, {PAGE_1, P_CATCH, PAGE_3}, {PAGE_1, T_CATCH, PAGE_3}, {PAGE_1, X_CATCH, PAGE_3}}},
     {"SystemMessage", "Amiibo", "AmiiboGuideMessage", {SAME(ALL_FIND)}},
     {"SystemMessage", "Amiibo", "WipeStart_Amiibo", {SAME(ALL_FIND)}},
 };
@@ -550,7 +640,8 @@ static const char16_t *make(Known *k, int mode) {
         if (!s || !len || n + len + 64 > sizeof buf / sizeof *buf) return NULL;  // (a page not there: all the game's)
         if (i) memcpy(buf + n, k_break, sizeof k_break), n += 4;
         for (size_t j = 0; j < len; j++) {
-            if (s[j] == ZL_CODE) {
+            if (s[j] == ZL_CODE && (st == PROMPTS_XBOX || st == PROMPTS_PLAYSTATION)) buf[n++] = 0xE105;
+            else if (s[j] == ZL_CODE) {
                 const char *name = bind_pad_label(bind_prompt_host(BIND_ZL), st == PROMPTS_XBOX ? 1 : st == PROMPTS_PLAYSTATION ? 2 : 0);
                 for (int c = 0; name[c] && c < 24; c++) buf[n++] = (char16_t)name[c];
             } else buf[n++] = pages[i] == SWAPPED && s[j] == 0xE0A0 ? 0xE121 : s[j];
@@ -570,6 +661,8 @@ static int text_mode(void) {
     extern bool ct_two_players(void);
     const int player = ct_text_player();
     int st = kbprompts_resolved(), aim = player ? input_p2_aim() : input_ct_aim();
+    extern bool kbprompts_touch(void);
+    if (!player && kbprompts_touch()) return MODE_SCREEN;  // (the touch screen used last: hle/input.c note_pointer)
     if (st == PROMPTS_KEYBOARD) return ct_two_players() ? MOUSE_TWO : MODE_MOUSE;
     // (the touchpad's picture is the DualSense's: with other icons chosen, the sentences with the cursor and ZR)
     return aim == 1 ? MODE_STICK : aim == 2 && st == PROMPTS_PLAYSTATION ? MODE_TOUCHPAD : MODE_MOTION;
@@ -632,7 +725,7 @@ bool ct_text_for_controls(const uint16_t *s, size_t n, const uint16_t **out, siz
         bool seen = false;
         for (int k = 0; k < 64 && logged[k] && !seen; k++) seen = logged[k] == (h ^ (uint64_t)mode);
         if (!seen) {
-            static const char *const names[NMODES + 1] = {"the mouse", "a controller's motion", "the right stick", "the touchpad",
+            static const char *const names[NMODES + 1] = {"the mouse", "a controller's motion", "the right stick", "the touchpad", "the touch screen",
                                                           "the mouse, two players"};
             for (int k = 0; k < 64; k++) if (!logged[k]) { logged[k] = h ^ (uint64_t)mode; break; }
             LOG("[texts] %s (%s): %s text for %s\n", k_ours[g_known[i].ours].label, k_langs[g_known[i].lang], t ? "our" : "the game's",

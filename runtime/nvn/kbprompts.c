@@ -312,10 +312,15 @@ int kbprompts_identify(const uint8_t *blocks, uint32_t wb, uint32_t hb, uint32_t
 
 // ---------------------------------------------------------------- which icons
 enum { STYLE_GAME = 0, STYLE_KEYBOARD, STYLE_XBOX, STYLE_PLAYSTATION };
-static _Atomic int g_last_kb = -1;  // the device used last: 1 keyboard / mouse, 0 controller, -1 none yet
+// the device used last: 1 keyboard / mouse, 0 controller, 2 the touch screen (a handheld's: the controller's icons, the
+// touch's a finger - owner 2026-12-16), -1 none yet
+static _Atomic int g_last_kb = -1;
 static _Atomic bool g_ever;         // icons other than the game's were wanted once (from then on the sheet is looked after)
 void kbprompts_note_device(bool keyboard) {
     g_last_kb = keyboard;
+}
+void kbprompts_note_touch(void) {
+    g_last_kb = 2;
 }
 
 static int pad_style(void) {
@@ -380,6 +385,19 @@ int kbprompts_resolved(void) {
            st == STYLE_PLAYSTATION ? PROMPTS_PLAYSTATION : PROMPTS_SWITCH;
 }
 
+// Player 1's, whoever the tutorial's turn is (hle/captain_toad.c: the tutorial shown changes with it)
+bool kbprompts_touch_p1(void) {
+    if (g_last_kb != 2) return false;
+    int st = wanted_style_p1();
+    return st == STYLE_XBOX || st == STYLE_PLAYSTATION;
+}
+// The touch screen used last, player 1's tutorials and icons with a controller's (hle/ct_texts.c: the touch's sentences)
+bool kbprompts_touch(void) {
+    if (g_last_kb != 2 || style_player() != 0) return false;
+    int st = wanted_style();
+    return st == STYLE_XBOX || st == STYLE_PLAYSTATION;
+}
+
 // The DualSense aiming the cursor with its touchpad (Accessibility > "Move the cursor with", hle/input.c input_ct_aim):
 // the console's picture - the touch screen, the game's touch - is the touchpad then (owner 2026-12-09)
 static bool ds_touchpad(void) {
@@ -425,8 +443,14 @@ uint32_t kbprompts_generation(void) {
          (uint32_t)(wanted_style() == STYLE_PLAYSTATION && ds_touchpad()) << 2 ^ (uint32_t)p2_style() << 3 ^ (uint32_t)p1_style_two(wanted_style_p1()) << 5 ^ (uint32_t)kb_right_alone() << 8) * 16777619u;  // (the text font's sheet known: the title menu's words redrawn in it)
     extern bool ct_shared_ride(void);
     const bool ride = game_is_captain_toad() && ct_shared_ride();
-    return (h << 4 | (uint32_t)ride << 3 | (uint32_t)sideways_p1() << 2 | (uint32_t)wanted_style()) | 0x80000000u;
+    return (h << 5 | (uint32_t)ride << 3 | (uint32_t)sideways_p1() << 2 | (uint32_t)wanted_style()) | 0x80000000u;
 }
+// The text font's sheet's: the above and the touch screen's finger (bit 4) - only that sheet has it, so a touch redraws
+// nothing else (the Joy-Con's pictures, the balloons' font), and its sheet is built ahead with the others (prebuild_thread:
+// a touch on the Legion Go 2 drew them all again, 100-160 ms, owner 2026-12-16)
+#define GEN_TOUCH 16u
+static uint32_t sheet_generation(void) { return kbprompts_generation() | (kbprompts_touch() ? GEN_TOUCH : 0); }
+static _Thread_local bool g_build_touch;  // (build: the sheet being drawn is the touch's - its gen's GEN_TOUCH)
 
 // ---------------------------------------------------------------- drawing (a cell's levels, 0..1, y down)
 // 0 nothing, MID the icons' light part, INK their dark part (the sheet's 0, ~128, 255)
@@ -825,7 +849,10 @@ static int slot_of_code(uint32_t code) {
     case 0xE077: case 0xE0C0: case 0xE0C1: case 0xE100: case 0xE101: return SLOT_LS_TILT;
     case 0xE0C2: case 0xE102: return SLOT_RS_TILT;
     case 0xE0C3: case 0xE0C4: case 0xE103: case 0xE104: return BIND_LSTICK;
-    case 0xE0C5: case 0xE105: return BIND_RSTICK;
+    case 0xE0C5: return BIND_RSTICK;
+    // (the font has no ZL: the right stick's press, filled - only the VR mode's text has it, and the VR mode isn't
+    // played here - is ZL's icon with other icons than the Switch's: hle/ct_texts.c ZL_CODE, owner 2026-12-16)
+    case 0xE105: return BIND_ZL;
     default: return -1;
     }
 }
@@ -1113,6 +1140,8 @@ static bool draw_pad_icon(Canvas *c, int g, int slot, int style) {
         if (slot == SLOT_LS_TILT || slot == SLOT_RS_TILT)
             return kenney_icon_named(c, g, slot == SLOT_LS_TILT ? (xbox ? "xbox_stick_l" : "playstation_stick_l")
                                                                 : (xbox ? "xbox_stick_r" : "playstation_stick_r"), false);
+        if (slot == SLOT_CONSOLE_PIC && g_build_touch)  // (the touch screen's touch: a finger - ours, outlined from Kenney's filled one)
+            return kenney_icon_named(c, g, "touch_tap_outline", true);
         if (slot == SLOT_CONSOLE_PIC && !xbox && ds_touchpad())  // (outlined, as the tutorials' icons below; no finger: "slide on it")
             return kenney_icon_named(c, g, "playstation5_touchpad_outline", true);
         if (slot == SLOT_PAD_PIC || slot == SLOT_CONSOLE_PIC) {
@@ -1455,6 +1484,7 @@ static uint32_t icon_sheet(const FontRef *f) {
 static void build(uint32_t gen, uint32_t wb, uint32_t hb, uint8_t *out) {
     int style = (int)(gen & 3);
     const bool sideways = gen >> 2 & 1;  // (sideways_p1)
+    g_build_touch = (gen & GEN_TOUCH) != 0;
     uint32_t W = wb * 4, H = hb * 4;
     uint8_t *img = malloc((size_t)W * H), *touched = calloc((size_t)wb * hb, 1);
     uint32_t sheet = icon_sheet(cur), per = cur->cols * cur->rows;
@@ -1504,6 +1534,7 @@ static void build(uint32_t gen, uint32_t wb, uint32_t hb, uint8_t *out) {
         }
     free(img);
     free(touched);
+    g_build_touch = false;
     LOG("[prompts] %s icons drawn (%d)\n", style == STYLE_KEYBOARD ? "keyboard" : style == STYLE_XBOX ? "Xbox" :
         style == STYLE_PLAYSTATION ? "PlayStation" : "the game's", drawn);
 }
@@ -1537,10 +1568,14 @@ static void *prebuild_thread(void *arg) {
     int pad = pad_style();
     const int styles[3] = {pad == STYLE_GAME ? STYLE_XBOX : pad, STYLE_KEYBOARD, STYLE_GAME};
     for (int i = 0; i < 3; i++) sheet_build_store(base | (uint32_t)styles[i], NULL);
+    // (and the controller's with the touch's finger, or without it: a touch on a handheld's screen - kbprompts_touch)
+    if (pad == STYLE_XBOX || pad == STYLE_PLAYSTATION) sheet_build_store((base ^ GEN_TOUCH) | (uint32_t)pad, NULL);
     return NULL;
 }
 static void prebuild_kick(uint32_t gen) {
-    uint32_t base = gen & ~3u;
+    // (the finger's bit out too: with it the keyboard's and the game's sheets came out new at each touch, the controller's
+    // with and without it evicted - each touch drew them all again under the build lock, owner 2026-12-17)
+    uint32_t base = gen & ~(3u | GEN_TOUCH);
     if (atomic_exchange(&g_prebuilt_base, base) == base) return;
     pthread_t t;
     if (pthread_create(&t, NULL, prebuild_thread, (void *)(uintptr_t)base) == 0) pthread_detach(t);
@@ -1569,7 +1604,7 @@ void kbprompts_apply(int which, uint32_t lv, uint32_t layer, uint8_t *blocks, ui
     }
     if (!cur || wb * 4 != cur->w || hb * 4 != cur->h) return;
     if (!g_orig || layer != icon_sheet(cur)) return;
-    uint32_t gen = kbprompts_generation();
+    uint32_t gen = sheet_generation();
     g_wb = wb, g_hb = hb;
     font_widths((int)(gen & 3));  // (the style shown - not in build: the other styles' sheets are built ahead too)
     if (!kbprompts_active()) { prebuild_kick(gen); return; }  // (the game's own icons for now; the others built ahead)
@@ -1756,9 +1791,18 @@ static int texture_for(int which) {
     int k = which - 2;
     return k_pics[k].player ? FOR_P1 + k_pics[k].player - 1 : !strcmp(k_pics[k].arc, "GuideBalloon") ? FOR_BALLOON : FOR_TEXT;
 }
+// The guide balloons' ZR (point and touch), player 1's: the touch's finger after a touch on a handheld's screen, as the
+// tutorials' (owner 2026-12-17: the balloon kept the trigger)
+static bool pic_touch(int k) {
+    return k >= 0 && k < (int)(sizeof k_pics / sizeof *k_pics) && k_pics[k].player == 1 &&
+           !strcmp(k_pics[k].name, "SKPBalloonIcon_ZR^t");
+}
+// A picture's generation (under its g_style_for): the touch's finger in it too where it has one
+static uint32_t pic_generation(int k) { return pic_touch(k) ? sheet_generation() : kbprompts_generation(); }
 uint32_t kbprompts_generation_for(int which) {
     g_style_for = texture_for(which);
-    uint32_t gen = kbprompts_generation();
+    // (the text font's sheet and the balloons' ZR: the touch's finger too)
+    uint32_t gen = which < 2 ? sheet_generation() : which == NX_WHICH ? kbprompts_generation() : pic_generation(which - 2);
     g_style_for = FOR_TEXT;
     return gen;
 }
@@ -2312,7 +2356,7 @@ static void pic_apply(int k, uint8_t *blocks, uint32_t wb, uint32_t hb) {
     }
     if (k < 0 || k >= NPICS || wb != pics.wb[k] || hb != pics.hb[k] || !kbprompts_active()) return;
     if (k_pics[k].like && !pics.like[k]) return;
-    uint32_t gen = kbprompts_generation();
+    uint32_t gen = pic_generation(k);
     int style = (int)(gen & 3);
     if (style == STYLE_GAME) return;  // (the game's bytes, as uploaded)
     if (k_pics[k].slot < 0) {  // (hidden: all of it 0, the coverage too)
@@ -2369,6 +2413,8 @@ static void pic_apply(int k, uint8_t *blocks, uint32_t wb, uint32_t hb) {
         const char *pic = k_pics[k].like ? k_pics[k].like : k_pics[k].name;
         bool click = style == STYLE_KEYBOARD && !strcmp(pic, "SKPBalloonIcon_ZR^t");
         if (click && pic_kenney(&c, cover, "mouse_left_outline")) drawn = kenney = true;
+        // ... and with a touch on a handheld's screen: the finger (pic_touch; ours, outlined from Kenney's filled one)
+        else if ((gen & GEN_TOUCH) && pic_kenney(&c, cover, "touch_tap_outline")) drawn = kenney = true;
         // (an exception to the outlined ones) ... and with the DualSense's touchpad moving the cursor: the touchpad coloured, a white hand on it (its press
         // touches; owner 2026-12-09). Made from Kenney's playstation5_touchpad and _touch: the hand cut out, a rim round it
         else if (style == STYLE_PLAYSTATION && ds_touchpad() && !strcmp(pic, "SKPBalloonIcon_ZR^t") &&

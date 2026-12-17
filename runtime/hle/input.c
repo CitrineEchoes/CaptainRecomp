@@ -441,6 +441,12 @@ bool input_pointer_visible(void) {
 static _Atomic bool kbm_last;
 // (player 1's: with the keyboard and mouse player 2's, player 1 has its controller only)
 bool input_kbm_last(void) { return atomic_load(&kbm_last) && !input_p2_kbm(); }
+// The last click or drag a handheld's touch screen's (note_pointer): player 1 is on the handheld then, its controller
+// and screen - for the player 2's device to come, the keyboard and mouse stay free (hle/input_players.c). Each touch on
+// the Legion Go 2 made it the controller, each stick move the keyboard again: all the icons drawn anew, 100-200 ms
+// a time (owner 2026-12-17)
+static _Atomic bool touch_last;
+bool input_touch_last(void) { return atomic_load(&touch_last); }
 // player: whose cursor asks (0, 1) - the one's who has the keyboard and mouse
 // The left button held as ZR, the mouse's player's (ct_click_throws): what grabs a valve with two players
 bool input_ct_mouse_zr_held(int player) {
@@ -1551,7 +1557,35 @@ void input_p2_test_primary(uint32_t id) { use_pad(SDL_GetGamepadFromID(id)); }
 
 // The device used last, for the icons (player 1's) and the mouse's pointer. With the keyboard and mouse player 2's both
 // are in use at once: the icons stay the controller's, and the controller doesn't put the pointer away.
-static void note_keyboard(void) { if (!input_p2_kbm()) kbprompts_note_device(true); }
+static void note_keyboard(void) { atomic_store(&touch_last, false); if (!input_p2_kbm()) kbprompts_note_device(true); }
+// A handheld's touch screen (SDL's mouse made from a touch): the controller's icons stay, the touch's a finger
+// (owner 2026-12-16, a Legion Go 2: its tutorials became the mouse's)
+// CTOAD_FAKE_TOUCH=1: the mouse's clicks and drags count as touches, to see this without a touch screen
+// Under gamescope (SteamOS's / Bazzite's game mode) a touch is no touch: gamescope makes it the mouse's move and click,
+// a mouse like any other (the Legion Go 2's log, 2026-12-16). There, with a touch screen, the mouse's clicks and drags
+// are the touch screen's (owner 2026-12-16: on the desktop a mouse is expected, in game mode the touch)
+static bool gamescope_touch(void) {
+    static int on = -1;
+    if (on == 1) return true;
+    if (on == 0 || !getenv("GAMESCOPE_WAYLAND_DISPLAY")) return on = 0, false;
+    int n = 0;
+    SDL_TouchID *ids = SDL_GetTouchDevices(&n);
+    for (int i = 0; i < n && on != 1; i++) if (SDL_GetTouchDeviceType(ids[i]) == SDL_TOUCH_DEVICE_DIRECT) on = 1;
+    SDL_free(ids);
+    if (on == 1) LOG("[input] gamescope with a touch screen: the mouse's clicks are its touches\n");
+    return on == 1;  // (none yet: asked again at the next click)
+}
+static void note_pointer(SDL_MouseID which) {
+    static bool logged;
+    static int fake = -1;
+    if (fake < 0) fake = getenv("CTOAD_FAKE_TOUCH") && atoi(getenv("CTOAD_FAKE_TOUCH")) > 0;
+    // (Accessibility > Touch screen: Touch always the finger, Mouse never - only what is shown)
+    const int choice = g_settings.touch_screen;
+    if (choice == 2 || (choice == 0 && which != SDL_TOUCH_MOUSEID && !fake && !gamescope_touch())) { note_keyboard(); return; }
+    if (!logged) logged = true, LOG("[input] the touch screen: the controller's icons, a finger for the touch\n");
+    atomic_store(&touch_last, true);
+    if (!input_p2_kbm()) kbprompts_note_touch();
+}
 // (player 2's controller's own buttons and sticks are not player 1's: player 1's icons became player 2's controller's as
 // soon as player 2 played - owner 2026-12-13, with two balloons)
 static void note_controller(SDL_JoystickID which) {
@@ -1667,21 +1701,29 @@ void input_handle_event(const SDL_Event *e) {
         if (!mouse_held) {
             pointer_motion(SDL_GetWindowFromID(e->motion.windowID), e->motion.x, e->motion.y);
             // a real move (not a jitter, nor SDL putting the pointer back when it was freed): the mouse is in use
+            // (not after a touch on a handheld's screen in game mode: a touch screen has no move without a touch - the
+            // pointer gamescope left there pulled the cursor back to the last touch after every re-centre, owner
+            // 2026-12-17, the Legion Go 2)
             if (fabsf(e->motion.xrel) + fabsf(e->motion.yrel) > 2 &&
-                plat_now_ns() - atomic_load(&pointer_mode_ns) > 150000000ull)
-                pointer_note_device(false), atomic_store(&kbm_last, true);
+                plat_now_ns() - atomic_load(&pointer_mode_ns) > 150000000ull) {
+                if (!atomic_load(&touch_last)) pointer_note_device(false), atomic_store(&kbm_last, true);
+                else {
+                    static int nlog;
+                    if (nlog++ < 5) LOG("[input] a pointer move with no touch: not the mouse's (the touch screen used last)\n");
+                }
+            }
         }
         if (mouse_held) {
             mouse_add(e->motion.xrel, e->motion.yrel);
             if (fabsf(e->motion.xrel) + fabsf(e->motion.yrel) > 2) {  // (not a jitter)
-                note_keyboard();
+                note_pointer(e->motion.which);
                 if (ct_first_person()) atomic_store(&kbm_last, true);  // (the mouse aims: the cursor in the middle)
             }
         }
         break;
     case SDL_EVENT_MOUSE_BUTTON_DOWN: case SDL_EVENT_MOUSE_BUTTON_UP:  // (bound like keys: input_bind.h)
         if (e->type == SDL_EVENT_MOUSE_BUTTON_DOWN)
-            note_keyboard(), pointer_note_device(false), atomic_store(&kbm_last, true);
+            note_pointer(e->button.which), pointer_note_device(false), atomic_store(&kbm_last, true);
         if (e->button.button >= SDL_BUTTON_LEFT && e->button.button <= SDL_BUTTON_X2) {
             keys_down[BIND_MOUSE_LEFT + e->button.button - SDL_BUTTON_LEFT] = e->type == SDL_EVENT_MOUSE_BUTTON_DOWN;
             recompute_keyboard();
@@ -2032,6 +2074,8 @@ extern bool menu_input_captured(void);  // runtime/ui/menu.mm: overlay menu or n
 // Plus re-centres it as well, but Plus also pauses: captain_toad.c ct_plus_trig answers no to that one check instead.
 bool input_ct_no_recentre(int player) {
     extern bool ct_cursor_mouse_placed(int player);
+    // (a touch on a handheld's screen is no mouse: the controller's re-centre works after it - owner 2026-12-17)
+    if (!player && atomic_load(&touch_last)) return false;
     return ct_touch_mode() && !ct_first_person() &&
            ((player ? input_p2_kbm() : input_kbm_last()) || ct_cursor_mouse_placed(player));
 }

@@ -546,6 +546,8 @@ void settings_load(void) {
             g_settings.prompts = !strcmp(val, "keyboard") ? PROMPTS_KEYBOARD :  // ("controller", the old choice: Auto)
                                  !strcmp(val, "switch") ? PROMPTS_SWITCH : !strcmp(val, "xbox") ? PROMPTS_XBOX :
                                  !strcmp(val, "playstation") ? PROMPTS_PLAYSTATION : PROMPTS_AUTO;
+        else if (!strcmp(key, "touch_screen"))
+            g_settings.touch_screen = !strcmp(val, "touch") ? 1 : !strcmp(val, "mouse") ? 2 : 0;
         else if (!strcmp(key, "language")) {  // ("auto" or one of the game's languages' codes; anything else: auto)
             g_settings.language = LANG_AUTO;
             for (int i = 1; i < N_LANGUAGES; i++)
@@ -720,6 +722,7 @@ void settings_save(void) {
                                         g_settings.prompts == PROMPTS_SWITCH ? "switch" :
                                         g_settings.prompts == PROMPTS_XBOX ? "xbox" :
                                         g_settings.prompts == PROMPTS_PLAYSTATION ? "playstation" : "auto");
+    fprintf(f, "touch_screen = %s\n", g_settings.touch_screen == 1 ? "touch" : g_settings.touch_screen == 2 ? "mouse" : "auto");
     if (g_settings.res_mode == RES_DYNAMIC) fprintf(f, "resolution = dynamic\n");
     else if (g_settings.res_mode == RES_Q75) fprintf(f, "resolution = 75%%\n");
     else if (g_settings.res_mode == RES_Q25) fprintf(f, "resolution = 25%%\n");
@@ -804,7 +807,7 @@ void settings_restore_controls(void) {
     DEF(p2_cursor_aim); DEF(p2_camera_invert_x); DEF(p2_camera_invert_y); DEF(p2_motion_invert_x); DEF(p2_motion_invert_y);
     DEF(p2_motion_gyro_sens); DEF(p2_rumble); DEF(p2_rumble_strength);
     DEF(camera_invert_x); DEF(camera_invert_y); DEF(camera_invert_first_y); g_settings.camera_invert_set = true;
-    DEF(mouse_invert_x); DEF(mouse_invert_y); DEF(prompts);
+    DEF(mouse_invert_x); DEF(mouse_invert_y); DEF(prompts); DEF(touch_screen);
 #undef DEF
     settings_save();
     LOG("[settings] restored the control defaults\n");
@@ -857,7 +860,7 @@ bool settings_restore_switch(char *backup, size_t backup_size) {
     KEEP(p2_cursor_aim); KEEP(p2_camera_invert_x); KEEP(p2_camera_invert_y); KEEP(p2_motion_invert_x); KEEP(p2_motion_invert_y);
     KEEP(p2_motion_gyro_sens); KEEP(p2_rumble); KEEP(p2_rumble_strength);
     KEEP(camera_invert_x); KEEP(camera_invert_y); KEEP(camera_invert_first_y); KEEP(camera_invert_set);
-    KEEP(prompts); KEEP(language); KEEP(menu_language);
+    KEEP(prompts); KEEP(touch_screen); KEEP(language); KEEP(menu_language);
     KEEP(monitor); KEEP(volume); KEEP(mute_unfocused); KEEP(check_updates); KEEP(discord_presence);
     KEEP(online);
 #undef KEEP

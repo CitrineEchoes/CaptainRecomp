@@ -56,7 +56,8 @@ void rt_request_reboot(int kind);  // (rt.h: Language > Restart now)
 // ------------------------------------------------------------------ state shared with the main thread
 static std::atomic<bool> g_open{false};
 extern "C" void ct_settings(void);  // (runtime/hle/captain_toad.c: its fixed settings, again after a restore)
-extern "C" bool ct_hdr_offered(void);  // (runtime/hle/captain_toad.c: HDR and color grading in the menu - off in 1.1.0)
+extern "C" bool ct_hdr_offered(void);
+extern "C" bool ct_touch_menu_offered(void);  // (runtime/hle/captain_toad.c: Accessibility's Touch screen - hidden for now)  // (runtime/hle/captain_toad.c: HDR and color grading in the menu - off in 1.1.0)
 static bool g_restore_prompt, g_restore_ok;  // (Quit tab: Restore defaults - restore_dialog_ingame)
 // (the HDR calibration - hdr_cal_draw: the step shown, -1 off; the summary's button; HDR just turned on, waiting for
 // the HDR10 window to open it; the values before it, for Skip)
@@ -2296,6 +2297,14 @@ static void tab_about(void) {
                        "keyboard or mouse, the controller's own buttons after you use a controller. Keyboard and mouse, "
                        "Switch, Xbox and PlayStation always show those.", false))
             g_settings.prompts = vals[i];
+    }
+    if (ct_touch_menu_offered()) {  // (owner 2026-12-16: hle/input.c note_pointer - only what is shown, not what works; hidden for now)
+        static const char *const names[] = {"Auto", "Touch", "Mouse"};
+        opt_choice("Touch screen", &g_settings.touch_screen, names, 3, 0,
+                   "What the tutorials show when you tap or click: a finger on the screen, or the mouse. Auto: the "
+                   "finger after a tap on a handheld's screen, and in game mode (gamescope, where a tap reaches the "
+                   "game as a mouse click) after any click. Touch or Mouse always show that one. Only what is shown "
+                   "changes: the touch screen and the mouse both keep working whichever you choose.");
     }
     opt_toggle("Motion controls", &g_settings.motion, true,
                "The controller's gyro and accelerometer for the game's motion moves: tilt or shake it where the game "

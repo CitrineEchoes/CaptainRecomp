@@ -205,7 +205,7 @@ void input_p2_pad_choice(uint32_t id, char *out, size_t n) {
     SDL_free(ids);
 }
 uint32_t input_p2_choice(const char *choice, bool *found) {
-    extern bool input_kbm_last(void);
+    extern bool input_kbm_last(void), input_touch_last(void);
     int n = 0;
     uint32_t primary = input_primary_id(), id = 0, other = 0;
     SDL_JoystickID *ids = SDL_GetGamepads(&n);
@@ -220,7 +220,7 @@ uint32_t input_p2_choice(const char *choice, bool *found) {
         }
     if (found) *found = id != 0;
     for (int i = 0; i < n && !other; i++) if (ids[i] != primary) other = ids[i];
-    if (!id) id = other ? other : n ? (input_kbm_last() ? primary : INPUT_P2_KBM) : 0;
+    if (!id) id = other ? other : n ? (input_kbm_last() && !input_touch_last() ? primary : INPUT_P2_KBM) : 0;
     SDL_free(ids);
     return id;
 }

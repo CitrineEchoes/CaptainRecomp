@@ -260,6 +260,9 @@ The same for up and down while you look through Toad's eyes. ||| キノピオ隊
 Keyboard and mouse ||| キーボードとマウス
 Button prompts ||| ボタンアイコン
 The game's button icons. Auto switches them as you play: the keys you bound after you use the keyboard or mouse, the controller's own buttons after you use a controller. Keyboard and mouse, Switch, Xbox and PlayStation always show those. ||| ゲーム内のボタンアイコンです。自動ではプレイ中に切り替わり、キーボードやマウスを使うと割り当てたキー、コントローラーを使うとそのボタンになります。キーボードとマウス、Switch、Xbox、PlayStationは常にそのアイコンを表示します。
+Touch screen ||| タッチスクリーン
+Touch ||| タッチ
+What the tutorials show when you tap or click: a finger on the screen, or the mouse. Auto: the finger after a tap on a handheld's screen, and in game mode (gamescope, where a tap reaches the game as a mouse click) after any click. Touch or Mouse always show that one. Only what is shown changes: the touch screen and the mouse both keep working whichever you choose. ||| タップやクリックをしたときにチュートリアルに表示するもの：画面上の指、またはマウス。自動：携帯型PCの画面をタップしたあとは指を、ゲームモード（gamescope、タップがマウスのクリックとしてゲームに届く）ではどのクリックのあとも指を表示します。タッチまたはマウスは常にそちらを表示します。変わるのは表示だけです：どちらを選んでも、タッチスクリーンとマウスはどちらも使えます。
 Motion controls ||| モーション操作
 The controller's gyro and accelerometer for the game's motion moves: tilt or shake it where the game asks. Needs a controller with motion sensors (PlayStation, Switch Pro). ||| コントローラーのジャイロと加速度センサーを、ゲームのモーション操作に使います。ゲームの指示に合わせて傾けたり振ったりしてください。モーションセンサー付きのコントローラー(PlayStation、Switch Pro)が必要です。
 Move the cursor with ||| カーソルの操作方法

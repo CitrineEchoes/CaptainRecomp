@@ -260,6 +260,9 @@ The same for up and down while you look through Toad's eyes. ||| Lo stesso per s
 Keyboard and mouse ||| Tastiera e mouse
 Button prompts ||| Icone dei pulsanti
 The game's button icons. Auto switches them as you play: the keys you bound after you use the keyboard or mouse, the controller's own buttons after you use a controller. Keyboard and mouse, Switch, Xbox and PlayStation always show those. ||| Le icone dei pulsanti del gioco. Automatico le cambia mentre giochi: i tasti assegnati quando usi la tastiera o il mouse, i pulsanti del tuo controller quando usi un controller. Tastiera e mouse, Switch, Xbox e PlayStation mostrano sempre quelle.
+Touch screen ||| Schermo touch
+Touch ||| Touch
+What the tutorials show when you tap or click: a finger on the screen, or the mouse. Auto: the finger after a tap on a handheld's screen, and in game mode (gamescope, where a tap reaches the game as a mouse click) after any click. Touch or Mouse always show that one. Only what is shown changes: the touch screen and the mouse both keep working whichever you choose. ||| Cosa mostrano i tutorial quando tocchi o fai clic: un dito sullo schermo o il mouse. Automatico: il dito dopo un tocco sullo schermo di una console portatile e, in modalità gioco (gamescope, dove un tocco arriva al gioco come clic del mouse), dopo qualsiasi clic. Touch o Mouse mostrano sempre quello. Cambia solo ciò che viene mostrato: lo schermo touch e il mouse continuano a funzionare qualunque cosa tu scelga.
 Motion controls ||| Comandi di movimento
 The controller's gyro and accelerometer for the game's motion moves: tilt or shake it where the game asks. Needs a controller with motion sensors (PlayStation, Switch Pro). ||| Il giroscopio e l'accelerometro del controller per i movimenti del gioco: inclinalo o scuotilo quando il gioco lo chiede. Richiede un controller con sensori di movimento (PlayStation, Switch Pro).
 Move the cursor with ||| Muovi il cursore con

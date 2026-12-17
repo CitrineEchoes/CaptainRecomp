@@ -722,7 +722,8 @@ static struct { uint64_t self; uint8_t base[52]; float off[2], shown[2]; bool mo
 // re-centre button then)
 bool ct_cursor_mouse_placed(int player) {
     extern bool input_ct_gyro(void), input_p2_gyro(void);
-    return tps[player].from_mouse && !(player ? input_p2_gyro() : input_ct_gyro());
+    extern bool input_touch_last(void);  // (placed by a touch on a handheld's screen: re-centred as ever, owner 2026-12-17)
+    return tps[player].from_mouse && !(player ? input_p2_gyro() : input_ct_gyro()) && !(!player && input_touch_last());
 }
 static void keep_base(__typeof__(tps[0]) *tp, uint64_t self) {
     uint32_t *a = (uint32_t *)(uintptr_t)(self + 0x9c);
@@ -877,7 +878,11 @@ void ct_drc_diff_angle(Cpu *c, GuestFn original) {
         // cursor leaves the edge as soon as the controller turns back. Left from a controller's turn, it put the mouse's
         // cursor that far off the pointer.)
         ((float *)(uintptr_t)(self + 0x60))[0] = ((float *)(uintptr_t)(self + 0x60))[1] = 0;
-        tp->self = self, keep_base(tp, self);
+        // (armed once - not again each frame: keep_base flips the mark, and flipped every frame it ended as the game's own
+        // value half the times the mouse or a touch let go - the game's next re-centres went unseen and the cursor stayed
+        // where the touch left it, owner 2026-12-17, the Legion Go 2)
+        if (tp->self != self || memcmp(tp->base, (const void *)(uintptr_t)(self + 0x6c), sizeof tp->base))
+            tp->self = self, keep_base(tp, self);
         static float last_u = -1, last_v = -1;  // (the mouse moved it: its TouchEffect told it is in use, above)
         if (u != last_u || v != last_v) {
             last_u = u, last_v = v;
@@ -1236,6 +1241,16 @@ bool ct_hdr_offered(void) {
     }
     return on;
 }
+// Accessibility > Touch screen (Auto / Touch / Mouse: what the tutorials show for the mouse's clicks): written, then
+// hidden by the owner for now (2026-12-16) - Auto always (ct_settings). CTOAD_TOUCH_MENU=1 shows it, for development.
+bool ct_touch_menu_offered(void) {
+    static int on = -1;
+    if (on < 0) {
+        const char *e = getenv("CTOAD_TOUCH_MENU");
+        on = e && *e == '1';
+    }
+    return on;
+}
 
 // The settings Captain Toad's menu doesn't show (runtime/ui/menu.mm: Odyssey's own code, or effects found by how
 // Odyssey draws them) kept at the Switch's, whatever a settings file says: none of them is tested on this game.
@@ -1251,6 +1266,7 @@ void ct_settings(void) {  // (also after the menu's Restore defaults)
     g_settings.shadow_soft = 0;
     g_settings.hud_quality = 0;
     g_settings.fast_arrival = false;
+    if (!ct_touch_menu_offered()) g_settings.touch_screen = 0;  // (hidden: Auto)
     // (button icons: the Accessibility page's Button prompts, nvn/kbprompts.c.) CTOAD_PROMPTS=switch|xbox|playstation|
     // keyboard: one of them always, whatever the setting (tests)
     if (getenv("CTOAD_PROMPTS")) {
@@ -1633,7 +1649,10 @@ static void guide_text_sync(Cpu *c, uint64_t host) {
     if (!guest_ptr(host, 0x168)) return;
     if (*(int32_t *)(uintptr_t)(host + 0x134) == 17) atomic_store(&g_right_alone_ns, plat_now_ns());
     uint64_t text = *(uint64_t *)(uintptr_t)(host + 0x158);
-    const int key1 = kbprompts_resolved_for(0) * 4 + input_ct_aim();
+    // (and player 1's touch on the screen: the touch's text with the same icons - the Legion Go 2's tutorials stayed the
+    // controller's, owner 2026-12-16)
+    extern bool kbprompts_touch_p1(void);
+    const int key1 = (kbprompts_resolved_for(0) * 4 + input_ct_aim()) * 2 + kbprompts_touch_p1();
     const bool two = input_p2_id() && ct_two_players();
     const int key2 = two ? kbprompts_resolved_for(1) * 4 + input_p2_aim() : key1;
     int mode = key1, k = 0;

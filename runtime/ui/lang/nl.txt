@@ -260,6 +260,9 @@ The same for up and down while you look through Toad's eyes. ||| Hetzelfde voor 
 Keyboard and mouse ||| Toetsenbord en muis
 Button prompts ||| Knoppictogrammen
 The game's button icons. Auto switches them as you play: the keys you bound after you use the keyboard or mouse, the controller's own buttons after you use a controller. Keyboard and mouse, Switch, Xbox and PlayStation always show those. ||| De knoppictogrammen van het spel. Automatisch wisselt ze tijdens het spelen: je toegewezen toetsen als je het toetsenbord of de muis gebruikt, de knoppen van je controller als je een controller gebruikt. Toetsenbord en muis, Switch, Xbox en PlayStation tonen altijd die.
+Touch screen ||| Touchscreen
+Touch ||| Aanraken
+What the tutorials show when you tap or click: a finger on the screen, or the mouse. Auto: the finger after a tap on a handheld's screen, and in game mode (gamescope, where a tap reaches the game as a mouse click) after any click. Touch or Mouse always show that one. Only what is shown changes: the touch screen and the mouse both keep working whichever you choose. ||| Wat de uitleg laat zien als je tikt of klikt: een vinger op het scherm, of de muis. Automatisch: de vinger na een tik op het scherm van een handheld, en in de gamemodus (gamescope, waar een tik als muisklik bij het spel aankomt) na elke klik. Aanraken of Muis laten altijd dat zien. Alleen wat je ziet verandert: het touchscreen en de muis blijven werken, wat je ook kiest.
 Motion controls ||| Bewegingsbesturing
 The controller's gyro and accelerometer for the game's motion moves: tilt or shake it where the game asks. Needs a controller with motion sensors (PlayStation, Switch Pro). ||| De gyroscoop en versnellingsmeter van de controller voor de bewegingen van het spel: kantel of schud hem als het spel erom vraagt. Vraagt een controller met bewegingssensoren (PlayStation, Switch Pro).
 Move the cursor with ||| Cursor bewegen met

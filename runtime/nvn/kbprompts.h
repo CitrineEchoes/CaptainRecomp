@@ -33,6 +33,11 @@ uint32_t kbprompts_scale(int which, uint32_t window_h);
 bool kbprompts_draw_scaled(int which, const uint8_t *blocks, uint32_t wb, uint32_t hb, uint32_t f, uint8_t *out);
 // The input device the player used last (runtime/hle/input.c): true keyboard / mouse, false controller
 void kbprompts_note_device(bool keyboard);
+// The touch screen used (runtime/hle/input.c: SDL's mouse made from a touch); then true while player 1's tutorials and
+// icons are a controller's with the touch's finger (hle/ct_texts.c)
+void kbprompts_note_touch(void);
+bool kbprompts_touch(void);
+bool kbprompts_touch_p1(void);  // (player 1's, whoever the tutorial's turn is: hle/captain_toad.c)
 
 #ifdef __cplusplus
 }

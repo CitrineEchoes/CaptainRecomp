@@ -32,7 +32,7 @@
 |---|---|---|
 | **Always (high priority)** | Bug and glitch fixes | |
 | **Always (high priority)** | Settings menu fixes | Translations, freezes, etc. |
-| **1.2.0 or later** | Windows support | Tested on Windows PCs, out of experimental |
+| **Later** | Windows support | Out of experimental once players' reports from Windows PCs come in (I have no Windows PC to test on) |
 | **1.2.0** | Steam Deck and handheld PCs | Faster shader preparation, the touchpad as the touch screen's cursor |
 | **1.2.0 or later** | Legion Go 2 support | Touch screen, touchpad, trackpad, vibration and controller pictures |
 

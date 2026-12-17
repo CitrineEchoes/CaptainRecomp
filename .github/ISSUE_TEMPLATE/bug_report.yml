@@ -46,7 +46,7 @@ body:
     attributes:
       label: Version
       description: Esc > Updates > This version (or the AppImage's name).
-      placeholder: "1.1.0"
+      placeholder: "1.2.0"
     validations:
       required: true
   - type: dropdown

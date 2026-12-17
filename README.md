@@ -11,7 +11,7 @@ from your own copy of the game.
 > are not provided.
 
 > [!NOTE]
-> Version 1.1.0 is for **Linux** (x86-64). The **Windows** version (x64) is **experimental**: it builds and starts, but it
+> Version 1.2.0 is for **Linux** (x86-64). The **Windows** version (x64) is **experimental**: it builds and starts, but it
 > hasn't been tested on a Windows PC yet, so expect problems there (controllers, the DualSense's HD rumble and speaker,
 > audio). Reports are welcome.
 
@@ -39,8 +39,8 @@ Not in this version: VR, the eShop, amiibo and mods. What comes next is in the
 1. Put the AppImage in a folder of its own: by default the game is installed next to it. Make it executable and open
    it:
 
-       chmod +x CaptainRecomp-1.1.0-linux-x86_64.AppImage
-       ./CaptainRecomp-1.1.0-linux-x86_64.AppImage
+       chmod +x CaptainRecomp-1.2.0-linux-x86_64.AppImage
+       ./CaptainRecomp-1.2.0-linux-x86_64.AppImage
 
 2. **Your game**: choose the folder with your own copy of Captain Toad: Treasure Tracker 1.4.2 (the one that has **`exefs`**
    and **`romfs`** inside). If you have the Special Episode DLC, choose its folder too. Then press **Continue**.
@@ -49,7 +49,7 @@ Not in this version: VR, the eShop, amiibo and mods. What comes next is in the
    a recent laptop).
 4. Press **Play**. From then on, opening the AppImage starts the game.
 
-**Windows (experimental)**: extract `CaptainRecomp-1.1.0-windows.zip` to a folder of its own and open
+**Windows (experimental)**: extract `CaptainRecomp-1.2.0-windows.zip` to a folder of its own and open
 `CaptainToadRecomp.exe`. The same installer then asks for your game and does the same steps.
 
 The DLC can also be added later, from the menu (**Game > DLC**). The game then restarts; nothing is recompiled.

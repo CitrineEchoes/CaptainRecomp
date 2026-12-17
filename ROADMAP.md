@@ -26,6 +26,15 @@
 | Report a problem | A `.zip` with everything a bug report needs, from the menu or after the game closed by itself |
 | Windows (experimental) | The release zip builds and starts; not yet tested on a Windows PC |
 
+## Features in 1.2.0
+
+| Feature | What it does |
+|---|---|
+| Faster shader preparation on handheld PCs | Mesa 26 (Legion Go 2): the whole preparation in under a minute instead of 21-33 minutes; jump-table shaders cheaper everywhere |
+| Smooth touchpad camera | The touchpad Steam sends as the right stick turns the camera without jumps |
+| Touch screen tutorials | A touch on a handheld's screen shows a finger in the tutorials and the balloons, with the controller's icons |
+| Legion Go 2 pictures | Its own drawing in the Layout tab and its silhouette in the tutorials |
+
 ## Roadmap
 
 | When | Goal | Details |
@@ -33,8 +42,8 @@
 | **Always (high priority)** | Bug and glitch fixes | |
 | **Always (high priority)** | Settings menu fixes | Translations, freezes, etc. |
 | **Later** | Windows support | Out of experimental once players' reports from Windows PCs come in (I have no Windows PC to test on) |
-| **1.2.0** | Steam Deck and handheld PCs | Faster shader preparation, the touchpad as the touch screen's cursor |
-| **1.2.0 or later** | Legion Go 2 support | Touch screen, touchpad, trackpad, vibration and controller pictures |
+| **Later** | Steam Deck | Tested on a real Steam Deck (1.2.0's handheld changes were measured on a simulated one) |
+| **Later** | Legion Go 2 support | Vibration and the back buttons |
 
 ## Not planned
 
